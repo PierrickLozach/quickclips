@@ -449,36 +449,127 @@
   "— Walt Disney": "— וולט דיסני",
   "“Make it simple, but significant.”": "„לעשות את זה פשוט, אבל משמעותי.”",
   "“The best way to get started is to quit talking and begin doing.”": "„הדרך הטובה ביותר להתחיל היא להפסיק לדבר ולהתחיל לעשות.”",
-  "← Home page": "← דף הבית"
+  "← Home page": "→ דף הבית",
+  "Done": "סיום",
+  "Freeze frame (2 s)": "הקפאת תמונה (2 שנ׳)",
+  "Language…": "שפה…",
+  "or": "או",
+  "Put the playhead over a video to freeze its picture.": "יש להציב את סמן ההפעלה על סרטון כדי להקפיא את התמונה.",
+  "The picture at the playhead stays still for 2 seconds": "התמונה בסמן ההפעלה נשארת קפואה למשך 2 שניות",
+  "Video size…": "גודל הסרטון…"
  },
  "patterns": [
-  ["about {s} s left", "נותרו כ-{s} שנ׳"],
-  ["Captions ({n})", "כתוביות ({n})"],
-  ["Exported: {name} ({size}, {s} s).", "יוצא: {name} ({size}, {s} שנ׳)."],
-  ["From {a} to {b}", "מ-{a} עד {b}"],
-  ["It is used by {n} clip, which will be removed too.", "הוא בשימוש ב-{n} קליפ, שיוסר גם הוא."],
-  ["It is used by {n} clips, which will be removed too.", "הוא בשימוש ב-{n} קליפים, שיוסרו גם הם."],
-  ["Opening {name}…", "{name} נפתח…"],
-  ["Saved: {name} ({s} s).", "נשמר: {name} ({s} שנ׳)."],
-  ["Some files of this video are missing in this browser: {list}", "חלק מקובצי הסרטון חסרים בדפדפן הזה: {list}"],
-  ["Space used in this browser: {u} of {q}.", "נפח בשימוש בדפדפן הזה: {u} מתוך {q}."],
-  ["The whole video ({d})", "הסרטון כולו ({d})"],
-  ["Video {v}, sound {a}. Made on this device, nothing is uploaded.", "וידאו {v}, קול {a}. נוצר במכשיר הזה, שום דבר לא מועלה."],
-  ["{name}: no subtitles found in this file.", "{name}: לא נמצאו כתוביות בקובץ."],
-  ["{n} caption imported.", "יובאה {n} כתובית."],
-  ["{n} captions imported.", "יובאו {n} כתוביות."],
-  ["{n} clip copied.", "הועתק {n} קליפ."],
-  ["{n} clip · {d}", "{n} קליפ · {d}"],
-  ["{n} clips", "{n} קליפים"],
-  ["{n} clips copied.", "הועתקו {n} קליפים."],
-  ["{n} clips selected", "{n} קליפים נבחרו"],
-  ["{n} clips · {d}", "{n} קליפים · {d}"],
-  ["{n} clips · {d} long", "{n} קליפים · {d} בסך הכול"],
-  ["{n} cut now cross-fades.", "ב-{n} חיתוך יש עכשיו מעבר הדרגתי."],
-  ["{n} cuts now cross-fade.", "ב-{n} חיתוכים יש עכשיו מעבר הדרגתי."],
-  ["{n} frames a second", "{n} פריימים לשנייה"],
-  ["{n} pixels wide", "ברוחב {n} פיקסלים"],
-  ["{p} % · frame {f} of {n}", "{p}% · פריים {f} מתוך {n}"],
-  ["“{name}” and its files are removed from this browser. Your original files are not touched.", "„{name}” והקבצים שלו יוסרו מהדפדפן הזה. הקבצים המקוריים לא ייפגעו."]
+  [
+   "about {s} s left",
+   "נותרו כ-{s} שנ׳"
+  ],
+  [
+   "Captions ({n})",
+   "כתוביות ({n})"
+  ],
+  [
+   "Exported: {name} ({size}, {s} s).",
+   "יוצא: {name} ({size}, {s} שנ׳)."
+  ],
+  [
+   "From {a} to {b}",
+   "מ-{a} עד {b}"
+  ],
+  [
+   "It is used by {n} clip, which will be removed too.",
+   "הוא בשימוש ב-{n} קליפ, שיוסר גם הוא."
+  ],
+  [
+   "It is used by {n} clips, which will be removed too.",
+   "הוא בשימוש ב-{n} קליפים, שיוסרו גם הם."
+  ],
+  [
+   "Opening {name}…",
+   "{name} נפתח…"
+  ],
+  [
+   "Saved: {name} ({s} s).",
+   "נשמר: {name} ({s} שנ׳)."
+  ],
+  [
+   "Some files of this video are missing in this browser: {list}",
+   "חלק מקובצי הסרטון חסרים בדפדפן הזה: {list}"
+  ],
+  [
+   "Space used in this browser: {u} of {q}.",
+   "נפח בשימוש בדפדפן הזה: {u} מתוך {q}."
+  ],
+  [
+   "The whole video ({d})",
+   "הסרטון כולו ({d})"
+  ],
+  [
+   "Video {v}, sound {a}. Made on this device, nothing is uploaded.",
+   "וידאו {v}, קול {a}. נוצר במכשיר הזה, שום דבר לא מועלה."
+  ],
+  [
+   "{name}: no subtitles found in this file.",
+   "{name}: לא נמצאו כתוביות בקובץ."
+  ],
+  [
+   "{n} caption imported.",
+   "יובאה {n} כתובית."
+  ],
+  [
+   "{n} captions imported.",
+   "יובאו {n} כתוביות."
+  ],
+  [
+   "{n} clip copied.",
+   "הועתק {n} קליפ."
+  ],
+  [
+   "{n} clip · {d}",
+   "{n} קליפ · {d}"
+  ],
+  [
+   "{n} clips",
+   "{n} קליפים"
+  ],
+  [
+   "{n} clips copied.",
+   "הועתקו {n} קליפים."
+  ],
+  [
+   "{n} clips selected",
+   "{n} קליפים נבחרו"
+  ],
+  [
+   "{n} clips · {d}",
+   "{n} קליפים · {d}"
+  ],
+  [
+   "{n} clips · {d} long",
+   "{n} קליפים · {d} בסך הכול"
+  ],
+  [
+   "{n} cut now cross-fades.",
+   "ב-{n} חיתוך יש עכשיו מעבר הדרגתי."
+  ],
+  [
+   "{n} cuts now cross-fade.",
+   "ב-{n} חיתוכים יש עכשיו מעבר הדרגתי."
+  ],
+  [
+   "{n} frames a second",
+   "{n} פריימים לשנייה"
+  ],
+  [
+   "{n} pixels wide",
+   "ברוחב {n} פיקסלים"
+  ],
+  [
+   "{p} % · frame {f} of {n}",
+   "{p}% · פריים {f} מתוך {n}"
+  ],
+  [
+   "“{name}” and its files are removed from this browser. Your original files are not touched.",
+   "„{name}” והקבצים שלו יוסרו מהדפדפן הזה. הקבצים המקוריים לא ייפגעו."
+  ]
  ]
 }

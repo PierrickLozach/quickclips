@@ -449,36 +449,127 @@
   "— Walt Disney": "— والت ديزني",
   "“Make it simple, but significant.”": "«اجعله بسيطًا، لكن ذا معنى.»",
   "“The best way to get started is to quit talking and begin doing.”": "«أفضل طريقة للبدء هي التوقف عن الكلام والشروع في العمل.»",
-  "← Home page": "← الصفحة الرئيسية"
+  "← Home page": "→ الصفحة الرئيسية",
+  "Done": "تم",
+  "Freeze frame (2 s)": "تجميد الصورة (2 ث)",
+  "Language…": "اللغة…",
+  "or": "أو",
+  "Put the playhead over a video to freeze its picture.": "ضع مؤشر التشغيل فوق فيديو لتجميد صورته.",
+  "The picture at the playhead stays still for 2 seconds": "تبقى الصورة عند مؤشر التشغيل ثابتة لمدة 2 ثانية",
+  "Video size…": "حجم الفيديو…"
  },
  "patterns": [
-  ["about {s} s left", "بقي نحو {s} ث"],
-  ["Captions ({n})", "الترجمة ({n})"],
-  ["Exported: {name} ({size}, {s} s).", "تم التصدير: {name} ({size}، {s} ث)."],
-  ["From {a} to {b}", "من {a} إلى {b}"],
-  ["It is used by {n} clip, which will be removed too.", "يستخدمه {n} مقطع، وستتم إزالته أيضًا."],
-  ["It is used by {n} clips, which will be removed too.", "تستخدمه {n} مقاطع، وستتم إزالتها أيضًا."],
-  ["Opening {name}…", "جارٍ فتح {name}…"],
-  ["Saved: {name} ({s} s).", "تم الحفظ: {name} ({s} ث)."],
-  ["Some files of this video are missing in this browser: {list}", "بعض ملفات هذا الفيديو مفقودة في هذا المتصفح: {list}"],
-  ["Space used in this browser: {u} of {q}.", "المساحة المستخدمة في هذا المتصفح: {u} من {q}."],
-  ["The whole video ({d})", "الفيديو كاملًا ({d})"],
-  ["Video {v}, sound {a}. Made on this device, nothing is uploaded.", "الفيديو {v}، الصوت {a}. أُنتج على هذا الجهاز، ولم يُرفع أي شيء."],
-  ["{name}: no subtitles found in this file.", "{name}: لم يُعثر على ترجمة في هذا الملف."],
-  ["{n} caption imported.", "استُورد {n} سطر ترجمة."],
-  ["{n} captions imported.", "استُوردت {n} أسطر ترجمة."],
-  ["{n} clip copied.", "نُسخ {n} مقطع."],
-  ["{n} clip · {d}", "{n} مقطع · {d}"],
-  ["{n} clips", "{n} مقاطع"],
-  ["{n} clips copied.", "نُسخت {n} مقاطع."],
-  ["{n} clips selected", "{n} مقاطع محددة"],
-  ["{n} clips · {d}", "{n} مقاطع · {d}"],
-  ["{n} clips · {d} long", "{n} مقاطع · {d} إجمالًا"],
-  ["{n} cut now cross-fades.", "أصبح {n} قطع بتلاشٍ متداخل."],
-  ["{n} cuts now cross-fade.", "أصبحت {n} قطوع بتلاشٍ متداخل."],
-  ["{n} frames a second", "{n} إطارًا في الثانية"],
-  ["{n} pixels wide", "بعرض {n} بكسل"],
-  ["{p} % · frame {f} of {n}", "{p} % · الإطار {f} من {n}"],
-  ["“{name}” and its files are removed from this browser. Your original files are not touched.", "ستُزال «{name}» وملفاتها من هذا المتصفح. لن تُمس ملفاتك الأصلية."]
+  [
+   "about {s} s left",
+   "بقي نحو {s} ث"
+  ],
+  [
+   "Captions ({n})",
+   "الترجمة ({n})"
+  ],
+  [
+   "Exported: {name} ({size}, {s} s).",
+   "تم التصدير: {name} ({size}، {s} ث)."
+  ],
+  [
+   "From {a} to {b}",
+   "من {a} إلى {b}"
+  ],
+  [
+   "It is used by {n} clip, which will be removed too.",
+   "يستخدمه {n} مقطع، وستتم إزالته أيضًا."
+  ],
+  [
+   "It is used by {n} clips, which will be removed too.",
+   "تستخدمه {n} مقاطع، وستتم إزالتها أيضًا."
+  ],
+  [
+   "Opening {name}…",
+   "جارٍ فتح {name}…"
+  ],
+  [
+   "Saved: {name} ({s} s).",
+   "تم الحفظ: {name} ({s} ث)."
+  ],
+  [
+   "Some files of this video are missing in this browser: {list}",
+   "بعض ملفات هذا الفيديو مفقودة في هذا المتصفح: {list}"
+  ],
+  [
+   "Space used in this browser: {u} of {q}.",
+   "المساحة المستخدمة في هذا المتصفح: {u} من {q}."
+  ],
+  [
+   "The whole video ({d})",
+   "الفيديو كاملًا ({d})"
+  ],
+  [
+   "Video {v}, sound {a}. Made on this device, nothing is uploaded.",
+   "الفيديو {v}، الصوت {a}. أُنتج على هذا الجهاز، ولم يُرفع أي شيء."
+  ],
+  [
+   "{name}: no subtitles found in this file.",
+   "{name}: لم يُعثر على ترجمة في هذا الملف."
+  ],
+  [
+   "{n} caption imported.",
+   "استُورد {n} سطر ترجمة."
+  ],
+  [
+   "{n} captions imported.",
+   "استُوردت {n} أسطر ترجمة."
+  ],
+  [
+   "{n} clip copied.",
+   "نُسخ {n} مقطع."
+  ],
+  [
+   "{n} clip · {d}",
+   "{n} مقطع · {d}"
+  ],
+  [
+   "{n} clips",
+   "{n} مقاطع"
+  ],
+  [
+   "{n} clips copied.",
+   "نُسخت {n} مقاطع."
+  ],
+  [
+   "{n} clips selected",
+   "{n} مقاطع محددة"
+  ],
+  [
+   "{n} clips · {d}",
+   "{n} مقاطع · {d}"
+  ],
+  [
+   "{n} clips · {d} long",
+   "{n} مقاطع · {d} إجمالًا"
+  ],
+  [
+   "{n} cut now cross-fades.",
+   "أصبح {n} قطع بتلاشٍ متداخل."
+  ],
+  [
+   "{n} cuts now cross-fade.",
+   "أصبحت {n} قطوع بتلاشٍ متداخل."
+  ],
+  [
+   "{n} frames a second",
+   "{n} إطارًا في الثانية"
+  ],
+  [
+   "{n} pixels wide",
+   "بعرض {n} بكسل"
+  ],
+  [
+   "{p} % · frame {f} of {n}",
+   "{p} % · الإطار {f} من {n}"
+  ],
+  [
+   "“{name}” and its files are removed from this browser. Your original files are not touched.",
+   "ستُزال «{name}» وملفاتها من هذا المتصفح. لن تُمس ملفاتك الأصلية."
+  ]
  ]
 }

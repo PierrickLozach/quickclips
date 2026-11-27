@@ -449,36 +449,127 @@
   "— Walt Disney": "— 华特·迪士尼",
   "“Make it simple, but significant.”": "“简单，但要有分量。”",
   "“The best way to get started is to quit talking and begin doing.”": "“开始的最好方法，就是停止空谈，立即行动。”",
-  "← Home page": "← 首页"
+  "← Home page": "← 首页",
+  "Done": "完成",
+  "Freeze frame (2 s)": "定格画面（2 秒）",
+  "Language…": "语言…",
+  "or": "或",
+  "Put the playhead over a video to freeze its picture.": "请将播放头放在视频上以定格画面。",
+  "The picture at the playhead stays still for 2 seconds": "播放头处的画面将静止 2 秒",
+  "Video size…": "视频尺寸…"
  },
  "patterns": [
-  ["about {s} s left", "剩余约 {s} 秒"],
-  ["Captions ({n})", "字幕 ({n})"],
-  ["Exported: {name} ({size}, {s} s).", "已导出：{name}（{size}，{s} 秒）。"],
-  ["From {a} to {b}", "从 {a} 到 {b}"],
-  ["It is used by {n} clip, which will be removed too.", "有 {n} 个片段使用了它，该片段也将被移除。"],
-  ["It is used by {n} clips, which will be removed too.", "有 {n} 个片段使用了它，这些片段也将被移除。"],
-  ["Opening {name}…", "正在打开 {name}…"],
-  ["Saved: {name} ({s} s).", "已保存：{name}（{s} 秒）。"],
-  ["Some files of this video are missing in this browser: {list}", "此浏览器中缺少该视频的部分文件：{list}"],
-  ["Space used in this browser: {u} of {q}.", "此浏览器已用空间：{u} / {q}。"],
-  ["The whole video ({d})", "整个视频（{d}）"],
-  ["Video {v}, sound {a}. Made on this device, nothing is uploaded.", "视频 {v}，声音 {a}。在本设备上生成，不上传任何内容。"],
-  ["{name}: no subtitles found in this file.", "{name}：此文件中未找到字幕。"],
-  ["{n} caption imported.", "已导入 {n} 条字幕。"],
-  ["{n} captions imported.", "已导入 {n} 条字幕。"],
-  ["{n} clip copied.", "已复制 {n} 个片段。"],
-  ["{n} clip · {d}", "{n} 个片段 · {d}"],
-  ["{n} clips", "{n} 个片段"],
-  ["{n} clips copied.", "已复制 {n} 个片段。"],
-  ["{n} clips selected", "已选择 {n} 个片段"],
-  ["{n} clips · {d}", "{n} 个片段 · {d}"],
-  ["{n} clips · {d} long", "{n} 个片段 · 共 {d}"],
-  ["{n} cut now cross-fades.", "{n} 个剪辑点已添加交叉淡化。"],
-  ["{n} cuts now cross-fade.", "{n} 个剪辑点已添加交叉淡化。"],
-  ["{n} frames a second", "每秒 {n} 帧"],
-  ["{n} pixels wide", "宽 {n} 像素"],
-  ["{p} % · frame {f} of {n}", "{p}% · 第 {f} / {n} 帧"],
-  ["“{name}” and its files are removed from this browser. Your original files are not touched.", "“{name}”及其文件将从此浏览器中移除。您的原始文件不受影响。"]
+  [
+   "about {s} s left",
+   "剩余约 {s} 秒"
+  ],
+  [
+   "Captions ({n})",
+   "字幕 ({n})"
+  ],
+  [
+   "Exported: {name} ({size}, {s} s).",
+   "已导出：{name}（{size}，{s} 秒）。"
+  ],
+  [
+   "From {a} to {b}",
+   "从 {a} 到 {b}"
+  ],
+  [
+   "It is used by {n} clip, which will be removed too.",
+   "有 {n} 个片段使用了它，该片段也将被移除。"
+  ],
+  [
+   "It is used by {n} clips, which will be removed too.",
+   "有 {n} 个片段使用了它，这些片段也将被移除。"
+  ],
+  [
+   "Opening {name}…",
+   "正在打开 {name}…"
+  ],
+  [
+   "Saved: {name} ({s} s).",
+   "已保存：{name}（{s} 秒）。"
+  ],
+  [
+   "Some files of this video are missing in this browser: {list}",
+   "此浏览器中缺少该视频的部分文件：{list}"
+  ],
+  [
+   "Space used in this browser: {u} of {q}.",
+   "此浏览器已用空间：{u} / {q}。"
+  ],
+  [
+   "The whole video ({d})",
+   "整个视频（{d}）"
+  ],
+  [
+   "Video {v}, sound {a}. Made on this device, nothing is uploaded.",
+   "视频 {v}，声音 {a}。在本设备上生成，不上传任何内容。"
+  ],
+  [
+   "{name}: no subtitles found in this file.",
+   "{name}：此文件中未找到字幕。"
+  ],
+  [
+   "{n} caption imported.",
+   "已导入 {n} 条字幕。"
+  ],
+  [
+   "{n} captions imported.",
+   "已导入 {n} 条字幕。"
+  ],
+  [
+   "{n} clip copied.",
+   "已复制 {n} 个片段。"
+  ],
+  [
+   "{n} clip · {d}",
+   "{n} 个片段 · {d}"
+  ],
+  [
+   "{n} clips",
+   "{n} 个片段"
+  ],
+  [
+   "{n} clips copied.",
+   "已复制 {n} 个片段。"
+  ],
+  [
+   "{n} clips selected",
+   "已选择 {n} 个片段"
+  ],
+  [
+   "{n} clips · {d}",
+   "{n} 个片段 · {d}"
+  ],
+  [
+   "{n} clips · {d} long",
+   "{n} 个片段 · 共 {d}"
+  ],
+  [
+   "{n} cut now cross-fades.",
+   "{n} 个剪辑点已添加交叉淡化。"
+  ],
+  [
+   "{n} cuts now cross-fade.",
+   "{n} 个剪辑点已添加交叉淡化。"
+  ],
+  [
+   "{n} frames a second",
+   "每秒 {n} 帧"
+  ],
+  [
+   "{n} pixels wide",
+   "宽 {n} 像素"
+  ],
+  [
+   "{p} % · frame {f} of {n}",
+   "{p}% · 第 {f} / {n} 帧"
+  ],
+  [
+   "“{name}” and its files are removed from this browser. Your original files are not touched.",
+   "“{name}”及其文件将从此浏览器中移除。您的原始文件不受影响。"
+  ]
  ]
 }

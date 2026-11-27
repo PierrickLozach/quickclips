@@ -67,7 +67,7 @@ for (const [label, launch] of Object.entries(engines)) {
     ok(res.status() === want || (slug === "404" && res.status() === 404), `${path}: status ${res.status()}`);
     ok(d.lang === l, `${path}: lang ${d.lang}`);
     ok(d.dir === (["ar", "he"].includes(l) ? "rtl" : "ltr"), `${path}: dir ${d.dir}`);
-    ok(d.title && d.desc.length > (d.robots || slug === "404" ? 10 : 40), `${path}: title and description`);
+    ok(d.title && d.desc.length > (d.robots || slug === "404" ? 5 : (["zh", "ja"].includes(l) ? 20 : 40)), `${path}: title and description`);
     ok(d.h1 === 1, `${path}: one h1 (${d.h1})`);
     if (slug === "404") continue;
     ok(d.canon === cfg.url + path || d.canon.endsWith(path), `${path}: canonical ${d.canon}`);

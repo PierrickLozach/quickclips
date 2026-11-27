@@ -449,36 +449,127 @@
   "— Walt Disney": "— Walt Disney",
   "“Make it simple, but significant.”": "‘Maak het eenvoudig, maar betekenisvol.’",
   "“The best way to get started is to quit talking and begin doing.”": "‘De beste manier om te beginnen is stoppen met praten en beginnen met doen.’",
-  "← Home page": "← Startpagina"
+  "← Home page": "← Startpagina",
+  "Done": "Klaar",
+  "Freeze frame (2 s)": "Stilstaand beeld (2 s)",
+  "Language…": "Taal…",
+  "or": "of",
+  "Put the playhead over a video to freeze its picture.": "Zet de afspeelkop op een video om het beeld stil te zetten.",
+  "The picture at the playhead stays still for 2 seconds": "Het beeld bij de afspeelkop blijft 2 seconden stilstaan",
+  "Video size…": "Videoformaat…"
  },
  "patterns": [
-  ["about {s} s left", "nog ongeveer {s} s"],
-  ["Captions ({n})", "Ondertitels ({n})"],
-  ["Exported: {name} ({size}, {s} s).", "Geëxporteerd: {name} ({size}, {s} s)."],
-  ["From {a} to {b}", "Van {a} tot {b}"],
-  ["It is used by {n} clip, which will be removed too.", "Het wordt gebruikt door {n} clip, die ook wordt verwijderd."],
-  ["It is used by {n} clips, which will be removed too.", "Het wordt gebruikt door {n} clips, die ook worden verwijderd."],
-  ["Opening {name}…", "{name} openen…"],
-  ["Saved: {name} ({s} s).", "Opgeslagen: {name} ({s} s)."],
-  ["Some files of this video are missing in this browser: {list}", "Er ontbreken bestanden van deze video in deze browser: {list}"],
-  ["Space used in this browser: {u} of {q}.", "Gebruikte ruimte in deze browser: {u} van {q}."],
-  ["The whole video ({d})", "De hele video ({d})"],
-  ["Video {v}, sound {a}. Made on this device, nothing is uploaded.", "Video {v}, geluid {a}. Gemaakt op dit apparaat, er wordt niets geüpload."],
-  ["{name}: no subtitles found in this file.", "{name}: geen ondertitels gevonden in dit bestand."],
-  ["{n} caption imported.", "{n} ondertitel geïmporteerd."],
-  ["{n} captions imported.", "{n} ondertitels geïmporteerd."],
-  ["{n} clip copied.", "{n} clip gekopieerd."],
-  ["{n} clip · {d}", "{n} clip · {d}"],
-  ["{n} clips", "{n} clips"],
-  ["{n} clips copied.", "{n} clips gekopieerd."],
-  ["{n} clips selected", "{n} clips geselecteerd"],
-  ["{n} clips · {d}", "{n} clips · {d}"],
-  ["{n} clips · {d} long", "{n} clips · {d} in totaal"],
-  ["{n} cut now cross-fades.", "{n} knip heeft nu een overvloeier."],
-  ["{n} cuts now cross-fade.", "{n} knippen hebben nu een overvloeier."],
-  ["{n} frames a second", "{n} frames per seconde"],
-  ["{n} pixels wide", "{n} pixels breed"],
-  ["{p} % · frame {f} of {n}", "{p} % · frame {f} van {n}"],
-  ["“{name}” and its files are removed from this browser. Your original files are not touched.", "‘{name}’ en de bijbehorende bestanden worden uit deze browser verwijderd. Je originele bestanden blijven onaangeroerd."]
+  [
+   "about {s} s left",
+   "nog ongeveer {s} s"
+  ],
+  [
+   "Captions ({n})",
+   "Ondertitels ({n})"
+  ],
+  [
+   "Exported: {name} ({size}, {s} s).",
+   "Geëxporteerd: {name} ({size}, {s} s)."
+  ],
+  [
+   "From {a} to {b}",
+   "Van {a} tot {b}"
+  ],
+  [
+   "It is used by {n} clip, which will be removed too.",
+   "Het wordt gebruikt door {n} clip, die ook wordt verwijderd."
+  ],
+  [
+   "It is used by {n} clips, which will be removed too.",
+   "Het wordt gebruikt door {n} clips, die ook worden verwijderd."
+  ],
+  [
+   "Opening {name}…",
+   "{name} openen…"
+  ],
+  [
+   "Saved: {name} ({s} s).",
+   "Opgeslagen: {name} ({s} s)."
+  ],
+  [
+   "Some files of this video are missing in this browser: {list}",
+   "Er ontbreken bestanden van deze video in deze browser: {list}"
+  ],
+  [
+   "Space used in this browser: {u} of {q}.",
+   "Gebruikte ruimte in deze browser: {u} van {q}."
+  ],
+  [
+   "The whole video ({d})",
+   "De hele video ({d})"
+  ],
+  [
+   "Video {v}, sound {a}. Made on this device, nothing is uploaded.",
+   "Video {v}, geluid {a}. Gemaakt op dit apparaat, er wordt niets geüpload."
+  ],
+  [
+   "{name}: no subtitles found in this file.",
+   "{name}: geen ondertitels gevonden in dit bestand."
+  ],
+  [
+   "{n} caption imported.",
+   "{n} ondertitel geïmporteerd."
+  ],
+  [
+   "{n} captions imported.",
+   "{n} ondertitels geïmporteerd."
+  ],
+  [
+   "{n} clip copied.",
+   "{n} clip gekopieerd."
+  ],
+  [
+   "{n} clip · {d}",
+   "{n} clip · {d}"
+  ],
+  [
+   "{n} clips",
+   "{n} clips"
+  ],
+  [
+   "{n} clips copied.",
+   "{n} clips gekopieerd."
+  ],
+  [
+   "{n} clips selected",
+   "{n} clips geselecteerd"
+  ],
+  [
+   "{n} clips · {d}",
+   "{n} clips · {d}"
+  ],
+  [
+   "{n} clips · {d} long",
+   "{n} clips · {d} in totaal"
+  ],
+  [
+   "{n} cut now cross-fades.",
+   "{n} knip heeft nu een overvloeier."
+  ],
+  [
+   "{n} cuts now cross-fade.",
+   "{n} knippen hebben nu een overvloeier."
+  ],
+  [
+   "{n} frames a second",
+   "{n} frames per seconde"
+  ],
+  [
+   "{n} pixels wide",
+   "{n} pixels breed"
+  ],
+  [
+   "{p} % · frame {f} of {n}",
+   "{p} % · frame {f} van {n}"
+  ],
+  [
+   "“{name}” and its files are removed from this browser. Your original files are not touched.",
+   "‘{name}’ en de bijbehorende bestanden worden uit deze browser verwijderd. Je originele bestanden blijven onaangeroerd."
+  ]
  ]
 }

@@ -449,7 +449,14 @@
   "— Walt Disney": "— Walt Disney",
   "“Make it simple, but significant.”": "« Faites simple, mais marquant. »",
   "“The best way to get started is to quit talking and begin doing.”": "« La meilleure façon de commencer, c'est d'arrêter de parler et de se mettre à faire. »",
-  "← Home page": "← Page d'accueil"
+  "← Home page": "← Page d'accueil",
+  "Done": "OK",
+  "Freeze frame (2 s)": "Arrêt sur image (2 s)",
+  "Language…": "Langue…",
+  "or": "ou",
+  "Put the playhead over a video to freeze its picture.": "Placez la tête de lecture sur une vidéo pour figer son image.",
+  "The picture at the playhead stays still for 2 seconds": "L'image à la tête de lecture reste fixe pendant 2 secondes",
+  "Video size…": "Taille de la vidéo…"
  },
  "patterns": [
   [

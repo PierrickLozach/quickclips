@@ -62,7 +62,7 @@ seen, strings, patterns = set(), [], []
 for s in texts:
     s = s.strip()
     if not s or s in seen or s in FONTS or not re.search(r"[A-Za-z]", s): continue
-    if re.fullmatch(r"[\w.#-]+", s) and not re.match(r"[A-Z]", s): continue          # code words, selectors
+    if re.fullmatch(r"[\w.#-]+", s) and not re.match(r"[A-Z]", s) and s not in ("or",): continue          # code words, selectors
     if s.startswith("var(") or "${" in s or "=>" in s or "`" in s or s.startswith(("?", ")", ",")): continue                      # code, not text
     if re.search(r"^(?:https?:|/|\.|#)", s) or re.search(r"[{}]\s*$", s) and "{" not in s[:-1]: continue
     seen.add(s)

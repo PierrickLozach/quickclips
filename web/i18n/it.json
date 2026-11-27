@@ -449,36 +449,127 @@
   "— Walt Disney": "— Walt Disney",
   "“Make it simple, but significant.”": "«Fallo semplice, ma significativo.»",
   "“The best way to get started is to quit talking and begin doing.”": "«Il modo migliore per iniziare è smettere di parlare e cominciare a fare.»",
-  "← Home page": "← Home page"
+  "← Home page": "← Home page",
+  "Done": "Fatto",
+  "Freeze frame (2 s)": "Fermo immagine (2 s)",
+  "Language…": "Lingua…",
+  "or": "oppure",
+  "Put the playhead over a video to freeze its picture.": "Metti la testina su un video per bloccarne l'immagine.",
+  "The picture at the playhead stays still for 2 seconds": "L'immagine alla testina resta ferma per 2 secondi",
+  "Video size…": "Dimensioni del video…"
  },
  "patterns": [
-  ["about {s} s left", "circa {s} s rimanenti"],
-  ["Captions ({n})", "Sottotitoli ({n})"],
-  ["Exported: {name} ({size}, {s} s).", "Esportato: {name} ({size}, {s} s)."],
-  ["From {a} to {b}", "Da {a} a {b}"],
-  ["It is used by {n} clip, which will be removed too.", "È usato da {n} clip, che verrà rimossa anch'essa."],
-  ["It is used by {n} clips, which will be removed too.", "È usato da {n} clip, che verranno rimosse anch'esse."],
-  ["Opening {name}…", "Apertura di {name}…"],
-  ["Saved: {name} ({s} s).", "Salvato: {name} ({s} s)."],
-  ["Some files of this video are missing in this browser: {list}", "Alcuni file di questo video mancano in questo browser: {list}"],
-  ["Space used in this browser: {u} of {q}.", "Spazio usato in questo browser: {u} su {q}."],
-  ["The whole video ({d})", "Tutto il video ({d})"],
-  ["Video {v}, sound {a}. Made on this device, nothing is uploaded.", "Video {v}, audio {a}. Creato su questo dispositivo, niente viene caricato."],
-  ["{name}: no subtitles found in this file.", "{name}: nessun sottotitolo trovato in questo file."],
-  ["{n} caption imported.", "{n} sottotitolo importato."],
-  ["{n} captions imported.", "{n} sottotitoli importati."],
-  ["{n} clip copied.", "{n} clip copiata."],
-  ["{n} clip · {d}", "{n} clip · {d}"],
-  ["{n} clips", "{n} clip"],
-  ["{n} clips copied.", "{n} clip copiate."],
-  ["{n} clips selected", "{n} clip selezionate"],
-  ["{n} clips · {d}", "{n} clip · {d}"],
-  ["{n} clips · {d} long", "{n} clip · {d} in tutto"],
-  ["{n} cut now cross-fades.", "{n} taglio ora ha una dissolvenza incrociata."],
-  ["{n} cuts now cross-fade.", "{n} tagli ora hanno una dissolvenza incrociata."],
-  ["{n} frames a second", "{n} fotogrammi al secondo"],
-  ["{n} pixels wide", "{n} pixel di larghezza"],
-  ["{p} % · frame {f} of {n}", "{p} % · fotogramma {f} di {n}"],
-  ["“{name}” and its files are removed from this browser. Your original files are not touched.", "«{name}» e i suoi file vengono rimossi da questo browser. I tuoi file originali non vengono toccati."]
+  [
+   "about {s} s left",
+   "circa {s} s rimanenti"
+  ],
+  [
+   "Captions ({n})",
+   "Sottotitoli ({n})"
+  ],
+  [
+   "Exported: {name} ({size}, {s} s).",
+   "Esportato: {name} ({size}, {s} s)."
+  ],
+  [
+   "From {a} to {b}",
+   "Da {a} a {b}"
+  ],
+  [
+   "It is used by {n} clip, which will be removed too.",
+   "È usato da {n} clip, che verrà rimossa anch'essa."
+  ],
+  [
+   "It is used by {n} clips, which will be removed too.",
+   "È usato da {n} clip, che verranno rimosse anch'esse."
+  ],
+  [
+   "Opening {name}…",
+   "Apertura di {name}…"
+  ],
+  [
+   "Saved: {name} ({s} s).",
+   "Salvato: {name} ({s} s)."
+  ],
+  [
+   "Some files of this video are missing in this browser: {list}",
+   "Alcuni file di questo video mancano in questo browser: {list}"
+  ],
+  [
+   "Space used in this browser: {u} of {q}.",
+   "Spazio usato in questo browser: {u} su {q}."
+  ],
+  [
+   "The whole video ({d})",
+   "Tutto il video ({d})"
+  ],
+  [
+   "Video {v}, sound {a}. Made on this device, nothing is uploaded.",
+   "Video {v}, audio {a}. Creato su questo dispositivo, niente viene caricato."
+  ],
+  [
+   "{name}: no subtitles found in this file.",
+   "{name}: nessun sottotitolo trovato in questo file."
+  ],
+  [
+   "{n} caption imported.",
+   "{n} sottotitolo importato."
+  ],
+  [
+   "{n} captions imported.",
+   "{n} sottotitoli importati."
+  ],
+  [
+   "{n} clip copied.",
+   "{n} clip copiata."
+  ],
+  [
+   "{n} clip · {d}",
+   "{n} clip · {d}"
+  ],
+  [
+   "{n} clips",
+   "{n} clip"
+  ],
+  [
+   "{n} clips copied.",
+   "{n} clip copiate."
+  ],
+  [
+   "{n} clips selected",
+   "{n} clip selezionate"
+  ],
+  [
+   "{n} clips · {d}",
+   "{n} clip · {d}"
+  ],
+  [
+   "{n} clips · {d} long",
+   "{n} clip · {d} in tutto"
+  ],
+  [
+   "{n} cut now cross-fades.",
+   "{n} taglio ora ha una dissolvenza incrociata."
+  ],
+  [
+   "{n} cuts now cross-fade.",
+   "{n} tagli ora hanno una dissolvenza incrociata."
+  ],
+  [
+   "{n} frames a second",
+   "{n} fotogrammi al secondo"
+  ],
+  [
+   "{n} pixels wide",
+   "{n} pixel di larghezza"
+  ],
+  [
+   "{p} % · frame {f} of {n}",
+   "{p} % · fotogramma {f} di {n}"
+  ],
+  [
+   "“{name}” and its files are removed from this browser. Your original files are not touched.",
+   "«{name}» e i suoi file vengono rimossi da questo browser. I tuoi file originali non vengono toccati."
+  ]
  ]
 }

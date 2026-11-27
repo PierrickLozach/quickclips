@@ -449,36 +449,127 @@
   "— Walt Disney": "— ウォルト・ディズニー",
   "“Make it simple, but significant.”": "「シンプルに、しかし意味深く。」",
   "“The best way to get started is to quit talking and begin doing.”": "「何かを始めるいちばんの方法は、話すのをやめて行動することだ。」",
-  "← Home page": "← ホームページ"
+  "← Home page": "← ホームページ",
+  "Done": "完了",
+  "Freeze frame (2 s)": "フリーズフレーム（2 秒）",
+  "Language…": "言語…",
+  "or": "または",
+  "Put the playhead over a video to freeze its picture.": "動画の上に再生ヘッドを置くと、その画面を静止できます。",
+  "The picture at the playhead stays still for 2 seconds": "再生ヘッドの位置の画面が 2 秒間静止します",
+  "Video size…": "動画のサイズ…"
  },
  "patterns": [
-  ["about {s} s left", "残り約 {s} 秒"],
-  ["Captions ({n})", "字幕 ({n})"],
-  ["Exported: {name} ({size}, {s} s).", "書き出しました：{name}（{size}、{s} 秒）。"],
-  ["From {a} to {b}", "{a} から {b} まで"],
-  ["It is used by {n} clip, which will be removed too.", "{n} 個のクリップで使用されています。そのクリップも削除されます。"],
-  ["It is used by {n} clips, which will be removed too.", "{n} 個のクリップで使用されています。それらのクリップも削除されます。"],
-  ["Opening {name}…", "{name} を開いています…"],
-  ["Saved: {name} ({s} s).", "保存しました：{name}（{s} 秒）。"],
-  ["Some files of this video are missing in this browser: {list}", "このブラウザには、この動画の一部のファイルがありません：{list}"],
-  ["Space used in this browser: {u} of {q}.", "このブラウザの使用容量：{u} / {q}。"],
-  ["The whole video ({d})", "動画全体（{d}）"],
-  ["Video {v}, sound {a}. Made on this device, nothing is uploaded.", "動画 {v}、音声 {a}。このデバイス上で作成され、何もアップロードされません。"],
-  ["{name}: no subtitles found in this file.", "{name}：このファイルに字幕が見つかりません。"],
-  ["{n} caption imported.", "{n} 件の字幕を読み込みました。"],
-  ["{n} captions imported.", "{n} 件の字幕を読み込みました。"],
-  ["{n} clip copied.", "{n} 個のクリップをコピーしました。"],
-  ["{n} clip · {d}", "{n} クリップ · {d}"],
-  ["{n} clips", "{n} クリップ"],
-  ["{n} clips copied.", "{n} 個のクリップをコピーしました。"],
-  ["{n} clips selected", "{n} 個のクリップを選択中"],
-  ["{n} clips · {d}", "{n} クリップ · {d}"],
-  ["{n} clips · {d} long", "{n} クリップ · 合計 {d}"],
-  ["{n} cut now cross-fades.", "{n} 箇所のカットにクロスフェードを設定しました。"],
-  ["{n} cuts now cross-fade.", "{n} 箇所のカットにクロスフェードを設定しました。"],
-  ["{n} frames a second", "毎秒 {n} フレーム"],
-  ["{n} pixels wide", "幅 {n} ピクセル"],
-  ["{p} % · frame {f} of {n}", "{p}% · フレーム {f} / {n}"],
-  ["“{name}” and its files are removed from this browser. Your original files are not touched.", "「{name}」とそのファイルはこのブラウザから削除されます。元のファイルには影響しません。"]
+  [
+   "about {s} s left",
+   "残り約 {s} 秒"
+  ],
+  [
+   "Captions ({n})",
+   "字幕 ({n})"
+  ],
+  [
+   "Exported: {name} ({size}, {s} s).",
+   "書き出しました：{name}（{size}、{s} 秒）。"
+  ],
+  [
+   "From {a} to {b}",
+   "{a} から {b} まで"
+  ],
+  [
+   "It is used by {n} clip, which will be removed too.",
+   "{n} 個のクリップで使用されています。そのクリップも削除されます。"
+  ],
+  [
+   "It is used by {n} clips, which will be removed too.",
+   "{n} 個のクリップで使用されています。それらのクリップも削除されます。"
+  ],
+  [
+   "Opening {name}…",
+   "{name} を開いています…"
+  ],
+  [
+   "Saved: {name} ({s} s).",
+   "保存しました：{name}（{s} 秒）。"
+  ],
+  [
+   "Some files of this video are missing in this browser: {list}",
+   "このブラウザには、この動画の一部のファイルがありません：{list}"
+  ],
+  [
+   "Space used in this browser: {u} of {q}.",
+   "このブラウザの使用容量：{u} / {q}。"
+  ],
+  [
+   "The whole video ({d})",
+   "動画全体（{d}）"
+  ],
+  [
+   "Video {v}, sound {a}. Made on this device, nothing is uploaded.",
+   "動画 {v}、音声 {a}。このデバイス上で作成され、何もアップロードされません。"
+  ],
+  [
+   "{name}: no subtitles found in this file.",
+   "{name}：このファイルに字幕が見つかりません。"
+  ],
+  [
+   "{n} caption imported.",
+   "{n} 件の字幕を読み込みました。"
+  ],
+  [
+   "{n} captions imported.",
+   "{n} 件の字幕を読み込みました。"
+  ],
+  [
+   "{n} clip copied.",
+   "{n} 個のクリップをコピーしました。"
+  ],
+  [
+   "{n} clip · {d}",
+   "{n} クリップ · {d}"
+  ],
+  [
+   "{n} clips",
+   "{n} クリップ"
+  ],
+  [
+   "{n} clips copied.",
+   "{n} 個のクリップをコピーしました。"
+  ],
+  [
+   "{n} clips selected",
+   "{n} 個のクリップを選択中"
+  ],
+  [
+   "{n} clips · {d}",
+   "{n} クリップ · {d}"
+  ],
+  [
+   "{n} clips · {d} long",
+   "{n} クリップ · 合計 {d}"
+  ],
+  [
+   "{n} cut now cross-fades.",
+   "{n} 箇所のカットにクロスフェードを設定しました。"
+  ],
+  [
+   "{n} cuts now cross-fade.",
+   "{n} 箇所のカットにクロスフェードを設定しました。"
+  ],
+  [
+   "{n} frames a second",
+   "毎秒 {n} フレーム"
+  ],
+  [
+   "{n} pixels wide",
+   "幅 {n} ピクセル"
+  ],
+  [
+   "{p} % · frame {f} of {n}",
+   "{p}% · フレーム {f} / {n}"
+  ],
+  [
+   "“{name}” and its files are removed from this browser. Your original files are not touched.",
+   "「{name}」とそのファイルはこのブラウザから削除されます。元のファイルには影響しません。"
+  ]
  ]
 }
