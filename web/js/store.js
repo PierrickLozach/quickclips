@@ -70,6 +70,11 @@ export const setPeaks = async (id, peaks) => {
   const r = await tx("media", "readonly", (s) => req(s.get(id)));
   if (r) await tx("media", "readwrite", (s) => { s.put({ ...r, peaks }); }).catch(() => {});
 };
+/** The film strip of a media file (version 2: keyframe pictures). */
+export const setThumbs = async (id, thumbs) => {
+  const r = await tx("media", "readonly", (s) => req(s.get(id)));
+  if (r) await tx("media", "readwrite", (s) => { s.put({ ...r, thumbs, thumbsV: 2 }); }).catch(() => {});
+};
 export const deleteMedia = (id) => tx("media", "readwrite", (s) => { s.delete(id); });
 /** Media not used by any project (left by deleted clips). */
 export async function collect() {

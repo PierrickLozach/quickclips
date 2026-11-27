@@ -48,6 +48,25 @@ for (const [label, launch] of Object.entries(engines)) {
     await page.setInputFiles("#fileMedia", [FX + "longgop.mp4"]);
     await page.waitForFunction(() => window.QC.p.clips.length >= 1, null, { timeout: 20000 });
     await page.click("#btnFit");
+    // film strip: pictures on the timeline soon, and kept for the next visit
+    const strip = () => page.evaluate(() => {
+      const e = [...window.QC.pool.m.values()][0], cv = document.querySelector(".clip.video canvas");
+      let lit = 0;
+      if (cv) { const g = cv.getContext("2d").getImageData(0, 0, cv.width, cv.height).data; for (let i = 0; i < g.length; i += 16) if (g[i] > 150) lit++; }
+      return { n: e ? e.thumbs.length : 0, lit, card: !!document.querySelector(".media-card canvas") };
+    });
+    let t0 = Date.now(), st;
+    while (Date.now() - t0 < 15000) { st = await strip(); if (st.n >= 40 && st.lit > 50 && st.card) break; await page.waitForTimeout(100); }
+    ok(st.n >= 40 && st.lit > 50, `film strip drawn on the timeline (${st.n} pictures, ${st.lit} light pixels, ${Date.now() - t0} ms)`);
+    ok(st.card, `the media card shows a picture`);
+    await page.waitForFunction(() => [...window.QC.pool.m.values()][0].ready, null, { timeout: 15000 });
+    await page.waitForTimeout(300);
+    await page.reload();
+    t0 = Date.now();
+    await page.waitForFunction(() => window.QC && window.QC.pool && window.QC.pool.m.size > 0, null, { timeout: 15000 });
+    while (Date.now() - t0 < 3000) { st = await strip(); if (st.n >= 40 && st.lit > 50) break; await page.waitForTimeout(25); }
+    ok(st.n >= 40 && st.lit > 50 && Date.now() - t0 < 1500, `after a reload the film strip is back at once (${st.n} pictures in ${Date.now() - t0} ms)`);
+    await page.click("#btnFit");
     await page.waitForTimeout(1500);
     const f0 = await shown();
     ok(f0 === 0, `preview shows frame 0 at the start (${f0})`);
@@ -68,7 +87,7 @@ for (const [label, launch] of Object.entries(engines)) {
     }
     const tHeld = await page.evaluate(() => window.QC.t);
     // still holding the button: the frame under the playhead arrives without letting go
-    let t0 = Date.now(), f = null;
+    t0 = Date.now(); let f = null;
     while (Date.now() - t0 < 3000) { f = await shown(); if (f === frameOf(tHeld)) break; await page.waitForTimeout(25); }
     const settle = Date.now() - t0;
     ok(seen.size >= 5, `the preview changed while dragging (${seen.size} different frames seen)`);

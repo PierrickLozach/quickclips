@@ -233,8 +233,13 @@ export class AudioReader {
 }
 
 /* ---------------------------------------------------------------- thumbnails and waveform */
-/** About one picture per `every` seconds (at most 80) for the timeline's film strip. */
-export async function thumbnails(e, height = 54) {
+/** The timeline's film strip: about one picture every 1.5 s (at most 80), shown as they come.
+ *  Each picture is the keyframe nearest before its time when one lies within a slot: a keyframe
+ *  decodes on its own, while a frame between keyframes needs every frame since the last one
+ *  (screen recordings have a keyframe only every 30 s or so: 80 exact frames of a 40-minute
+ *  recording meant decoding the whole of it). Frames are only decoded exactly when no keyframe
+ *  is near. onPart() after each pass: the strip fills from coarse to fine. */
+export async function thumbnails(e, height = 54, onPart = null) {
   if (e.info.type === "image") {
     const c = mk(Math.round((height * e.image.width) / e.image.height), height);
     c.getContext("2d").drawImage(e.image, 0, 0, c.width, c.height);
@@ -242,19 +247,51 @@ export async function thumbnails(e, height = 54) {
     return e.thumbs;
   }
   if (!e.vt) return [];
-  const n = Math.max(1, Math.min(80, Math.ceil(e.info.duration / 1.5)));
-  const step = e.info.duration / n;
+  const D = e.info.duration;
+  const n = Math.max(1, Math.min(80, Math.ceil(D / 1.5)));
+  const step = D / n;
   const w = Math.max(2, Math.round((height * e.info.width) / Math.max(1, e.info.height)));
-  const sink = new MB.CanvasSink(e.vt, { width: w, height, fit: "cover" });
-  const times = Array.from({ length: n }, (_, i) => Math.min(e.info.duration - 0.01, i * step + step / 2));
-  const out = [];
-  for await (const c of sink.canvasesAtTimestamps(times)) {
-    if (!c) continue;
-    const copy = mk(w, height);
-    copy.getContext("2d").drawImage(c.canvas, 0, 0);
-    out.push({ t: c.timestamp, img: copy });
+  const packets = new MB.EncodedPacketSink(e.vt);
+  const slots = [];
+  for (let i = 0; i < n; i++) {
+    const t = Math.min(D - 0.01, i * step + step / 2);
+    let at = t;
+    try { const k = await packets.getKeyPacket(t, { metadataOnly: true }); if (k && t - k.timestamp <= step) at = k.timestamp; } catch (x) {}
+    slots.push(at);
   }
-  e.thumbs = out;
+  // coarse to fine: every 16th slot, then every 8th, ... so the whole strip shows something soon
+  const order = [], seen = new Set();
+  for (let g = 16; g >= 1; g /= 2) {
+    const pass = [];
+    for (let i = 0; i < n; i += g) { const t = +slots[i].toFixed(4); if (!seen.has(t)) { seen.add(t); pass.push(t); } }
+    if (pass.length) order.push(pass.sort((x, y) => x - y));
+  }
+  const sink = new MB.CanvasSink(e.vt, { width: w, height, fit: "cover" });
+  e.thumbs = [];
+  for (const pass of order) {
+    for await (const c of sink.canvasesAtTimestamps(pass)) {
+      if (!c) continue;
+      const copy = mk(w, height);
+      copy.getContext("2d").drawImage(c.canvas, 0, 0);
+      e.thumbs.push({ t: c.timestamp, img: copy });
+    }
+    e.thumbs.sort((x, y) => x.t - y.t);
+    if (onPart) try { onPart(); } catch (x) {}
+  }
+  return e.thumbs;
+}
+/** Film strip pictures as small JPEGs, to keep with the media (a reload shows them at once). */
+export async function packThumbs(thumbs) {
+  const out = [];
+  for (const { t, img } of thumbs) {
+    const blob = img.convertToBlob ? await img.convertToBlob({ type: "image/jpeg", quality: 0.8 }) : await new Promise((r) => img.toBlob(r, "image/jpeg", 0.8));
+    if (blob) out.push({ t, buf: await blob.arrayBuffer() });     // bytes: Safari cannot keep a Blob in its database
+  }
+  return out;
+}
+export async function unpackThumbs(list) {
+  const out = [];
+  for (const { t, buf, blob } of list || []) { try { out.push({ t, img: await createImageBitmap(blob || new Blob([buf], { type: "image/jpeg" })) }); } catch (x) {} }
   return out;
 }
 

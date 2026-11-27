@@ -3,7 +3,7 @@
 import { S, ev, change, touch, select, selected, first, seek, replaceProject } from "./state.js";
 import { h, t as tr, tf, fmtTime, fmtSize, clamp, download, safeName, uid, sleep } from "./util.js";
 import { newProject, newClip, placeClip, SIZES, splitClip, deleteClip, tidyTracks, end, duration, mediaOf, newTrack, trackKind, clipById, isFree, maxDuration, mediaTime, clipsOn } from "./model.js";
-import { Pool, probe, thumbnails, peaks, supported, SR, FrameReader } from "./media.js";
+import { Pool, probe, thumbnails, packThumbs, unpackThumbs, peaks, supported, SR, FrameReader } from "./media.js";
 import { Renderer } from "./render.js";
 import { Mixer, AudioOut } from "./audio.js";
 import * as store from "./store.js";
@@ -106,6 +106,7 @@ async function openStored(id) {
     const e = await S.pool.add(m, rec.blob).catch(() => null);
     if (!e) { missing.push(m.name); return; }
     if (rec.peaks) e.peaks = rec.peaks;
+    if (rec.thumbs && rec.thumbsV === 2) { e.thumbs = await unpackThumbs(rec.thumbs); e.thumbsKept = e.thumbs.length > 0; }
     prepare(m, e, !rec.peaks);
   }));
   ev.emit("media"); S.requestRender();
@@ -114,9 +115,16 @@ async function openStored(id) {
 }
 /** Thumbnails and waveform, in the background. */
 async function prepare(m, e, wantPeaks = true) {
-  try { await thumbnails(e); } catch (x) { console.warn(x); }
+  if (!e.thumbsKept) {
+    let parts = 0;
+    try {
+      await thumbnails(e, 54, () => { redrawStrips(); if (++parts <= 2) ev.emit("media"); });
+      if (e.thumbs.length && m.type === "video") await store.setThumbs(m.id, await packThumbs(e.thumbs)).catch(() => {});
+    } catch (x) { console.warn(x); }
+  }
   e.ready = true;
   ev.emit("media");
+  redrawStrips();
   if (e.at && wantPeaks) {
     try { await peaks(e, () => redrawStrips()); await store.setPeaks(m.id, e.peaks); } catch (x) { console.warn(x); }
   }
