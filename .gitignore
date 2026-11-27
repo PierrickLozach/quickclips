@@ -1,0 +1,10 @@
+# downloaded packages (tools/vendor.py), built site, dependencies
+/vendor/
+/site/public/
+node_modules/
+/site/.wrangler/
+/site/.dev.vars
+.DS_Store
+__pycache__/
+# private notes (never published)
+/docs/

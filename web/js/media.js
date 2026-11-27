@@ -1,0 +1,233 @@
+/* Quickcli.ps - media files: probe, decode video frames and audio, thumbnails and waveforms.
+ * Everything is decoded in this browser with WebCodecs (through Mediabunny); files are never sent
+ * anywhere. */
+import * as MB from "../vendor/mediabunny/mediabunny.min.mjs";
+import { uid } from "./util.js";
+
+export { MB };
+export const SR = 48000;                       // the mix and the export run at 48 kHz
+const IMAGE = /^image\//, AUDIO_EXT = /\.(mp3|m4a|aac|wav|ogg|oga|opus|flac|weba)$/i, VIDEO_EXT = /\.(mp4|m4v|mov|webm|mkv|ogv|avi|ts|mts)$/i;
+const IMAGE_EXT = /\.(png|jpe?g|gif|webp|avif|bmp|svg)$/i;
+const mk = (w, h) => (typeof OffscreenCanvas !== "undefined" ? new OffscreenCanvas(w, h) : Object.assign(document.createElement("canvas"), { width: w, height: h }));
+
+export const supported = () => typeof VideoDecoder !== "undefined" && typeof AudioDecoder !== "undefined";
+
+/** Runtime state of each media file: its blob, decoder inputs, picture, thumbnails, waveform. */
+export class Pool {
+  constructor() { this.m = new Map(); }
+  get(id) { return this.m.get(id); }
+  async add(info, blob) {
+    const e = { info, blob, thumbs: [], peaks: info.peaks || null };
+    this.m.set(info.id, e);
+    if (info.type === "image") e.image = await loadImage(blob);
+    else {
+      e.input = new MB.Input({ source: new MB.BlobSource(blob), formats: MB.ALL_FORMATS });
+      e.vt = info.hasVideo ? await e.input.getPrimaryVideoTrack() : null;
+      e.at = info.hasAudio ? await e.input.getPrimaryAudioTrack() : null;
+    }
+    return e;
+  }
+  remove(id) { const e = this.m.get(id); if (e && e.input && e.input.dispose) try { e.input.dispose(); } catch (x) {} this.m.delete(id); }
+}
+
+async function loadImage(blob) {
+  if (blob.type !== "image/svg+xml") {
+    try { return await createImageBitmap(blob, { imageOrientation: "from-image" }); } catch (e) {}
+  }
+  const url = URL.createObjectURL(blob);
+  try {
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    const w = img.naturalWidth || 1000, h = img.naturalHeight || 1000;
+    const c = mk(w, h);
+    c.getContext("2d").drawImage(img, 0, 0, w, h);
+    return c;
+  } finally { URL.revokeObjectURL(url); }
+}
+
+/** What a file is: {type: video|audio|image, duration, width, height, hasAudio, hasVideo, fps}.
+ *  Throws a readable error when the browser cannot decode it. */
+export async function probe(file) {
+  const name = file.name || "media";
+  const base = { id: uid("m"), name, size: file.size, mime: file.type || "" };
+  if (IMAGE.test(file.type) || IMAGE_EXT.test(name)) {
+    const img = await loadImage(file).catch(() => { throw new Error("This picture cannot be opened."); });
+    return { ...base, type: "image", width: img.width, height: img.height, duration: 0, hasVideo: true, hasAudio: false };
+  }
+  let input;
+  try {
+    input = new MB.Input({ source: new MB.BlobSource(file), formats: MB.ALL_FORMATS });
+    const vt = await input.getPrimaryVideoTrack();
+    const at = await input.getPrimaryAudioTrack();
+    if (!vt && !at) throw new Error("no track");
+    const duration = await input.computeDuration();
+    const okV = vt ? await vt.canDecode() : false;
+    const okA = at ? await at.canDecode() : false;
+    if (vt && !okV && !(at && okA)) throw new Error(`This browser cannot decode this video (${vt.codec || "unknown codec"}). Try Chrome or Edge, or convert it to MP4 (H.264).`);
+    let fps = 30;
+    if (vt && okV) { try { const st = await vt.computePacketStats(120); if (st.averagePacketRate > 1) fps = Math.round(st.averagePacketRate * 100) / 100; } catch (e) {} }
+    const kind = vt && okV ? "video" : "audio";
+    return {
+      ...base, type: kind, duration, hasVideo: !!(vt && okV), hasAudio: !!(at && okA),
+      width: vt && okV ? vt.displayWidth : 0, height: vt && okV ? vt.displayHeight : 0, fps,
+      vcodec: vt ? vt.codec : null, acodec: at ? at.codec : null,
+    };
+  } catch (e) {
+    if (/decode|browser/i.test(e.message)) throw e;
+    if (AUDIO_EXT.test(name) || VIDEO_EXT.test(name) || /^(audio|video)\//.test(file.type)) throw new Error("This file cannot be read. It may be damaged or in a format this browser does not support.");
+    throw new Error("This kind of file is not supported. Add videos, sounds or pictures.");
+  } finally { if (input && input.dispose) try { input.dispose(); } catch (x) {} }
+}
+
+/* ---------------------------------------------------------------- video frames */
+/** Decodes one clip's frames in order (fast while playing) and seeks when needed. The frame is
+ *  drawn into its own canvas, at most maxSide pixels on its longest side. */
+export class FrameReader {
+  constructor(entry, maxSide = 1920) {
+    this.e = entry;
+    this.sink = new MB.VideoSampleSink(entry.vt);
+    const w = entry.info.width, h = entry.info.height, s = Math.min(1, maxSide / Math.max(w, h));
+    this.canvas = mk(Math.max(2, Math.round(w * s)), Math.max(2, Math.round(h * s)));
+    this.ctx = this.canvas.getContext("2d");
+    this.cur = null; this.next = null; this.iter = null; this.version = 0; this.chain = Promise.resolve(); this.has = false;
+  }
+  /** The canvas holds the frame shown at media time t once this resolves. */
+  at(t) { const r = this.chain.then(() => this._at(t)); this.chain = r.catch(() => {}); return r; }
+  contains(s, t) { return s && t >= s.timestamp - 1e-4 && t < s.timestamp + Math.max(s.duration || 0, 1 / 120) - 1e-4; }
+  async _at(t) {
+    if (this.contains(this.cur, t)) return this.paint();
+    const ahead = this.cur && this.iter && t > this.cur.timestamp && t - this.cur.timestamp < 3;
+    if (!ahead) await this.restart(t);
+    for (;;) {
+      if (!this.next) {
+        const r = await this.iter.next();
+        if (r.done) break;
+        this.next = r.value;
+      }
+      if (this.next.timestamp <= t + 1e-4 || !this.cur) { if (this.cur) this.cur.close(); this.cur = this.next; this.next = null; if (this.contains(this.cur, t)) break; }
+      else break;
+    }
+    this.paint();
+  }
+  async restart(t) {
+    if (this.iter) { try { await this.iter.return(); } catch (e) {} }
+    if (this.next) { this.next.close(); this.next = null; }
+    if (this.cur) { this.cur.close(); this.cur = null; }
+    this.iter = this.sink.samples(Math.max(0, t));
+    const r = await this.iter.next();
+    this.cur = r.done ? null : r.value;
+    if (!this.cur) { const s = await this.sink.getSample(Math.max(0, t)); this.cur = s; }
+  }
+  paint() {
+    if (!this.cur || this.painted === this.cur) return;
+    try { this.cur.drawWithFit(this.ctx, { fit: "fill" }); } catch (e) { this.cur.draw(this.ctx, 0, 0, this.canvas.width, this.canvas.height); }
+    this.painted = this.cur; this.version++; this.has = true;
+  }
+  source(key) { return this.has ? { img: this.canvas, w: this.canvas.width, h: this.canvas.height, key, version: this.version, kind: "media" } : null; }
+  async close() {
+    await this.chain.catch(() => {});
+    if (this.iter) try { await this.iter.return(); } catch (e) {}
+    for (const s of [this.cur, this.next]) if (s) s.close();
+    this.cur = this.next = null;
+  }
+}
+
+/* ---------------------------------------------------------------- audio */
+/** Reads one clip's sound in order, resampled to 48 kHz and played at the clip's speed. */
+export class AudioReader {
+  constructor(entry) {
+    this.sink = new MB.AudioBufferSink(entry.at);
+    this.bufs = []; this.iter = null; this.end = -1; this.done = false; this.chain = Promise.resolve();
+  }
+  async restart(t) {
+    if (this.iter) try { await this.iter.return(); } catch (e) {}
+    this.iter = this.sink.buffers(Math.max(0, t - 0.05));
+    this.bufs = []; this.end = -1; this.done = false; this.from = t;
+  }
+  async ensure(t1) {
+    while (!this.done && this.end < t1) {
+      const r = await this.iter.next();
+      if (r.done) { this.done = true; break; }
+      const b = r.value;
+      this.bufs.push({ ts: b.timestamp, buf: b.buffer, sr: b.buffer.sampleRate, n: b.buffer.length, l: b.buffer.getChannelData(0), r: b.buffer.getChannelData(Math.min(1, b.buffer.numberOfChannels - 1)) });
+      this.end = b.timestamp + b.buffer.duration;
+    }
+  }
+  /** Add n frames of this clip's sound, from media time mt at speed rate, into L/R from index i0,
+   *  multiplied by gain(i) (i = 0…n-1). */
+  mix(mt, n, rate, L, R, i0, gain) {
+    const r = this.chain.then(() => this._mix(mt, n, rate, L, R, i0, gain));
+    this.chain = r.catch(() => {});
+    return r;
+  }
+  async _mix(mt, n, rate, L, R, i0, gain) {
+    const t1 = mt + (n * rate) / SR;
+    if (!this.iter || mt < this.from - 1e-3 || (this.bufs.length && mt < this.bufs[0].ts - 0.01) || mt > this.end + 0.5) await this.restart(mt);
+    await this.ensure(t1 + 0.02);
+    while (this.bufs.length > 1 && this.bufs[1].ts + 0 <= mt - 0.2) this.bufs.shift();
+    let bi = 0;
+    for (let i = 0; i < n; i++) {
+      const t = mt + (i * rate) / SR;
+      while (bi < this.bufs.length - 1 && t >= this.bufs[bi].ts + this.bufs[bi].n / this.bufs[bi].sr) bi++;
+      const b = this.bufs[bi];
+      if (!b) break;
+      const x = (t - b.ts) * b.sr;
+      if (x < 0 || x >= b.n) continue;
+      const j = x | 0, f = x - j, j2 = j + 1 < b.n ? j + 1 : j;
+      const g = gain(i);
+      L[i0 + i] += (b.l[j] + (b.l[j2] - b.l[j]) * f) * g;
+      R[i0 + i] += (b.r[j] + (b.r[j2] - b.r[j]) * f) * g;
+    }
+    this.from = mt;
+  }
+  async close() { await this.chain.catch(() => {}); if (this.iter) try { await this.iter.return(); } catch (e) {} this.bufs = []; }
+}
+
+/* ---------------------------------------------------------------- thumbnails and waveform */
+/** About one picture per `every` seconds (at most 80) for the timeline's film strip. */
+export async function thumbnails(e, height = 54) {
+  if (e.info.type === "image") {
+    const c = mk(Math.round((height * e.image.width) / e.image.height), height);
+    c.getContext("2d").drawImage(e.image, 0, 0, c.width, c.height);
+    e.thumbs = [{ t: 0, img: c }];
+    return e.thumbs;
+  }
+  if (!e.vt) return [];
+  const n = Math.max(1, Math.min(80, Math.ceil(e.info.duration / 1.5)));
+  const step = e.info.duration / n;
+  const w = Math.max(2, Math.round((height * e.info.width) / Math.max(1, e.info.height)));
+  const sink = new MB.CanvasSink(e.vt, { width: w, height, fit: "cover" });
+  const times = Array.from({ length: n }, (_, i) => Math.min(e.info.duration - 0.01, i * step + step / 2));
+  const out = [];
+  for await (const c of sink.canvasesAtTimestamps(times)) {
+    if (!c) continue;
+    const copy = mk(w, height);
+    copy.getContext("2d").drawImage(c.canvas, 0, 0);
+    out.push({ t: c.timestamp, img: copy });
+  }
+  e.thumbs = out;
+  return out;
+}
+
+/** Loudness peaks, 50 per second, for the waveform. */
+export async function peaks(e, onPart) {
+  if (!e.at) return null;
+  const per = 50, n = Math.ceil(e.info.duration * per) + 1;
+  const out = new Float32Array(n);
+  const sink = new MB.AudioBufferSink(e.at);
+  let last = 0;
+  for await (const b of sink.buffers()) {
+    const d = b.buffer.getChannelData(0), sr = b.buffer.sampleRate;
+    const d2 = b.buffer.numberOfChannels > 1 ? b.buffer.getChannelData(1) : d;
+    for (let i = 0; i < d.length; i += 16) {
+      const k = Math.floor((b.timestamp + i / sr) * per);
+      if (k < 0 || k >= n) continue;
+      const v = Math.max(Math.abs(d[i]), Math.abs(d2[i]));
+      if (v > out[k]) out[k] = v;
+    }
+    if (onPart && b.timestamp - last > 20) { last = b.timestamp; onPart(out); }
+  }
+  e.peaks = out;
+  return out;
+}

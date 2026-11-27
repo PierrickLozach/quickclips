@@ -1,0 +1,122 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>engine test</title>
+<canvas id="c" width="640" height="360"></canvas>
+<script type="module">
+import { Pool, probe, SR } from "/web/js/media.js";
+import { Renderer } from "/web/js/render.js";
+import { Mixer } from "/web/js/audio.js";
+import { newProject, newClip, placeClip, splitClip } from "/web/js/model.js";
+import { TRANSITIONS } from "/web/js/frame.js";
+import * as Fonts from "/web/js/fonts.js";
+
+const log = [];
+const ok = (cond, msg) => { log.push((cond ? "ok   " : "FAIL ") + msg); if (!cond) window.failures = (window.failures || 0) + 1; };
+async function file(name, type) { const b = await (await fetch("/tests/fixtures/" + name)).blob(); return new File([b], name, { type }); }
+function px(canvas, x, y) {
+  const c = document.createElement("canvas"); c.width = canvas.width; c.height = canvas.height;
+  const g = c.getContext("2d"); g.drawImage(canvas, 0, 0);
+  return [...g.getImageData(x, y, 1, 1).data];
+}
+const near = (a, b, tol = 40) => a.slice(0, 3).every((v, i) => Math.abs(v - b[i]) <= tol);
+
+async function run() {
+  window.failures = 0;
+  const pool = new Pool();
+  const p = newProject({ w: 640, h: 360 });
+  const add = async (name, type) => { const f = await file(name, type); const info = await probe(f); p.media.push(info); await pool.add(info, f); return info; };
+  const rb = await add("redblue.webm", "video/webm");
+  ok(rb.type === "video" && Math.abs(rb.duration - 3) < 0.15 && rb.hasAudio, `webm probed: ${rb.type} ${rb.duration.toFixed(2)}s audio=${rb.hasAudio} ${rb.width}x${rb.height}`);
+  let mp4 = null;
+  try { mp4 = await add("count.mp4", "video/mp4"); ok(mp4.hasVideo && mp4.hasAudio, `mp4 probed ${mp4.duration.toFixed(2)}s fps=${mp4.fps}`); } catch (e) { ok(false, "mp4: " + e.message); }
+  const png = await add("picture.png", "image/png");
+  ok(png.type === "image" && png.width === 800, "png probed");
+  const mp3 = await add("tone.mp3", "audio/mpeg");
+  ok(mp3.type === "audio" && Math.abs(mp3.duration - 6) < 0.2, `mp3 probed ${mp3.type} ${mp3.duration.toFixed(2)}`);
+
+  const v = placeClip(p, newClip("video", { media: rb.id, duration: rb.duration, fit: "fill" }), 0);
+  const canvas = document.getElementById("c");
+  const r = new Renderer(canvas, () => p, pool, { maxSide: 640 });
+  await r.renderAt(0.5); ok(near(px(canvas, 320, 180), [255, 0, 0]), "red at 0.5 s: " + px(canvas, 320, 180));
+  await r.renderAt(2.2); ok(near(px(canvas, 320, 180), [0, 0, 255]), "blue at 2.2 s (seek ahead): " + px(canvas, 320, 180));
+  await r.renderAt(0.2); ok(near(px(canvas, 320, 180), [255, 0, 0]), "red at 0.2 s (seek back): " + px(canvas, 320, 180));
+  // sequential frames, as during export
+  let seqOk = true;
+  for (let i = 0; i < 75; i++) { await r.renderAt(i / 25); const c = px(canvas, 10, 10); if (!near(c, i / 25 < 1.5 ? [255, 0, 0] : [0, 0, 255], 60)) { seqOk = false; ok(false, `frame ${i}: ${c}`); break; } }
+  ok(seqOk, "75 sequential frames have the right colour");
+  // speed 2: at timeline 1.0 the media is at 2.0 (blue)
+  v.speed = 2; v.duration = 1.5;
+  await r.renderAt(1.0); ok(near(px(canvas, 320, 180), [0, 0, 255]), "speed 2: blue at timeline 1.0");
+  v.speed = 1; v.duration = rb.duration;
+  // split, then crossfade between the two halves at 1.5 s: half red, half blue
+  const right = splitClip(p, v, 1.5);
+  ok(right && Math.abs(right.in - 1.5) < 1e-6, "split keeps the media offset");
+  right.in = 2.0; right.duration = 1.0; right.tr = { type: "fade", d: 1 };
+  await r.renderAt(1.5); const mid = px(canvas, 320, 180);
+  ok(mid[0] > 60 && mid[2] > 60, "cross-fade mixes both clips: " + mid);
+  let compiled = 0;
+  for (const name of Object.keys(TRANSITIONS)) { right.tr = { type: name, d: 1 }; try { await r.renderAt(1.4); compiled++; } catch (e) { ok(false, name + ": " + e.message); } }
+  ok(compiled === Object.keys(TRANSITIONS).length, `${compiled} transitions compile and draw`);
+  right.tr = null;
+  // image on top, half size, top left
+  const im = placeClip(p, newClip("image", { media: png.id, duration: 3, scale: 0.5, x: 0.25, y: 0.25 }), 0);
+  await r.renderAt(0.5);
+  ok(near(px(canvas, 160, 90), [0x22, 0xaa, 0x55]), "picture drawn at the top left: " + px(canvas, 160, 90));
+  ok(near(px(canvas, 480, 270), [255, 0, 0]), "video still visible bottom right: " + px(canvas, 480, 270));
+  im.fx.grayscale = 1; await r.renderAt(0.5); const g = px(canvas, 160, 90);
+  ok(Math.abs(g[0] - g[1]) < 6 && Math.abs(g[1] - g[2]) < 6, "grayscale effect: " + g);
+  im.fx.grayscale = 0; im.opacity = 0.5; await r.renderAt(0.5); const h = px(canvas, 160, 90);
+  ok(h[0] > 120 && h[1] < 140, "opacity 0.5 over red: " + h);
+  im.opacity = 1; im.rotation = 90; im.chroma = null;
+  await r.renderAt(0.5);
+  im.rotation = 0;
+  // chroma key on the green video (magenta box stays)
+  if (mp4) {
+    const gm = await add("green.mp4", "video/mp4");
+    const k = placeClip(p, newClip("video", { media: gm.id, duration: 2, fit: "fill", chroma: { on: true, color: "#00ff00", similarity: 0.4, smoothness: 0.1 } }), 0);
+    await r.renderAt(0.5);
+    ok(near(px(canvas, 560, 40), [255, 0, 0]), "chroma key: green removed, red video behind: " + px(canvas, 560, 40));
+    ok(near(px(canvas, 320, 180), [255, 0, 255], 70), "chroma key: magenta kept: " + px(canvas, 320, 180));
+    p.clips = p.clips.filter((c) => c !== k);
+  }
+  // text
+  await Fonts.ready; await Fonts.ensure("Inter", 900);
+  const tx = placeClip(p, newClip("text", { text: "HELLO", font: "Inter", weight: 900, size: 120, color: "#ffffff", duration: 3 }), 0);
+  await r.renderAt(0.5);
+  let white = 0;
+  for (let x = 200; x < 440; x += 4) { const c = px(canvas, x, 180); if (c[0] > 230 && c[1] > 230 && c[2] > 230) white++; }
+  ok(white > 8, "text drawn in white: " + white + " samples");
+  tx.animIn = { type: "fade", d: 1 };
+  await r.renderAt(0.0);
+  let white0 = 0;
+  for (let x = 200; x < 440; x += 4) { const c = px(canvas, x, 180); if (c[0] > 230 && c[1] > 230 && c[2] > 230) white0++; }
+  ok(white0 === 0, "fade in: invisible at its start");
+  // blur
+  im.fx.blur = 20; await r.renderAt(0.5); im.fx.blur = 0;
+  ok(true, "blur draws");
+  // audio mix
+  p.clips = p.clips.filter((c) => c.type !== "text");
+  const a = placeClip(p, newClip("audio", { media: mp3.id, duration: 6 }), 0);
+  const mx = new Mixer(() => p, pool);
+  let m = await mx.mix(1, SR / 10);
+  let rms = Math.sqrt(m.L.reduce((s, x) => s + x * x, 0) / m.L.length);
+  ok(rms > 0.05, "mix has sound: rms " + rms.toFixed(3));
+  a.volume = 0; v.muted = true; right.muted = true;
+  m = await mx.mix(1, SR / 10);
+  rms = Math.sqrt(m.L.reduce((s, x) => s + x * x, 0) / m.L.length);
+  ok(rms < 1e-4, "muted and volume 0: silence");
+  a.volume = 1; a.fadeIn = 2;
+  m = await mx.mix(0, SR / 20);
+  const early = Math.sqrt(m.L.reduce((s, x) => s + x * x, 0) / m.L.length);
+  m = await mx.mix(1.9, SR / 20);
+  const late = Math.sqrt(m.L.reduce((s, x) => s + x * x, 0) / m.L.length);
+  ok(early < late / 4, `fade in: ${early.toFixed(3)} then ${late.toFixed(3)}`);
+  // sequential chunks are continuous (no gap): 2 s of 0.1 s chunks
+  a.fadeIn = 0; let silentChunks = 0;
+  for (let i = 0; i < 20; i++) { const q = await mx.mix(2 + i * 0.1, SR / 10); let z = 0; for (let j = 0; j < q.L.length; j++) if (Math.abs(q.L[j]) < 1e-6) z++; if (z > q.L.length * 0.2) silentChunks++; }
+  ok(silentChunks === 0, "20 chunks in a row all have sound");
+  await r.close(); await mx.close();
+  return log;
+}
+window.result = run().catch((e) => { log.push("FAIL exception " + e.stack); window.failures = 99; return log; });
+</script>

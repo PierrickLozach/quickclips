@@ -1,0 +1,56 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>export test</title>
+<canvas id="c" width="320" height="180"></canvas>
+<script type="module">
+import { Pool, probe, MB } from "/web/js/media.js";
+import { Renderer } from "/web/js/render.js";
+import { newProject, newClip, placeClip } from "/web/js/model.js";
+import { exportVideo, capabilities } from "/web/js/export.js";
+
+const log = [];
+const ok = (cond, msg) => { log.push((cond ? "ok   " : "FAIL ") + msg); if (!cond) window.failures = (window.failures || 0) + 1; };
+async function file(name, type) { const b = await (await fetch("/tests/fixtures/" + name)).blob(); return new File([b], name, { type }); }
+function px(canvas, x, y) { const c = document.createElement("canvas"); c.width = canvas.width; c.height = canvas.height; const g = c.getContext("2d"); g.drawImage(canvas, 0, 0); return [...g.getImageData(x, y, 1, 1).data]; }
+const near = (a, b, tol = 50) => a.slice(0, 3).every((v, i) => Math.abs(v - b[i]) <= tol);
+
+async function run() {
+  window.failures = 0;
+  const pool = new Pool();
+  const p = newProject({ w: 640, h: 360 });
+  p.fps = 25;
+  const f = await file("redblue.webm", "video/webm");
+  const info = await probe(f); p.media.push(info); await pool.add(info, f);
+  placeClip(p, newClip("video", { media: info.id, duration: info.duration, fit: "fill" }), 0);
+  placeClip(p, newClip("text", { text: "Hi", size: 60, duration: 2, y: 0.2 }), 0.5);
+  const caps = await capabilities(640, 360);
+  log.push("info capabilities: " + JSON.stringify(caps));
+  for (const fmt of ["mp4", "webm", "mov", "gif", "wav", "m4a"]) {
+    if (!caps[fmt]) { log.push(`info ${fmt}: not available in this browser`); continue; }
+    const t0 = performance.now();
+    let blob;
+    try { blob = await exportVideo(p, pool, { format: fmt, w: 640, h: 360, fps: 25, quality: "medium", gifWidth: 320 }, () => {}); }
+    catch (e) { ok(false, `${fmt}: ${e.message}`); continue; }
+    const secs = ((performance.now() - t0) / 1000).toFixed(1);
+    ok(blob && blob.size > 1000, `${fmt}: ${blob.size} bytes in ${secs} s`);
+    if (fmt === "gif") { ok(new TextDecoder().decode(new Uint8Array(await blob.slice(0, 6).arrayBuffer())) === "GIF89a", "gif header"); continue; }
+    const out = new File([blob], "out." + fmt, { type: blob.type });
+    let oi;
+    try { oi = await probe(out); } catch (e) { ok(false, `${fmt} re-read: ${e.message}`); continue; }
+    ok(Math.abs(oi.duration - 3.04) < 0.2, `${fmt}: duration ${oi.duration.toFixed(2)} s`);
+    if (fmt === "wav" || fmt === "m4a") { ok(oi.hasAudio && !oi.hasVideo, `${fmt}: sound only`); continue; }
+    ok(oi.hasVideo && oi.hasAudio && oi.width === 640 && oi.height === 360, `${fmt}: ${oi.vcodec}/${oi.acodec} ${oi.width}x${oi.height}`);
+    // read frames back
+    const q = newProject({ w: 640, h: 360 });
+    q.media.push(oi); const pool2 = new Pool(); await pool2.add(oi, out);
+    placeClip(q, newClip("video", { media: oi.id, duration: oi.duration, fit: "fill" }), 0);
+    const r = new Renderer(document.getElementById("c"), () => q, pool2, { maxSide: 640 });
+    await r.renderAt(0.3); const a = px(r.canvas, 300, 170);
+    await r.renderAt(2.6); const b = px(r.canvas, 300, 170);
+    ok(near(a, [255, 0, 0]) && near(b, [0, 0, 255]), `${fmt}: frames read back red then blue (${a} / ${b})`);
+    await r.close();
+  }
+  return log;
+}
+window.result = run().catch((e) => { log.push("FAIL exception " + e.stack); window.failures = 99; return log; });
+</script>

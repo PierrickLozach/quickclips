@@ -1,0 +1,31 @@
+// Screenshots of the editor for a visual check. Usage: node shot.mjs [out-prefix] [scenario]
+import { chromium } from "playwright";
+const BASE = process.env.QC_BASE || "http://127.0.0.1:8790";
+const out = process.argv[2] || "/tmp/qc";
+const browser = await chromium.launch({ channel: "chrome" });
+const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
+const page = await ctx.newPage();
+const errors = [];
+page.on("pageerror", (e) => errors.push("pageerror: " + e.message));
+page.on("console", (m) => { if (m.type() === "error" || m.type() === "warning") errors.push(m.type() + ": " + m.text()); });
+await page.goto(`${BASE}/web/index.html`);
+await page.waitForTimeout(800);
+await page.screenshot({ path: `${out}-start.png` });
+// a new 16:9 video with two clips, a title and captions
+await page.click(".size >> nth=0");
+await page.waitForTimeout(300);
+const fx = "/Users/pierrick/Applications/Quickclips/tests/fixtures/";
+await page.setInputFiles("#fileMedia", [fx + "count.mp4", fx + "redblue.webm", fx + "tone.mp3"]);
+await page.waitForFunction(() => window.QC && window.QC.p.clips.length >= 2, null, { timeout: 15000 });
+await page.waitForTimeout(1500);
+await page.click('#tabs button[data-tab="text"]');
+await page.click(".preset >> nth=0");
+await page.waitForTimeout(800);
+await page.evaluate(() => window.QC.requestRender());
+await page.waitForTimeout(500);
+await page.screenshot({ path: `${out}-editor.png` });
+await page.click('#tabs button[data-tab="transitions"]');
+await page.waitForTimeout(300);
+await page.screenshot({ path: `${out}-transitions.png` });
+console.log(errors.slice(0, 20).join("\n") || "no errors");
+await browser.close();

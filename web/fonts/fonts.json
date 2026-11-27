@@ -1,0 +1,369 @@
+[
+ {
+  "family": "Inter",
+  "weights": [
+   400,
+   700,
+   900
+  ],
+  "files": [
+   [
+    400,
+    "latin",
+    "inter-latin-400.woff2"
+   ],
+   [
+    400,
+    "latin-ext",
+    "inter-latin-ext-400.woff2"
+   ],
+   [
+    700,
+    "latin",
+    "inter-latin-700.woff2"
+   ],
+   [
+    700,
+    "latin-ext",
+    "inter-latin-ext-700.woff2"
+   ],
+   [
+    900,
+    "latin",
+    "inter-latin-900.woff2"
+   ],
+   [
+    900,
+    "latin-ext",
+    "inter-latin-ext-900.woff2"
+   ]
+  ],
+  "licence": "OFL-1.1",
+  "source": "@fontsource/inter@5.3.0"
+ },
+ {
+  "family": "Montserrat",
+  "weights": [
+   400,
+   700,
+   900
+  ],
+  "files": [
+   [
+    400,
+    "latin",
+    "montserrat-latin-400.woff2"
+   ],
+   [
+    400,
+    "latin-ext",
+    "montserrat-latin-ext-400.woff2"
+   ],
+   [
+    700,
+    "latin",
+    "montserrat-latin-700.woff2"
+   ],
+   [
+    700,
+    "latin-ext",
+    "montserrat-latin-ext-700.woff2"
+   ],
+   [
+    900,
+    "latin",
+    "montserrat-latin-900.woff2"
+   ],
+   [
+    900,
+    "latin-ext",
+    "montserrat-latin-ext-900.woff2"
+   ]
+  ],
+  "licence": "OFL-1.1",
+  "source": "@fontsource/montserrat@5.3.0"
+ },
+ {
+  "family": "Poppins",
+  "weights": [
+   400,
+   700,
+   900
+  ],
+  "files": [
+   [
+    400,
+    "latin",
+    "poppins-latin-400.woff2"
+   ],
+   [
+    400,
+    "latin-ext",
+    "poppins-latin-ext-400.woff2"
+   ],
+   [
+    700,
+    "latin",
+    "poppins-latin-700.woff2"
+   ],
+   [
+    700,
+    "latin-ext",
+    "poppins-latin-ext-700.woff2"
+   ],
+   [
+    900,
+    "latin",
+    "poppins-latin-900.woff2"
+   ],
+   [
+    900,
+    "latin-ext",
+    "poppins-latin-ext-900.woff2"
+   ]
+  ],
+  "licence": "OFL-1.1",
+  "source": "@fontsource/poppins@5.3.0"
+ },
+ {
+  "family": "Bebas Neue",
+  "weights": [
+   400
+  ],
+  "files": [
+   [
+    400,
+    "latin",
+    "bebas-neue-latin-400.woff2"
+   ],
+   [
+    400,
+    "latin-ext",
+    "bebas-neue-latin-ext-400.woff2"
+   ]
+  ],
+  "licence": "OFL-1.1",
+  "source": "@fontsource/bebas-neue@5.3.0"
+ },
+ {
+  "family": "Anton",
+  "weights": [
+   400
+  ],
+  "files": [
+   [
+    400,
+    "latin",
+    "anton-latin-400.woff2"
+   ],
+   [
+    400,
+    "latin-ext",
+    "anton-latin-ext-400.woff2"
+   ]
+  ],
+  "licence": "OFL-1.1",
+  "source": "@fontsource/anton@5.3.0"
+ },
+ {
+  "family": "Oswald",
+  "weights": [
+   400,
+   700
+  ],
+  "files": [
+   [
+    400,
+    "latin",
+    "oswald-latin-400.woff2"
+   ],
+   [
+    400,
+    "latin-ext",
+    "oswald-latin-ext-400.woff2"
+   ],
+   [
+    700,
+    "latin",
+    "oswald-latin-700.woff2"
+   ],
+   [
+    700,
+    "latin-ext",
+    "oswald-latin-ext-700.woff2"
+   ]
+  ],
+  "licence": "OFL-1.1",
+  "source": "@fontsource/oswald@5.3.0"
+ },
+ {
+  "family": "Playfair Display",
+  "weights": [
+   400,
+   700,
+   900
+  ],
+  "files": [
+   [
+    400,
+    "latin",
+    "playfair-display-latin-400.woff2"
+   ],
+   [
+    400,
+    "latin-ext",
+    "playfair-display-latin-ext-400.woff2"
+   ],
+   [
+    700,
+    "latin",
+    "playfair-display-latin-700.woff2"
+   ],
+   [
+    700,
+    "latin-ext",
+    "playfair-display-latin-ext-700.woff2"
+   ],
+   [
+    900,
+    "latin",
+    "playfair-display-latin-900.woff2"
+   ],
+   [
+    900,
+    "latin-ext",
+    "playfair-display-latin-ext-900.woff2"
+   ]
+  ],
+  "licence": "OFL-1.1",
+  "source": "@fontsource/playfair-display@5.3.0"
+ },
+ {
+  "family": "Lora",
+  "weights": [
+   400,
+   700
+  ],
+  "files": [
+   [
+    400,
+    "latin",
+    "lora-latin-400.woff2"
+   ],
+   [
+    400,
+    "latin-ext",
+    "lora-latin-ext-400.woff2"
+   ],
+   [
+    700,
+    "latin",
+    "lora-latin-700.woff2"
+   ],
+   [
+    700,
+    "latin-ext",
+    "lora-latin-ext-700.woff2"
+   ]
+  ],
+  "licence": "OFL-1.1",
+  "source": "@fontsource/lora@5.3.0"
+ },
+ {
+  "family": "Roboto Mono",
+  "weights": [
+   400,
+   700
+  ],
+  "files": [
+   [
+    400,
+    "latin",
+    "roboto-mono-latin-400.woff2"
+   ],
+   [
+    400,
+    "latin-ext",
+    "roboto-mono-latin-ext-400.woff2"
+   ],
+   [
+    700,
+    "latin",
+    "roboto-mono-latin-700.woff2"
+   ],
+   [
+    700,
+    "latin-ext",
+    "roboto-mono-latin-ext-700.woff2"
+   ]
+  ],
+  "licence": "OFL-1.1",
+  "source": "@fontsource/roboto-mono@5.3.0"
+ },
+ {
+  "family": "Permanent Marker",
+  "weights": [
+   400
+  ],
+  "files": [
+   [
+    400,
+    "latin",
+    "permanent-marker-latin-400.woff2"
+   ]
+  ],
+  "licence": "OFL-1.1",
+  "source": "@fontsource/permanent-marker@5.3.0"
+ },
+ {
+  "family": "Caveat",
+  "weights": [
+   400,
+   700
+  ],
+  "files": [
+   [
+    400,
+    "latin",
+    "caveat-latin-400.woff2"
+   ],
+   [
+    400,
+    "latin-ext",
+    "caveat-latin-ext-400.woff2"
+   ],
+   [
+    700,
+    "latin",
+    "caveat-latin-700.woff2"
+   ],
+   [
+    700,
+    "latin-ext",
+    "caveat-latin-ext-700.woff2"
+   ]
+  ],
+  "licence": "OFL-1.1",
+  "source": "@fontsource/caveat@5.3.0"
+ },
+ {
+  "family": "Lobster",
+  "weights": [
+   400
+  ],
+  "files": [
+   [
+    400,
+    "latin",
+    "lobster-latin-400.woff2"
+   ],
+   [
+    400,
+    "latin-ext",
+    "lobster-latin-ext-400.woff2"
+   ]
+  ],
+  "licence": "OFL-1.1",
+  "source": "@fontsource/lobster@5.3.0"
+ }
+]
