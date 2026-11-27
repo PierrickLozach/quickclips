@@ -18,6 +18,7 @@ QC_APP=http://127.0.0.1:8787/app/ node editor.pw.mjs all > /tmp/qc-editor.log 2>
 echo "== HyperFrames import (3 browsers)"; QC_APP=http://127.0.0.1:8787/app/ node hf.pw.mjs all | grep -E "==|FAIL" || true
 QC_APP=http://127.0.0.1:8787/app/ node hf.pw.mjs all > /dev/null
 echo "== text visibility, auto colour, sliders (3 browsers)"; QC_APP=http://127.0.0.1:8787/app/ node text-sound.pw.mjs all > /tmp/qc-ts.log 2>&1 || { cat /tmp/qc-ts.log; exit 1; }
+echo "== scrubbing: frames and sound follow the playhead (3 browsers)"; QC_APP=http://127.0.0.1:8787/app/ node scrub.pw.mjs all > /tmp/qc-scrub.log 2>&1 || { cat /tmp/qc-scrub.log; exit 1; }
 echo "== phone layout"; node phone.pw.mjs all | grep -E "==|FAIL" || true; node phone.pw.mjs all > /dev/null
 echo "== website (3 browsers)"; node site.pw.mjs all | tail -3
 echo "all tests passed"

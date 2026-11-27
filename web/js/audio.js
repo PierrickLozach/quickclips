@@ -118,6 +118,45 @@ export class AudioOut {
       src.onended = () => this.sources.delete(src);
     }
   }
+  /** Scrubbing: play ~80 ms of the mix at t, then the next bit, as long as the playhead keeps
+   *  moving (silence ~150 ms after it stops). Called on every move; starts the loop once. */
+  scrub(t) {
+    this.scrubT = t; this.scrubMoved = performance.now();
+    if (this.scrubbing) return;
+    this.scrubbing = true;
+    const ctx = this.context();
+    if (ctx.state !== "running") ctx.resume().catch(() => {});      // still inside the pointer gesture
+    this.scrubLoop(++this.scrubGen || (this.scrubGen = 1));
+  }
+  async scrubLoop(gen) {
+    const CH = 0.08, FADE = Math.round(0.004 * SR), n = Math.round(CH * SR);
+    let target = null, start = 0, endAt = 0;
+    while (this.scrubbing && gen === this.scrubGen) {
+      const ctx = this.ctx;
+      if (performance.now() - this.scrubMoved > 150) { target = null; await new Promise((r) => setTimeout(r, 20)); continue; }
+      // a new position: play from there; same position: carry on from the last bit
+      if (this.scrubT !== target) { target = this.scrubT; start = target; } else start += CH;
+      let mix;
+      try { mix = await this.mixer.mix(start, n); } catch (e) { console.warn(e); await new Promise((r) => setTimeout(r, 20)); continue; }
+      if (!this.scrubbing || gen !== this.scrubGen) return;
+      for (let i = 0; i < FADE; i++) { const g = i / FADE; mix.L[i] *= g; mix.R[i] *= g; mix.L[n - 1 - i] *= g; mix.R[n - 1 - i] *= g; }
+      const buf = ctx.createBuffer(2, n, SR);
+      buf.copyToChannel(mix.L, 0); buf.copyToChannel(mix.R, 1);
+      const src = ctx.createBufferSource();
+      src.buffer = buf; src.connect(this.gain);
+      const at = Math.max(ctx.currentTime + 0.01, endAt);
+      src.start(at); endAt = at + CH;
+      this.sources.add(src); src.onended = () => this.sources.delete(src);
+      // the next bit is mixed shortly before this one ends
+      const wait = (endAt - ctx.currentTime - 0.03) * 1000;
+      if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+    }
+  }
+  scrubStop() {
+    this.scrubbing = false; this.scrubGen = (this.scrubGen || 0) + 1;
+    for (const s of this.sources) try { s.stop(); } catch (e) {}
+    this.sources.clear();
+  }
   stop() {
     this.running = false; this.gen = (this.gen || 0) + 1;
     for (const s of this.sources) try { s.stop(); } catch (e) {}

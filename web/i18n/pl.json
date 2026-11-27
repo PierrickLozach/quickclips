@@ -459,7 +459,8 @@
   "Video size…": "Rozmiar filmu…",
   "Auto": "Auto",
   "The colour that reads best on this frame": "Kolor najlepiej czytelny na tej klatce",
-  "This colour already reads well here.": "Ten kolor jest tu już dobrze czytelny."
+  "This colour already reads well here.": "Ten kolor jest tu już dobrze czytelny.",
+  "Drag to move through the video": "Przeciągnij, aby przewijać film"
  },
  "patterns": [
   [

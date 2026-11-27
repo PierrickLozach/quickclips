@@ -28,6 +28,10 @@ export function initTimeline() {
     else if (e.shiftKey && !e.deltaX) { e.preventDefault(); scroll.scrollLeft += e.deltaY; }
   }, { passive: false });
   ruler.addEventListener("pointerdown", onRuler);
+  // the playhead can be grabbed anywhere along its line, not only on the ruler
+  const grip = h("i.grip", { title: tr("Drag to move through the video") });
+  playhead.append(grip);
+  grip.addEventListener("pointerdown", onRuler);
   lanes.addEventListener("pointerdown", onLanes);
   lanes.addEventListener("contextmenu", onContext);
   lanes.addEventListener("dragover", onDragOver);
@@ -256,13 +260,18 @@ function laneAt(clientY) {
   if (!all.length) return null;
   return clientY < all[0].getBoundingClientRect().top ? all[0] : all[all.length - 1];
 }
+/** Drag on the ruler or the playhead: the preview and the sound follow the pointer. */
 function onRuler(e) {
-  e.preventDefault();
-  ruler.setPointerCapture(e.pointerId);
+  if (e.button !== 0) return;
+  e.preventDefault(); e.stopPropagation();
+  const el = e.currentTarget;
+  el.setPointerCapture(e.pointerId);
+  S.scrubStart();
   const mv = (m) => seek(snapTime(timeAt(m.clientX), null, m.shiftKey), "ruler");
   mv(e);
-  ruler.onpointermove = mv;
-  ruler.onpointerup = () => { ruler.onpointermove = null; ruler.onpointerup = null; };
+  const up = () => { el.onpointermove = null; el.onpointerup = null; el.onpointercancel = null; S.scrubEnd(); };
+  el.onpointermove = mv;
+  el.onpointerup = up; el.onpointercancel = up;
 }
 
 /** Points clips snap to: other clips' edges, the playhead, markers, 0. */

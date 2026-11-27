@@ -459,7 +459,8 @@
   "Video size…": "Tamaño del vídeo…",
   "Auto": "Auto",
   "The colour that reads best on this frame": "El color que mejor se lee en este fotograma",
-  "This colour already reads well here.": "Este color ya se lee bien aquí."
+  "This colour already reads well here.": "Este color ya se lee bien aquí.",
+  "Drag to move through the video": "Arrastra para recorrer el vídeo"
  },
  "patterns": [
   [

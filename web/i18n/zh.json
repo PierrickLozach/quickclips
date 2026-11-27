@@ -459,7 +459,8 @@
   "Video size…": "视频尺寸…",
   "Auto": "自动",
   "The colour that reads best on this frame": "在此画面上最易读的颜色",
-  "This colour already reads well here.": "此颜色在这里已经很清晰。"
+  "This colour already reads well here.": "此颜色在这里已经很清晰。",
+  "Drag to move through the video": "拖动以浏览视频"
  },
  "patterns": [
   [

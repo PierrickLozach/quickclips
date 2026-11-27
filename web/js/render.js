@@ -9,9 +9,9 @@ import { drawText, drawShape } from "./text.js";
 import { ensure } from "./fonts.js";
 
 export class Renderer {
-  constructor(canvas, getProject, pool, { maxSide = 1920, onNeedRedraw = null, restId = null } = {}) {
+  constructor(canvas, getProject, pool, { maxSide = 1920, onNeedRedraw = null, restId = null, onFrame = null } = {}) {
     this.comp = new Compositor(canvas);
-    this.getProject = getProject; this.pool = pool; this.maxSide = maxSide; this.onNeedRedraw = onNeedRedraw; this.restId = restId;
+    this.getProject = getProject; this.pool = pool; this.maxSide = maxSide; this.onNeedRedraw = onNeedRedraw; this.restId = restId; this.onFrame = onFrame;
     this.readers = new Map();          // clip id -> {r: FrameReader, media}
     this.seq = 0; this.fonts = new Set();
   }
@@ -21,7 +21,7 @@ export class Renderer {
     const e = m && this.pool.get(m.id);
     if (!e || !e.vt) return null;
     let r = this.readers.get(c.id);
-    if (!r || r.media !== m.id) { if (r) r.r.close(); r = { r: new FrameReader(e, this.maxSide), media: m.id }; this.readers.set(c.id, r); }
+    if (!r || r.media !== m.id) { if (r) r.r.close(); r = { r: new FrameReader(e, this.maxSide), media: m.id }; r.r.onPaint = this.onFrame; this.readers.set(c.id, r); }
     return r.r;
   }
   sourceOf(op) {
@@ -56,19 +56,15 @@ export class Renderer {
     this.comp.render(ops, (op) => this.sourceOf(op), p.width, p.height, p.background);
     return true;
   }
-  /** Live playback: ask the reader for a frame without waiting; redraw when it arrives. */
-  want(r, t) {
-    r.wanted = t;
-    if (r.busy) return;
-    r.busy = true;
-    (async () => {
-      while (r.wanted !== null) {
-        const w = r.wanted; r.wanted = null;
-        try { await r.at(w); } catch (e) { console.warn(e); }
-      }
-      r.busy = false;
-    })();
+  /** Draw time t with the frames the readers hold now (a frame they were decoding has arrived). */
+  composite(t) {
+    const p = this.getProject();
+    const ops = evaluate(p, t, { rest: this.restId ? this.restId() : null });
+    this.comp.render(ops, (op) => this.sourceOf(op), p.width, p.height, p.background);
   }
+  /** Playback and scrubbing: ask for a frame without waiting; the newest request wins and the
+   *  frames on the way are shown (onFrame tells when one is ready). */
+  want(r, t) { r.at(t, { live: true }).catch((e) => console.warn(e)); }
   /** Release decoders of clips gone or far from the playhead. */
   prune(keepIds) {
     const ids = new Set(this.getProject().clips.map((c) => c.id));

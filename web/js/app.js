@@ -19,6 +19,7 @@ import * as Fonts from "./fonts.js";
 
 /** The clip drawn without its in/out animation in the paused preview: the one selected, so that a
  *  title that fades or pops in is visible while it is edited. Playback and export show it animated. */
+let frameArrived = () => {};
 function restId() { return !S.playing && S.sel.size === 1 ? [...S.sel][0] : null; }
 
 const $ = (s) => document.querySelector(s);
@@ -31,7 +32,7 @@ async function boot() {
   if (!supported() || !gl) { $("#unsupported").hidden = false; return; }
   S.pool = new Pool();
   S.p = newProject();
-  S.renderer = new Renderer($("#view"), () => S.p, S.pool, { maxSide: 1280, onNeedRedraw: () => S.requestRender(), restId: () => restId() });
+  S.renderer = new Renderer($("#view"), () => S.p, S.pool, { maxSide: 1280, onNeedRedraw: () => S.requestRender(), restId: () => restId(), onFrame: () => frameArrived() });
   S.mixer = new Mixer(() => S.p, S.pool);
   S.restId = restId;
   S.audio = new AudioOut(S.mixer);
@@ -40,6 +41,22 @@ async function boot() {
     if (S.playing || queued) return;
     queued = true;
     requestAnimationFrame(() => { queued = false; S.renderer.renderAt(S.t).then(() => ev.emit("rendered")).catch((e) => console.warn(e)); });
+  };
+  // a video frame decoded in the background (seek, scrub): show it without asking for it again
+  let fq = false;
+  frameArrived = () => {
+    if (S.playing || fq) return;
+    fq = true;
+    requestAnimationFrame(() => { fq = false; if (!S.playing) { S.renderer.composite(S.t); ev.emit("rendered"); } });
+  };
+  // dragging the playhead: the picture and the sound follow it at once
+  let resume = false;
+  S.scrubStart = () => { if (S.scrubbing) return; resume = S.playing; if (S.playing) pause(); S.scrubbing = true; document.body.classList.add("scrubbing"); };
+  S.onScrub = (t) => { S.renderer.renderAt(t, { exact: false }).then(() => ev.emit("rendered")).catch((e) => console.warn(e)); S.audio.scrub(t); };
+  S.scrubEnd = () => {
+    if (!S.scrubbing) return;
+    S.scrubbing = false; document.body.classList.remove("scrubbing"); S.audio.scrubStop(); S.requestRender();
+    if (resume) play();
   };
   S.actions = actions;
   initStage(); initTimeline(); initInspector(); initPanels();

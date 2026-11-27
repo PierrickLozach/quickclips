@@ -8,7 +8,8 @@ import { History, duration, clipById } from "./model.js";
 export const S = {
   p: null, pool: null, sel: new Set(), t: 0, playing: false, loop: false, snap: true, pps: 60,
   inPt: null, outPt: null, ev: new Emitter(), dirty: false,
-  requestRender: () => {}, renderer: null,
+  requestRender: () => {}, renderer: null, scrubbing: false,
+  scrubStart: () => {}, scrubEnd: () => {}, onScrub: null,
 };
 export const ev = S.ev;
 
@@ -55,6 +56,6 @@ export function seek(t, src = "") {
   if (S.playing && S.onSeekWhilePlaying) return S.onSeekWhilePlaying(t);
   S.t = t;
   ev.emit("time", t, src);
-  S.requestRender();
+  if (S.scrubbing && S.onScrub) S.onScrub(t); else S.requestRender();
 }
 export const frame = () => 1 / S.p.fps;

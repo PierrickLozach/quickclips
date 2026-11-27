@@ -87,49 +87,97 @@ export class FrameReader {
   constructor(entry, maxSide = 1920) {
     this.e = entry;
     this.sink = new MB.VideoSampleSink(entry.vt);
+    this.packets = new MB.EncodedPacketSink(entry.vt);
     const w = entry.info.width, h = entry.info.height, s = Math.min(1, maxSide / Math.max(w, h));
     this.canvas = mk(Math.max(2, Math.round(w * s)), Math.max(2, Math.round(h * s)));
     this.ctx = this.canvas.getContext("2d");
-    this.cur = null; this.next = null; this.iter = null; this.version = 0; this.chain = Promise.resolve(); this.has = false;
+    this.cur = null; this.pending = null; this.iter = null; this.version = 0; this.has = false;
+    this.want = null; this.waiters = []; this.running = null; this.onPaint = null; this.closed = false;
   }
-  /** The canvas holds the frame shown at media time t once this resolves. */
-  at(t) { const r = this.chain.then(() => this._at(t)); this.chain = r.catch(() => {}); return r; }
-  contains(s, t) { return s && t >= s.timestamp - 1e-4 && t < s.timestamp + Math.max(s.duration || 0, 1 / 120) - 1e-4; }
-  async _at(t) {
-    if (this.contains(this.cur, t)) return this.paint();
-    const ahead = this.cur && this.iter && t > this.cur.timestamp && t - this.cur.timestamp < 3;
-    if (!ahead) await this.restart(t);
-    for (;;) {
-      if (!this.next) {
-        const r = await this.iter.next();
-        if (r.done) break;
-        this.next = r.value;
-      }
-      if (this.next.timestamp <= t + 1e-4 || !this.cur) { if (this.cur) this.cur.close(); this.cur = this.next; this.next = null; if (this.contains(this.cur, t)) break; }
-      else break;
+  /** Show the frame at media time t; resolves true once the canvas holds it.
+   *  Only the newest request is worked on: one still waiting when a newer one comes resolves false
+   *  (so dragging the playhead never builds a queue of seeks). live: also show the frames passed
+   *  on the way (the keyframe at once, then every ~50 ms), for scrubbing and playback. */
+  at(t, { live = false } = {}) {
+    if (this.closed) return Promise.resolve(false);
+    return new Promise((res, rej) => {
+      for (const w of this.waiters) w.res(false);
+      this.waiters = [{ res, rej }];
+      this.want = { t, live };
+      if (!this.running) this.running = this.run().finally(() => { this.running = null; });
+    });
+  }
+  async run() {
+    while (this.want && !this.closed) {
+      const want = this.want;
+      let done;
+      try { done = await this.step(want.t, want.live); }
+      catch (e) { if (this.want === want) { this.want = null; const ws = this.waiters; this.waiters = []; for (const w of ws) w.rej(e); } continue; }
+      if (done && this.want === want) { this.want = null; const ws = this.waiters; this.waiters = []; for (const w of ws) w.res(true); }
     }
-    this.paint();
   }
-  async restart(t) {
-    if (this.iter) { try { await this.iter.return(); } catch (e) {} }
-    if (this.next) { this.next.close(); this.next = null; }
-    if (this.cur) { this.cur.close(); this.cur = null; }
-    this.iter = this.sink.samples(Math.max(0, t));
+  contains(s, t) { return s && t >= s.timestamp - 1e-4 && t < s.timestamp + Math.max(s.duration || 0, 1 / 120) - 1e-4; }
+  /** Work towards t for at most ~50 ms. true = the canvas shows t; false = not there yet. */
+  async step(t, live) {
+    if (this.contains(this.cur, t)) { this.paint(); return true; }
+    if (!(await this.canContinue(t))) {
+      await this.restart(t);
+      if (this.contains(this.cur, t) || !this.iter) { this.paint(); return true; }
+      if (live) this.paint();
+      if (this.want && this.want.t !== t) return false;           // the cursor moved on meanwhile
+    }
+    const t0 = performance.now();
+    for (;;) {
+      const s = this.pending || (await this.nextSample());
+      this.pending = null;
+      if (!s) { this.paint(); return true; }                       // end of the video: its last frame
+      if (this.cur && s.timestamp > t + 1e-4) { this.pending = s; this.paint(); return true; }
+      if (this.cur) this.cur.close();
+      this.cur = s;
+      if (this.contains(s, t)) { this.paint(); return true; }
+      if (performance.now() - t0 > 50) { if (live) this.paint(); return false; }
+    }
+  }
+  /** Decoding on from the current frame reaches t sooner than seeking: t is ahead and no keyframe
+   *  lies between (screen recordings often have one every 30 s or more). */
+  async canContinue(t) {
+    if (!this.iter || !this.cur || t < this.cur.timestamp) return false;
+    if (t - this.cur.timestamp < 1) return true;
+    try { const k = await this.packets.getKeyPacket(t, { metadataOnly: true }); return !k || k.timestamp <= this.cur.timestamp + 1e-4; }
+    catch (e) { return t - this.cur.timestamp < 3; }
+  }
+  async nextSample() {
+    if (!this.iter) return null;
     const r = await this.iter.next();
-    this.cur = r.done ? null : r.value;
-    if (!this.cur) { const s = await this.sink.getSample(Math.max(0, t)); this.cur = s; }
+    if (r.done) { this.iter = null; return null; }
+    return r.value;
+  }
+  /** Start decoding again at the keyframe before t; the keyframe itself is the first frame. */
+  async restart(t) {
+    if (this.iter) { const it = this.iter; this.iter = null; try { await it.return(); } catch (e) {} }
+    if (this.pending) { this.pending.close(); this.pending = null; }
+    let from = Math.max(0, t);
+    try { const k = await this.packets.getKeyPacket(from, { metadataOnly: true }); if (k) from = k.timestamp; } catch (e) {}
+    this.iter = this.sink.samples(from);
+    const s = await this.nextSample();
+    if (s) { if (this.cur) this.cur.close(); this.cur = s; }
+    else if (!this.cur) this.cur = await this.sink.getSample(Math.max(0, t));
   }
   paint() {
     if (!this.cur || this.painted === this.cur) return;
     try { this.cur.drawWithFit(this.ctx, { fit: "fill" }); } catch (e) { this.cur.draw(this.ctx, 0, 0, this.canvas.width, this.canvas.height); }
     this.painted = this.cur; this.version++; this.has = true;
+    if (this.onPaint) try { this.onPaint(); } catch (e) {}
   }
   source(key) { return this.has ? { img: this.canvas, w: this.canvas.width, h: this.canvas.height, key, version: this.version, kind: "media" } : null; }
   async close() {
-    await this.chain.catch(() => {});
+    this.closed = true; this.want = null;
+    for (const w of this.waiters) w.res(false);
+    this.waiters = [];
+    if (this.running) await this.running.catch(() => {});
     if (this.iter) try { await this.iter.return(); } catch (e) {}
-    for (const s of [this.cur, this.next]) if (s) s.close();
-    this.cur = this.next = null;
+    for (const s of [this.cur, this.pending]) if (s) s.close();
+    this.cur = this.pending = this.iter = null;
   }
 }
 

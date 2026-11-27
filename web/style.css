@@ -328,3 +328,7 @@ kbd { background: var(--panel3); border: 1px solid var(--line); border-bottom-wi
 /* "Auto" next to a text's colour: picks the colour that reads best on the frame */
 button.btn.auto { height: 28px; padding: 0 8px; font-size: 12px; }
 button.btn.auto:disabled { opacity: .5; }
+/* the playhead can be dragged along its whole line */
+#playhead .grip { position: absolute; top: 0; bottom: 0; left: -6px; width: 11px; pointer-events: auto; cursor: ew-resize; }
+#ruler { cursor: ew-resize; }
+body.scrubbing, body.scrubbing * { cursor: ew-resize !important; }
