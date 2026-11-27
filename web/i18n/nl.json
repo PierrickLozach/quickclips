@@ -460,7 +460,9 @@
   "Auto": "Auto",
   "The colour that reads best on this frame": "De kleur die het best leesbaar is op dit beeld",
   "This colour already reads well here.": "Deze kleur is hier al goed leesbaar.",
-  "Drag to move through the video": "Sleep om door de video te bladeren"
+  "Drag to move through the video": "Sleep om door de video te bladeren",
+  "Loading…": "Laden…",
+  "This file is missing in this browser: add it again": "Dit bestand ontbreekt in deze browser: voeg het opnieuw toe"
  },
  "patterns": [
   [

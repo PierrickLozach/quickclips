@@ -460,7 +460,9 @@
   "Auto": "تلقائي",
   "The colour that reads best on this frame": "اللون الأوضح قراءةً على هذا الإطار",
   "This colour already reads well here.": "هذا اللون واضح بما يكفي هنا.",
-  "Drag to move through the video": "اسحب للتنقل في الفيديو"
+  "Drag to move through the video": "اسحب للتنقل في الفيديو",
+  "Loading…": "جارٍ التحميل…",
+  "This file is missing in this browser: add it again": "هذا الملف غير موجود في هذا المتصفح: أضفه مرة أخرى"
  },
  "patterns": [
   [

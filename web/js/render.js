@@ -6,7 +6,7 @@ import { evaluate, visibleMedia } from "./frame.js";
 import { FrameReader } from "./media.js";
 import { mediaOf } from "./model.js";
 import { drawText, drawShape } from "./text.js";
-import { ensure } from "./fonts.js";
+import { ensure, isReady } from "./fonts.js";
 
 export class Renderer {
   constructor(canvas, getProject, pool, { maxSide = 1920, onNeedRedraw = null, restId = null, onFrame = null } = {}) {
@@ -55,6 +55,29 @@ export class Renderer {
     if (my !== this.seq && exact) return false;
     this.comp.render(ops, (op) => this.sourceOf(op), p.width, p.height, p.background);
     return true;
+  }
+  /** The picture at t still waits for a file, a video frame or a font (missing files do not count). */
+  loading(t, missing = new Set()) {
+    const p = this.getProject();
+    const ops = evaluate(p, t, { rest: this.restId ? this.restId() : null });
+    const layers = [];
+    for (const o of ops) { if (o.kind === "layer") layers.push(o); else { if (o.from) layers.push(o.from); if (o.to) layers.push(o.to); } }
+    for (const l of layers) {
+      const c = l.clip;
+      if (c.type === "text" || c.type === "captions") { if (!isReady(c.font, c.weight)) return true; continue; }
+      if (c.type !== "video" && c.type !== "image") continue;
+      const m = mediaOf(p, c);
+      if (!m || missing.has(m.id)) continue;
+      const e = this.pool.get(m.id);
+      if (!e) return true;
+      if (c.type === "video") {
+        const r = this.readers.get(c.id);
+        if (!r || !r.r.has || r.r.want) return true;
+        const s = r.r.painted;
+        if (s && !(l.mt >= s.timestamp - 1e-3 && l.mt < s.timestamp + Math.max(s.duration || 0, 1 / 120) + 1e-3)) return true;
+      }
+    }
+    return false;
   }
   /** Draw time t with the frames the readers hold now (a frame they were decoding has arrived). */
   composite(t) {

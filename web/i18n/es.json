@@ -460,7 +460,9 @@
   "Auto": "Auto",
   "The colour that reads best on this frame": "El color que mejor se lee en este fotograma",
   "This colour already reads well here.": "Este color ya se lee bien aquí.",
-  "Drag to move through the video": "Arrastra para recorrer el vídeo"
+  "Drag to move through the video": "Arrastra para recorrer el vídeo",
+  "Loading…": "Cargando…",
+  "This file is missing in this browser: add it again": "Este archivo falta en este navegador: vuelve a añadirlo"
  },
  "patterns": [
   [

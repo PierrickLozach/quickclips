@@ -332,3 +332,19 @@ button.btn.auto:disabled { opacity: .5; }
 #playhead .grip { position: absolute; top: 0; bottom: 0; left: -6px; width: 11px; pointer-events: auto; cursor: ew-resize; }
 #ruler { cursor: ew-resize; }
 body.scrubbing, body.scrubbing * { cursor: ew-resize !important; }
+/* loading states: a spinner at the start of a clip still loading (file, film strip, waveform, font),
+   a light sweep along it so a long clip shows it anywhere on screen, a warning for a missing file */
+.clip .spin { position: absolute; inset-inline-start: 6px; bottom: 5px; width: 14px; height: 14px; border-radius: 50%; border: 2px solid #ffffff55; border-top-color: #fff; animation: spin .9s linear infinite; z-index: 3; pointer-events: auto; }
+.clip.text .spin, .clip.captions .spin, .clip.shape .spin { bottom: auto; top: 50%; margin-top: -7px; width: 12px; height: 12px; }
+.clip.text.loading .cl, .clip.captions.loading .cl { padding-inline-start: 18px; }
+.clip.loading::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1;
+  background: linear-gradient(90deg, transparent 0, #ffffff22 120px, transparent 240px) 0 0 / 480px 100% repeat-x;
+  animation: qc-sweep 1.4s linear infinite; }
+@keyframes qc-sweep { from { background-position: -480px 0; } to { background-position: 0 0; } }
+.clip.missing { background-image: repeating-linear-gradient(135deg, #00000040 0 8px, transparent 8px 16px); }
+.clip.missing .spin { animation: none; border: 0; width: 16px; height: 16px; background: var(--err, #ff5f5f); border-radius: 50%; }
+.clip.missing .spin::before { content: "!"; display: block; text-align: center; font: 700 11px/16px system-ui, sans-serif; color: #fff; }
+.stage-busy { position: absolute; inset-inline-start: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 10px; background: #000000b0; color: #fff; font-size: 13px; pointer-events: none; z-index: 5; }
+.stage-busy[hidden] { display: none; }
+.stage-busy .spin { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #ffffff55; border-top-color: #fff; animation: spin .9s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .clip.loading::after { animation: none; } .clip .spin, .stage-busy .spin { animation-duration: 2.4s; } }

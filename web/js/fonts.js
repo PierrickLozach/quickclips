@@ -34,10 +34,16 @@ export function ensure(family, weight = 400) {
       (document.fonts || self.fonts).add(face);
       return face.load().catch(() => null);
     });
-    loading.set(key, Promise.all(faces));
+    loading.set(key, Promise.all(faces).then((r) => { loaded.add(key); for (const f of listeners) try { f(); } catch (x) {} return r; }));
   }
   return loading.get(key);
 }
+const loaded = new Set(), listeners = new Set();
+const nearest = (family, weight) => { const f = catalogue.find((x) => x.family === family); return f ? family + f.weights.reduce((a, b) => (Math.abs(b - weight) < Math.abs(a - weight) ? b : a), f.weights[0]) : null; };
+/** The font can be drawn now (system fonts and unknown names: always). */
+export const isReady = (family, weight = 400) => { const k = nearest(family, weight); return !k || loaded.has(k); };
+/** Called each time a bundled font finishes loading. */
+export const onFontLoaded = (f) => listeners.add(f);
 export const isLoaded = (family, weight) => !catalogue.find((x) => x.family === family) || loading.has(family + weightsOf(family).reduce((a, b) => (Math.abs(b - weight) < Math.abs(a - weight) ? b : a)));
 /** Every font a project's text uses. */
 export function ensureProject(p) {

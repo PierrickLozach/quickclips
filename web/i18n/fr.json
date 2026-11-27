@@ -460,7 +460,9 @@
   "Auto": "Auto",
   "The colour that reads best on this frame": "La couleur la plus lisible sur cette image",
   "This colour already reads well here.": "Cette couleur est déjà bien lisible ici.",
-  "Drag to move through the video": "Faites glisser pour parcourir la vidéo"
+  "Drag to move through the video": "Faites glisser pour parcourir la vidéo",
+  "Loading…": "Chargement…",
+  "This file is missing in this browser: add it again": "Ce fichier manque dans ce navigateur : ajoutez-le à nouveau"
  },
  "patterns": [
   [

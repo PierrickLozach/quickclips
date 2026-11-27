@@ -460,7 +460,9 @@
   "Auto": "אוטומטי",
   "The colour that reads best on this frame": "הצבע הקריא ביותר על התמונה הזו",
   "This colour already reads well here.": "הצבע הזה כבר קריא היטב כאן.",
-  "Drag to move through the video": "יש לגרור כדי לנוע לאורך הסרטון"
+  "Drag to move through the video": "יש לגרור כדי לנוע לאורך הסרטון",
+  "Loading…": "טוען…",
+  "This file is missing in this browser: add it again": "הקובץ הזה חסר בדפדפן הזה: יש להוסיף אותו שוב"
  },
  "patterns": [
   [

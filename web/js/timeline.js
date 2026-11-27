@@ -6,6 +6,7 @@ import { S, ev, change, touch, begin, end as endStep, select, seek, selected } f
 import { h, clamp, fmtTime, t as tr, tf } from "./util.js";
 import { end, clipsOn, maxDuration, mediaOf, trackKind, newTrack, isFree, tidyTracks, clipBefore, newClip, placeClip } from "./model.js";
 import { icon, ICONS, menu } from "./ui.js";
+import { isReady, onFontLoaded, ensure as ensureFont } from "./fonts.js";
 import { TRANSITIONS } from "./frame.js";
 
 const TH = 56, RULER = 26, MIN = 0.04;
@@ -28,6 +29,7 @@ export function initTimeline() {
     else if (e.shiftKey && !e.deltaX) { e.preventDefault(); scroll.scrollLeft += e.deltaY; }
   }, { passive: false });
   ruler.addEventListener("pointerdown", onRuler);
+  onFontLoaded(() => markLoading());
   // the playhead can be grabbed anywhere along its line, not only on the ruler
   const grip = h("i.grip", { title: tr("Drag to move through the video") });
   playhead.append(grip);
@@ -124,6 +126,7 @@ export function render() {
   drawRuler();
   placePlayhead(false);
   markSelection();
+  markLoading();
   const n = p.clips.length;
   $("#tlInfo").textContent = n ? tf(n === 1 ? "{n} clip · {d}" : "{n} clips · {d}", { n, d: fmtTime(D) }) : "";
 }
@@ -203,6 +206,43 @@ export function redrawStrips() {
   for (const el of lanes.querySelectorAll(".clip")) {
     const c = S.p.clips.find((x) => x.id === el.dataset.clip), cv = el.querySelector("canvas.strip");
     if (c && cv) drawStrip(cv, c, c.duration * pps());
+  }
+  markLoading();
+}
+
+/** What a clip still waits for: "missing" (its file is not in this browser), "loading" (the file is
+ *  being read, its film strip or waveform is being made, its font is loading) or null. */
+export function loadState(c) {
+  const p = S.p, m = mediaOf(p, c);
+  if (c.type === "video" || c.type === "image" || c.type === "audio") {
+    if (!m) return null;
+    if (S.missing.has(m.id)) return "missing";
+    const e = S.pool.get(m.id);
+    if (!e) return "loading";
+    if (c.type === "audio") return e.at && !e.peaksDone ? "loading" : null;
+    return e.ready ? null : "loading";
+  }
+  if (c.type === "text" || c.type === "captions") return isReady(c.font, c.weight) ? null : "loading";
+  return null;
+}
+/** A spinner on each clip still loading, a warning on clips whose file is missing. */
+export function markLoading() {
+  if (!lanes || !S.p) return;
+  for (const el of lanes.querySelectorAll(".clip")) {
+    const c = S.p.clips.find((x) => x.id === el.dataset.clip);
+    const st = c ? loadState(c) : null;
+    if (st === "loading" && (c.type === "text" || c.type === "captions")) ensureFont(c.font, c.weight);
+    el.classList.toggle("loading", st === "loading");
+    el.classList.toggle("missing", st === "missing");
+    let sp = el.querySelector(".spin");
+    if (st && !sp) {
+      sp = h("span.spin", { role: "status" });
+      el.append(sp);
+    }
+    if (sp) {
+      if (!st) sp.remove();
+      else { const t = st === "missing" ? tr("This file is missing in this browser: add it again") : tr("Loading…"); sp.title = t; sp.setAttribute("aria-label", t); }
+    }
   }
 }
 

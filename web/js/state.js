@@ -8,7 +8,7 @@ import { History, duration, clipById } from "./model.js";
 export const S = {
   p: null, pool: null, sel: new Set(), t: 0, playing: false, loop: false, snap: true, pps: 60,
   inPt: null, outPt: null, ev: new Emitter(), dirty: false,
-  requestRender: () => {}, renderer: null, scrubbing: false,
+  requestRender: () => {}, renderer: null, scrubbing: false, missing: new Set(),
   scrubStart: () => {}, scrubEnd: () => {}, onScrub: null,
 };
 export const ev = S.ev;

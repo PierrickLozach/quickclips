@@ -58,6 +58,22 @@ async function boot() {
     S.scrubbing = false; document.body.classList.remove("scrubbing"); S.audio.scrubStop(); S.requestRender();
     if (resume) play();
   };
+  // spinner over the preview while its picture waits for a file, a frame or a font
+  const busyEl = h("div.stage-busy", { role: "status", hidden: true }, h("span.spin"), h("span", {}, tr("Loading…")));
+  $("#stage").append(busyEl);
+  let busySince = 0, busyTimer = 0;
+  S.checkBusy = () => {
+    clearTimeout(busyTimer);
+    const busy = S.open && !S.playing && S.renderer.loading(S.t, S.missing);
+    if (!busy) { busySince = 0; busyEl.hidden = true; return; }
+    if (!busySince) busySince = performance.now();
+    if (performance.now() - busySince > (S.scrubbing ? 450 : 300)) busyEl.hidden = false;
+    busyTimer = setTimeout(S.checkBusy, 120);
+  };
+  ev.on("rendered", () => S.checkBusy());
+  ev.on("media", () => S.checkBusy());
+  ev.on("time", () => S.checkBusy());
+  Fonts.onFontLoaded(() => { S.checkBusy(); S.requestRender(); });
   S.actions = actions;
   initStage(); initTimeline(); initInspector(); initPanels();
   bindBar(); bindTransport(); bindKeys(); bindStart();
@@ -79,7 +95,7 @@ async function setProject(p, { fresh = false } = {}) {
   if (S.playing) pause();
   await S.renderer.close(); await S.mixer.close();
   for (const id of [...S.pool.m.keys()]) S.pool.remove(id);
-  S.sel.clear(); S.t = 0; S.inPt = S.outPt = null;
+  S.sel.clear(); S.t = 0; S.inPt = S.outPt = null; S.missing.clear();
   if (!S.p) S.p = p; else replaceProject(p);
   S.history.reset();
   S.open = true; S.dirty = fresh;
@@ -101,10 +117,10 @@ async function openStored(id) {
   const missing = [];
   await Promise.all(p.media.map(async (m) => {
     const rec = await store.getMedia(m.id);
-    if (!rec) { missing.push(m.name); return; }
+    if (!rec) { missing.push(m.name); S.missing.add(m.id); return; }
     if (rec.peaks) m.peaks = null;
     const e = await S.pool.add(m, rec.blob).catch(() => null);
-    if (!e) { missing.push(m.name); return; }
+    if (!e) { missing.push(m.name); S.missing.add(m.id); return; }
     if (rec.peaks) e.peaks = rec.peaks;
     if (rec.thumbs && rec.thumbsV === 2) { e.thumbs = await unpackThumbs(rec.thumbs); e.thumbsKept = e.thumbs.length > 0; }
     prepare(m, e, !rec.peaks);
@@ -115,6 +131,7 @@ async function openStored(id) {
 }
 /** Thumbnails and waveform, in the background. */
 async function prepare(m, e, wantPeaks = true) {
+  e.peaksDone = !(e.at && wantPeaks);
   if (!e.thumbsKept) {
     let parts = 0;
     try {
@@ -128,6 +145,7 @@ async function prepare(m, e, wantPeaks = true) {
   if (e.at && wantPeaks) {
     try { await peaks(e, () => redrawStrips()); await store.setPeaks(m.id, e.peaks); } catch (x) { console.warn(x); }
   }
+  e.peaksDone = true;
   redrawStrips();
 }
 
