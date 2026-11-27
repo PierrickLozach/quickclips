@@ -93,6 +93,11 @@ for (const [label, launch] of Object.entries(engines)) {
       return { n: S.p.clips.length - n0, start: im && im.start, d: im && im.duration, grew: +(endAfter - endBefore).toFixed(2) };
     });
     ok(fz.n === 2 && fz.start === 1 && fz.d === 2 && fz.grew === 2, `freeze frame: still at ${fz.start} s for ${fz.d} s, track 2 s longer (${fz.grew})`);
+    // subtitles: an SRT file becomes a captions clip
+    await page.setInputFiles("#fileMedia", [FX + "demo.srt"]);
+    await page.waitForFunction(() => window.QC.p.clips.some((c) => c.type === "captions"), null, { timeout: 10000 });
+    const cues = await page.evaluate(() => window.QC.p.clips.find((c) => c.type === "captions").cues.map((q) => [q.s, q.e, q.text]));
+    ok(cues.length === 2 && cues[0][0] === 0.5 && cues[1][2] === "to the video editor", "SRT imported as captions: " + JSON.stringify(cues));
     // play one second
     await S(() => { window.QC.t = 0; window.QC.sel.clear(); window.QC.ev.emit("select"); });
     await page.locator("#btnPlay").click();

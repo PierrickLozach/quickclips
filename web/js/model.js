@@ -98,7 +98,11 @@ export function placeClip(p, clip, at = 0, trackId = null) {
   const tracks = p.tracks.filter((tr) => tr.kind === kind && !tr.locked);
   const want = trackId && tracks.find((tr) => tr.id === trackId);
   let tr = want && isFree(p, want.id, clip.start, clip.duration) ? want : null;
-  if (!tr && !want) tr = tracks.slice().reverse().find((x) => isFree(p, x.id, clip.start, clip.duration)) || null;
+  // titles, captions and shapes go in front (the top track, or a new one above it); pictures and
+  // videos on the lowest track free at that time; sounds on the first free audio track
+  const overlay = clip.type === "text" || clip.type === "captions" || clip.type === "shape";
+  if (!tr && !want) tr = overlay ? (tracks[0] && isFree(p, tracks[0].id, clip.start, clip.duration) && p.tracks.indexOf(tracks[0]) === p.tracks.findIndex((x) => x.kind === "visual") ? tracks[0] : null)
+    : (kind === "audio" ? tracks : tracks.slice().reverse()).find((x) => isFree(p, x.id, clip.start, clip.duration)) || null;
   if (!tr) {
     tr = newTrack(kind, kind === "audio" ? `Audio ${p.tracks.filter((x) => x.kind === "audio").length + 1}` : `Track ${p.tracks.filter((x) => x.kind === "visual").length + 1}`);
     if (kind === "audio") p.tracks.push(tr);

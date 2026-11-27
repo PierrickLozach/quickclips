@@ -91,6 +91,21 @@ async function run() {
   let white0 = 0;
   for (let x = 200; x < 440; x += 4) { const c = px(canvas, x, 180); if (c[0] > 230 && c[1] > 230 && c[2] > 230) white0++; }
   ok(white0 === 0, "fade in: invisible at its start");
+  // captions: the cue at its time, nothing between cues; karaoke colours the spoken word
+  const { parseSubtitles, toSRT, toVTT } = await import("/web/js/captions.js");
+  const cuesIn = parseSubtitles(await (await fetch("/tests/fixtures/demo.srt")).text());
+  ok(cuesIn.length === 2 && cuesIn[1].text === "to the video editor", "SRT parsed (tags removed)");
+  ok(parseSubtitles(toVTT(cuesIn)).length === 2 && parseSubtitles(toSRT(cuesIn))[0].e === 2, "SRT and VTT written and read back");
+  tx.animIn = { type: "none", d: 0.5 }; p.clips = p.clips.filter((c) => c !== tx);
+  const cap = placeClip(p, newClip("captions", { start: 0, duration: 4, cues: cuesIn, font: "Inter", weight: 900, size: 60, y: 0.8, color: "#ffffff", highlight: "#00ff00", textAnim: "karaoke", stroke: { color: "#000000", width: 0 } }), 0);
+  const rowHas = (y0, pred) => { const g = document.createElement("canvas"); g.width = 640; g.height = 360; const x2 = g.getContext("2d"); x2.drawImage(canvas, 0, 0);
+    const d = x2.getImageData(0, 200, 640, 160).data; let n = 0; for (let i = 0; i < d.length; i += 4 * 7) if (pred([d[i], d[i + 1], d[i + 2]])) n++; return n; };
+  await r.renderAt(1.0);
+  const wh = rowHas(288, (c) => c[0] > 220 && c[1] > 220 && c[2] > 220), green = rowHas(288, (c) => c[1] > 200 && c[0] < 80 && c[2] < 80);
+  ok(wh > 3 && green > 1, `karaoke caption at 1 s: white ${wh}, green (spoken word) ${green}`);
+  await r.renderAt(2.1);
+  ok(rowHas(288, (c) => c[0] > 220 && c[1] > 220 && c[2] > 220) === 0, "no caption between two cues");
+  p.clips = p.clips.filter((c) => c !== cap);
   // blur
   im.fx.blur = 20; await r.renderAt(0.5); im.fx.blur = 0;
   ok(true, "blur draws");
