@@ -456,7 +456,10 @@
   "or": "或",
   "Put the playhead over a video to freeze its picture.": "请将播放头放在视频上以定格画面。",
   "The picture at the playhead stays still for 2 seconds": "播放头处的画面将静止 2 秒",
-  "Video size…": "视频尺寸…"
+  "Video size…": "视频尺寸…",
+  "Auto": "自动",
+  "The colour that reads best on this frame": "在此画面上最易读的颜色",
+  "This colour already reads well here.": "此颜色在这里已经很清晰。"
  },
  "patterns": [
   [

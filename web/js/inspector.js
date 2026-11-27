@@ -9,6 +9,7 @@ import { families, weightsOf, ensure } from "./fonts.js";
 import { icon, ICONS, toast } from "./ui.js";
 import { toSRT, toVTT, parseSubtitles } from "./captions.js";
 import { HF_SHADERS } from "./shaders.js";
+import { pickColor, applyColor, LIGHT } from "./autocolor.js";
 
 const $ = (s) => document.querySelector(s);
 let root, refreshers = [], openSecs = new Set(["clip", "transform", "text", "audio", "captions", "project", "shape", "style"]), lastKey = "";
@@ -50,8 +51,10 @@ function row(label, ...ctl) {
 function num(c, label, get, set, o = {}) {
   const mul = o.mul || 1, step = o.step || 1;
   const show = (v) => Math.round(v * mul / step) * step;
-  const slider = o.slider === false ? null : h("input", { type: "range", min: o.min, max: o.max, step, "aria-label": label });
-  const box = h("input", { type: "number", min: o.smin ?? o.min, max: o.smax ?? o.max, step, "aria-label": label });
+  // min/max are in the clip's units (0-2 for a volume of 0-200 %); slider and box show them times mul
+  const shown = (v) => (v === undefined ? undefined : Math.round(v * mul * 1000) / 1000);
+  const slider = o.slider === false ? null : h("input", { type: "range", min: shown(o.min), max: shown(o.max), step, "aria-label": label });
+  const box = h("input", { type: "number", min: o.smin ?? shown(o.min), max: o.smax ?? shown(o.max), step, "aria-label": label });
   const read = () => { const v = get(); if (document.activeElement !== box) box.value = show(v); if (slider && document.activeElement !== slider) slider.value = show(v); };
   const write = (v, from) => { if (!isFinite(v)) return; apply(o.undo || label, () => set(v / mul)); if (from !== box) box.value = show(v / mul); if (slider && from !== slider) slider.value = v; };
   if (slider) { slider.addEventListener("input", () => write(+slider.value, slider)); slider.addEventListener("change", () => done(o.undo || label)); }
@@ -283,7 +286,14 @@ function textSection(c, captions = false) {
   kids.push(row(tr("Font"), select_(tr("Font"), fams.map((f) => [f, f, true]), () => c.font, (v) => { c.font = v; const ws = weightsOf(v); if (!ws.includes(c.weight)) c.weight = ws.reduce((a, b) => (Math.abs(b - c.weight) < Math.abs(a - c.weight) ? b : a)); ensure(v, c.weight); }, "Font")));
   kids.push(row(tr("Weight"), select_(tr("Weight"), weightsOf(c.font).map((w) => [String(w), w <= 400 ? tr("Regular") : w <= 700 ? tr("Bold") : tr("Black")]), () => c.weight, (v) => { c.weight = +v; ensure(c.font, +v); }, "Font")));
   kids.push(num(c, tr("Size"), () => c.size, (v) => { c.size = clamp(v, 4, 2000); }, { min: 12, max: 400, smax: 2000, step: 1, unit: "px", undo: "Text size" }));
-  kids.push(row(tr("Colour"), color(tr("Colour"), () => c.color, (v) => { c.color = v; }, "Text colour"),
+  const auto = h("button.btn.auto", { title: tr("The colour that reads best on this frame"), onclick: async () => {
+    auto.disabled = true;
+    try {
+      const col = (await pickColor(c, S.t, { force: true })) || null;
+      if (col) change("Text colour", () => applyColor(c, col)); else toast(tr("This colour already reads well here."));
+    } finally { auto.disabled = false; }
+  } }, tr("Auto"));
+  kids.push(row(tr("Colour"), color(tr("Colour"), () => c.color, (v) => { c.color = v; }, "Text colour"), auto,
     seg([["left", "⟸", tr("Left")], ["center", "≡", tr("Centre")], ["right", "⟹", tr("Right")]], () => c.align, (v) => { c.align = v; }, "Align")));
   kids.push(row(tr("Style"), check(tr("Italic"), () => c.italic, (v) => { c.italic = v; }, "Italic"), check(tr("Capitals"), () => c.uppercase, (v) => { c.uppercase = v; }, "Capitals")));
   kids.push(row(tr("Words"), select_(tr("Words"), WORDANIM.map(([k, l]) => [k, tr(l)]), () => c.textAnim || "none", (v) => { c.textAnim = v; }, "Word animation")));

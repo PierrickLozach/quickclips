@@ -456,7 +456,10 @@
   "or": "of",
   "Put the playhead over a video to freeze its picture.": "Zet de afspeelkop op een video om het beeld stil te zetten.",
   "The picture at the playhead stays still for 2 seconds": "Het beeld bij de afspeelkop blijft 2 seconden stilstaan",
-  "Video size…": "Videoformaat…"
+  "Video size…": "Videoformaat…",
+  "Auto": "Auto",
+  "The colour that reads best on this frame": "De kleur die het best leesbaar is op dit beeld",
+  "This colour already reads well here.": "Deze kleur is hier al goed leesbaar."
  },
  "patterns": [
   [

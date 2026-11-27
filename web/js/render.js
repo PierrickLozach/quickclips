@@ -9,9 +9,9 @@ import { drawText, drawShape } from "./text.js";
 import { ensure } from "./fonts.js";
 
 export class Renderer {
-  constructor(canvas, getProject, pool, { maxSide = 1920, onNeedRedraw = null } = {}) {
+  constructor(canvas, getProject, pool, { maxSide = 1920, onNeedRedraw = null, restId = null } = {}) {
     this.comp = new Compositor(canvas);
-    this.getProject = getProject; this.pool = pool; this.maxSide = maxSide; this.onNeedRedraw = onNeedRedraw;
+    this.getProject = getProject; this.pool = pool; this.maxSide = maxSide; this.onNeedRedraw = onNeedRedraw; this.restId = restId;
     this.readers = new Map();          // clip id -> {r: FrameReader, media}
     this.seq = 0; this.fonts = new Set();
   }
@@ -45,10 +45,10 @@ export class Renderer {
     return null;
   }
   /** Render time t, waiting for every frame. Later calls win over earlier ones still waiting. */
-  async renderAt(t, { exact = true } = {}) {
+  async renderAt(t, { exact = true, skip = null } = {}) {
     const my = ++this.seq;
     const p = this.getProject();
-    const ops = evaluate(p, t);
+    const ops = evaluate(p, t, { rest: this.restId ? this.restId() : null, skip });
     const vids = visibleMedia(ops).filter((l) => l.clip.type === "video");
     if (exact) await Promise.all(vids.map((l) => { const r = this.reader(l.clip); return r ? r.at(l.mt).catch((e) => console.warn(e)) : null; }));
     else for (const l of vids) { const r = this.reader(l.clip); if (r) this.want(r, l.mt); }

@@ -40,7 +40,7 @@ export const TRANSITIONS = {
 };
 
 /** Resolved properties of a visual clip at timeline time t. */
-export function props(p, c, t) {
+export function props(p, c, t, rest = false) {
   const rel = t - c.start;
   const o = {
     x: valueAt(c, "x", rel, c.x), y: valueAt(c, "y", rel, c.y), scale: valueAt(c, "scale", rel, c.scale),
@@ -59,26 +59,29 @@ export function props(p, c, t) {
     if (d.blur) o.blur += d.blur;
     if (d.crop) for (const k of ["l", "t", "r", "b"]) if (d.crop[k]) o.crop[k] = clamp(o.crop[k] + d.crop[k], 0, 1);
   };
+  if (rest) return o;
   const ai = c.animIn, ao = c.animOut;
   if (ai && ai.type !== "none" && ai.d > 0 && rel < ai.d) { const raw = clamp(rel / ai.d, 0, 1); apply(ai, ease("out", raw), raw); }
   if (ao && ao.type !== "none" && ao.d > 0 && rel > c.duration - ao.d) { const raw = clamp((c.duration - rel) / ao.d, 0, 1); apply(ao, ease("in", raw), raw); }
   return o;
 }
 
-function layer(p, c, t) {
+function layer(p, c, t, o = {}) {
   const m = mediaOf(p, c);
   let mt = 0;
   if (c.type === "video") mt = clamp(mediaTime(c, t), 0, Math.max(0, (m && m.duration ? m.duration : 1e9) - 0.001));
-  return { kind: "layer", clip: c, rel: t - c.start, mt, props: props(p, c, t) };
+  return { kind: "layer", clip: c, rel: t - c.start, mt, props: props(p, c, t, o.rest === c.id) };
 }
 
-/** Everything visible at t, back to front: [{kind:"layer"…} | {kind:"tr", type, p, from, to}] */
-export function evaluate(p, t) {
+/** Everything visible at t, back to front: [{kind:"layer"…} | {kind:"tr", type, p, from, to}]
+ *  o.rest: id of a clip drawn without its in/out animation (the clip being edited, while paused);
+ *  o.skip: id of a clip left out. The export uses neither. */
+export function evaluate(p, t, o = {}) {
   const ops = [];
   const tracks = p.tracks.filter((tr) => tr.kind === "visual" && !tr.hidden);
   for (let i = tracks.length - 1; i >= 0; i--) {
     const tr = tracks[i];
-    const clips = p.clips.filter((c) => c.track === tr.id && c.type !== "audio").sort((a, b) => a.start - b.start);
+    const clips = p.clips.filter((c) => c.track === tr.id && c.type !== "audio" && c.id !== o.skip).sort((a, b) => a.start - b.start);
     const used = new Set();
     for (const c of clips) {
       if (!c.tr || !c.tr.type || !(c.tr.d > 0)) continue;
@@ -87,11 +90,11 @@ export function evaluate(p, t) {
       const a = prev ? c.start - d / 2 : c.start, b = a + d;
       if (t < a || t >= b || used.has(c.id) || (prev && used.has(prev.id))) continue;
       used.add(c.id); if (prev) used.add(prev.id);
-      ops.push({ kind: "tr", type: c.tr.type, p: clamp((t - a) / d, 0, 1), from: prev ? layer(p, prev, t) : null, to: layer(p, c, t), clip: c });
+      ops.push({ kind: "tr", type: c.tr.type, p: clamp((t - a) / d, 0, 1), from: prev ? layer(p, prev, t, o) : null, to: layer(p, c, t, o), clip: c });
     }
     for (const c of clips) {
       if (used.has(c.id) || t < c.start || t >= end(c)) continue;
-      ops.push(layer(p, c, t));
+      ops.push(layer(p, c, t, o));
     }
   }
   return ops;

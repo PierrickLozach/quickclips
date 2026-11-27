@@ -456,7 +456,10 @@
   "or": "oppure",
   "Put the playhead over a video to freeze its picture.": "Metti la testina su un video per bloccarne l'immagine.",
   "The picture at the playhead stays still for 2 seconds": "L'immagine alla testina resta ferma per 2 secondi",
-  "Video size…": "Dimensioni del video…"
+  "Video size…": "Dimensioni del video…",
+  "Auto": "Auto",
+  "The colour that reads best on this frame": "Il colore più leggibile su questo fotogramma",
+  "This colour already reads well here.": "Questo colore è già ben leggibile qui."
  },
  "patterns": [
   [

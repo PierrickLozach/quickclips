@@ -1,7 +1,7 @@
 /* Quickcli.ps - the panels on the left: media, text, captions, elements (shapes, backgrounds,
  * ready-made blocks), transitions and looks. Click an item to add it at the playhead, or drag it
  * onto the timeline. */
-import { S, ev, change, select, selected, first } from "./state.js";
+import { S, ev, change, touch, select, selected, first } from "./state.js";
 import { h, t as tr, tf, fmtTime, clamp } from "./util.js";
 import { newClip, placeClip, end, newTrack, mediaOf, FX, clipBefore, clipsOn } from "./model.js";
 import { TRANSITIONS } from "./frame.js";
@@ -11,6 +11,7 @@ import { FILTERS } from "./inspector.js";
 import { scriptToCues } from "./captions.js";
 import { icon, ICONS, toast, confirmBox } from "./ui.js";
 import { ensure } from "./fonts.js";
+import { pickColor, applyColor } from "./autocolor.js";
 
 const $ = (s) => document.querySelector(s);
 let panel, tab = "media";
@@ -156,6 +157,14 @@ function text() {
   }
   panel.append(g);
 }
+/** A new text gets the colour that reads best on the frame behind it. Folded into its "Add text"
+ *  step (undo removes the text, redo brings it back with this colour). */
+async function autoColor(c, at) {
+  const col = await pickColor(c, Math.max(at ?? S.t, c.start));
+  if (!col || !S.p.clips.includes(c)) return;
+  applyColor(c, col);
+  touch();
+}
 export function addText(k, at, track) {
   const pr = structuredClone(TEXT_PRESETS[k].p);
   pr.text = tr(pr.text);
@@ -164,6 +173,7 @@ export function addText(k, at, track) {
   ensure(c.font, c.weight);
   change("Add text", () => { dropClip(c, at, track || "top"); });
   select(c.id);
+  autoColor(c, at);
   return c;
 }
 

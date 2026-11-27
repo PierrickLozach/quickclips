@@ -42,7 +42,7 @@ const scaleCss = () => frameEl.clientWidth / S.p.width;         // CSS pixels pe
 /** Geometry of a clip at the playhead, in project pixels (null when not drawn now). */
 function geo(c) {
   if (!S.renderer || S.t < c.start || S.t >= end(c) || c.type === "audio") return null;
-  const op = { kind: "layer", clip: c, rel: S.t - c.start, props: props(S.p, c, S.t) };
+  const op = { kind: "layer", clip: c, rel: S.t - c.start, props: props(S.p, c, S.t, S.restId && S.restId() === c.id) };
   const src = S.renderer.sourceOf(op);
   if (!src) return null;
   const k = S.renderer.comp.w / S.p.width;
@@ -67,7 +67,7 @@ function drawBox() {
 
 /** The topmost clip drawn under a point (project pixels). */
 function hit(x, y) {
-  const ops = evaluate(S.p, S.t);
+  const ops = evaluate(S.p, S.t, { rest: S.restId && S.restId() });
   const layers = [];
   for (const o of ops) { if (o.kind === "layer") layers.push(o.clip); else { if (o.to) layers.push(o.to.clip); } }
   for (let i = layers.length - 1; i >= 0; i--) {

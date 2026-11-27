@@ -325,3 +325,6 @@ kbd { background: var(--panel3); border: 1px solid var(--line); border-bottom-wi
 }
 @media (pointer: coarse) { .clip .edge { width: 16px; } .sel-box .h { width: 18px; height: 18px; margin: -9px 0 0 -9px; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+/* "Auto" next to a text's colour: picks the colour that reads best on the frame */
+button.btn.auto { height: 28px; padding: 0 8px; font-size: 12px; }
+button.btn.auto:disabled { opacity: .5; }

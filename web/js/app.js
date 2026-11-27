@@ -17,6 +17,10 @@ import { exportVideo, capabilities, FORMATS, outputSize } from "./export.js";
 import { exportZip, importFiles as importProjectFiles } from "./hyperframes.js";
 import * as Fonts from "./fonts.js";
 
+/** The clip drawn without its in/out animation in the paused preview: the one selected, so that a
+ *  title that fades or pops in is visible while it is edited. Playback and export show it animated. */
+function restId() { return !S.playing && S.sel.size === 1 ? [...S.sel][0] : null; }
+
 const $ = (s) => document.querySelector(s);
 const SUBS = /\.(srt|vtt)$/i, PROJECT = /\.(zip|json|html?)$/i;
 window.QC = S;                                        // for tests and the curious
@@ -27,8 +31,9 @@ async function boot() {
   if (!supported() || !gl) { $("#unsupported").hidden = false; return; }
   S.pool = new Pool();
   S.p = newProject();
-  S.renderer = new Renderer($("#view"), () => S.p, S.pool, { maxSide: 1280, onNeedRedraw: () => S.requestRender() });
+  S.renderer = new Renderer($("#view"), () => S.p, S.pool, { maxSide: 1280, onNeedRedraw: () => S.requestRender(), restId: () => restId() });
   S.mixer = new Mixer(() => S.p, S.pool);
+  S.restId = restId;
   S.audio = new AudioOut(S.mixer);
   let queued = false;
   S.requestRender = () => {

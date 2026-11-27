@@ -456,7 +456,10 @@
   "or": "o",
   "Put the playhead over a video to freeze its picture.": "Coloca el cabezal sobre un vídeo para congelar su imagen.",
   "The picture at the playhead stays still for 2 seconds": "La imagen del cabezal se queda fija durante 2 segundos",
-  "Video size…": "Tamaño del vídeo…"
+  "Video size…": "Tamaño del vídeo…",
+  "Auto": "Auto",
+  "The colour that reads best on this frame": "El color que mejor se lee en este fotograma",
+  "This colour already reads well here.": "Este color ya se lee bien aquí."
  },
  "patterns": [
   [

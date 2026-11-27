@@ -456,7 +456,10 @@
   "or": "または",
   "Put the playhead over a video to freeze its picture.": "動画の上に再生ヘッドを置くと、その画面を静止できます。",
   "The picture at the playhead stays still for 2 seconds": "再生ヘッドの位置の画面が 2 秒間静止します",
-  "Video size…": "動画のサイズ…"
+  "Video size…": "動画のサイズ…",
+  "Auto": "自動",
+  "The colour that reads best on this frame": "このフレームで最も読みやすい色",
+  "This colour already reads well here.": "この色はここで十分に読みやすいです。"
  },
  "patterns": [
   [
