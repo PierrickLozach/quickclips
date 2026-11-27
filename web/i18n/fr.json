@@ -669,7 +669,11 @@
   "Looking for the bridge…": "Recherche du pont…",
   "No bridge answered. Is it running (node bridge.mjs)? If your browser asked to let this site reach devices on your local network, allow it.": "Aucun pont n'a répondu. Est-il lancé (node bridge.mjs) ? Si votre navigateur a demandé de laisser ce site joindre les appareils de votre réseau local, acceptez.",
   "Safari does not let websites reach programs on your computer. Open the editor from the bridge: http://127.0.0.1:8977/app/": "Safari ne laisse pas les sites joindre les programmes de votre ordinateur. Ouvrez l'éditeur depuis le pont : http://127.0.0.1:8977/app/",
-  "Then press Connect above, or open the link it prints. It needs Node.js 18 or later.": "Appuyez ensuite sur Se connecter ci-dessus, ou ouvrez le lien qu'il affiche. Il faut Node.js 18 ou plus récent."
+  "Then press Connect above, or open the link it prints. It needs Node.js 18 or later.": "Appuyez ensuite sur Se connecter ci-dessus, ou ouvrez le lien qu'il affiche. Il faut Node.js 18 ou plus récent.",
+  "Opening the editor served by the bridge, with this video…": "Ouverture de l'éditeur servi par le pont, avec cette vidéo…",
+  "Opening the video from the website…": "Ouverture de la vidéo venant du site…",
+  "The video is open here, with the bridge connected. It stays in your recent videos on both sites.": "La vidéo est ouverte ici, avec le pont connecté. Elle reste dans vos vidéos récentes sur les deux sites.",
+  "Your browser does not let this website reach the bridge on this computer. Open the editor from the bridge instead:": "Votre navigateur ne laisse pas ce site joindre le pont de cet ordinateur. Ouvrez plutôt l'éditeur depuis le pont :"
  },
  "patterns": [
   [

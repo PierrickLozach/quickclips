@@ -668,7 +668,11 @@
   "your prompt": "موجّهك",
   "your shot prompts": "موجّهات لقطاتك",
   "your shot prompts and the last frame of each shot": "موجّهات لقطاتك وآخر إطار من كل لقطة",
-  "…or paste the link or token here": "…أو الصق الرابط أو الرمز المميز هنا"
+  "…or paste the link or token here": "…أو الصق الرابط أو الرمز المميز هنا",
+  "Opening the editor served by the bridge, with this video…": "جارٍ فتح المحرر الذي يقدّمه الجسر مع هذا الفيديو…",
+  "Opening the video from the website…": "جارٍ فتح الفيديو القادم من الموقع…",
+  "The video is open here, with the bridge connected. It stays in your recent videos on both sites.": "الفيديو مفتوح هنا والجسر متصل. يبقى في فيديوهاتك الأخيرة على الموقعين.",
+  "Your browser does not let this website reach the bridge on this computer. Open the editor from the bridge instead:": "لا يسمح متصفحك لهذا الموقع بالوصول إلى الجسر على هذا الحاسوب. افتح المحرر من الجسر بدلًا من ذلك:"
  },
  "patterns": [
   [

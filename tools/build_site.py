@@ -311,7 +311,7 @@ common = ("  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-w
           "  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), interest-cohort=()\n"
           "  Cross-Origin-Opener-Policy: same-origin\n  Cross-Origin-Resource-Policy: same-origin\n  X-Permitted-Cross-Domain-Policies: none\n")
 rules = [f"/*\n  Content-Security-Policy: {SITE_CSP}\n{common}"]
-rules.append(f"/app/*\n  ! Content-Security-Policy\n  Content-Security-Policy: {APP_CSP}\n  ! Permissions-Policy\n"
+rules.append(f"/app/*\n  ! Content-Security-Policy\n  Content-Security-Policy: {APP_CSP}\n  ! Cross-Origin-Opener-Policy\n  Cross-Origin-Opener-Policy: same-origin-allow-popups\n  ! Permissions-Policy\n"
              "  Permissions-Policy: camera=(), microphone=(self), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), interest-cohort=()\n")
 rules.append("/app/vendor/*\n  Cache-Control: public, max-age=86400\n")
 rules.append("/app/fonts/*\n  Cache-Control: public, max-age=86400\n")

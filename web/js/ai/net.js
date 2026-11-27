@@ -58,16 +58,21 @@ const PORTS = [8977, 8978, 8979];
 /** Look for a bridge running on this computer and pair with it (it gives its token to this site).
  *  In Chrome and Firefox the first try asks permission to reach devices on the local network:
  *  call it from a click (or once the permission is granted). Returns true when paired. */
+export const lastFindErrors = [];
 export async function findBridge({ wait = 60000 } = {}) {
   const c = bridgeConf();
   const ports = [...new Set([...(c ? [c.port] : []), ...PORTS])];
+  lastFindErrors.length = 0;
   for (const port of ports) {
-    try {
-      const r = await fetch(`http://127.0.0.1:${port}/v1/pair`, { signal: AbortSignal.timeout(wait), targetAddressSpace: "loopback" });
-      if (!r.ok) continue;
-      const j = await r.json();
-      if (j.app === "quickclips-bridge" && j.token) { setBridge({ port: j.port || port, token: j.token }); return true; }
-    } catch (e) { /* not there, or not allowed */ }
+    for (const opts of [{ targetAddressSpace: "loopback" }, { targetAddressSpace: "local" }, {}]) {
+      try {
+        const r = await fetch(`http://127.0.0.1:${port}/v1/pair`, { signal: AbortSignal.timeout(wait), ...opts });
+        if (!r.ok) { lastFindErrors.push(`${port}: HTTP ${r.status}`); break; }
+        const j = await r.json();
+        if (j.app === "quickclips-bridge" && j.token) { setBridge({ port: j.port || port, token: j.token }); return true; }
+        break;
+      } catch (e) { lastFindErrors.push(`${port} ${JSON.stringify(opts)}: ${e.name}: ${e.message}`); console.warn("bridge", port, opts, e); }
+    }
   }
   return false;
 }

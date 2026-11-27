@@ -668,7 +668,11 @@
   "your prompt": "プロンプト",
   "your shot prompts": "ショットのプロンプト",
   "your shot prompts and the last frame of each shot": "ショットのプロンプトと各ショットの最後のフレーム",
-  "…or paste the link or token here": "…またはここにリンクかトークンを貼り付け"
+  "…or paste the link or token here": "…またはここにリンクかトークンを貼り付け",
+  "Opening the editor served by the bridge, with this video…": "ブリッジが提供するエディターを、この動画とともに開いています…",
+  "Opening the video from the website…": "Web サイトから届いた動画を開いています…",
+  "The video is open here, with the bridge connected. It stays in your recent videos on both sites.": "動画をここで開きました。ブリッジに接続済みです。両方のサイトの最近の動画に残ります。",
+  "Your browser does not let this website reach the bridge on this computer. Open the editor from the bridge instead:": "このブラウザーでは、この Web サイトからこのコンピューターのブリッジに接続できません。代わりにブリッジからエディターを開いてください："
  },
  "patterns": [
   [

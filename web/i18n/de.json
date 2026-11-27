@@ -668,7 +668,11 @@
   "your prompt": "Ihr Prompt",
   "your shot prompts": "die Prompts Ihrer Einstellungen",
   "your shot prompts and the last frame of each shot": "die Prompts Ihrer Einstellungen und das letzte Bild jeder Einstellung",
-  "…or paste the link or token here": "…oder fügen Sie hier den Link oder Token ein"
+  "…or paste the link or token here": "…oder fügen Sie hier den Link oder Token ein",
+  "Opening the editor served by the bridge, with this video…": "Der Editor der Brücke wird mit diesem Video geöffnet…",
+  "Opening the video from the website…": "Das Video von der Website wird geöffnet…",
+  "The video is open here, with the bridge connected. It stays in your recent videos on both sites.": "Das Video ist hier geöffnet, die Brücke ist verbunden. Es bleibt auf beiden Seiten in Ihren letzten Videos.",
+  "Your browser does not let this website reach the bridge on this computer. Open the editor from the bridge instead:": "Ihr Browser erlaubt dieser Website nicht, die Brücke auf diesem Computer zu erreichen. Öffnen Sie stattdessen den Editor über die Brücke:"
  },
  "patterns": [
   [

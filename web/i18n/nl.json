@@ -668,7 +668,11 @@
   "your prompt": "je prompt",
   "your shot prompts": "de prompts van je shots",
   "your shot prompts and the last frame of each shot": "de prompts van je shots en het laatste frame van elke shot",
-  "…or paste the link or token here": "…of plak hier de link of het token"
+  "…or paste the link or token here": "…of plak hier de link of het token",
+  "Opening the editor served by the bridge, with this video…": "De editor van de brug wordt geopend, met deze video…",
+  "Opening the video from the website…": "De video van de website wordt geopend…",
+  "The video is open here, with the bridge connected. It stays in your recent videos on both sites.": "De video is hier geopend, met de brug verbonden. Hij blijft op beide sites bij je recente video's.",
+  "Your browser does not let this website reach the bridge on this computer. Open the editor from the bridge instead:": "Je browser laat deze website de brug op deze computer niet bereiken. Open in plaats daarvan de editor via de brug:"
  },
  "patterns": [
   [

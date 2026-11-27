@@ -668,7 +668,11 @@
   "your prompt": "ההנחיה",
   "your shot prompts": "ההנחיות של השוטים",
   "your shot prompts and the last frame of each shot": "ההנחיות של השוטים והפריים האחרון של כל שוט",
-  "…or paste the link or token here": "…או להדביק כאן את הקישור או את הטוקן"
+  "…or paste the link or token here": "…או להדביק כאן את הקישור או את הטוקן",
+  "Opening the editor served by the bridge, with this video…": "פותחים את העורך שהגשר מגיש, עם הסרטון הזה…",
+  "Opening the video from the website…": "פותחים את הסרטון שהגיע מהאתר…",
+  "The video is open here, with the bridge connected. It stays in your recent videos on both sites.": "הסרטון פתוח כאן, והגשר מחובר. הוא נשאר בסרטונים האחרונים בשני האתרים.",
+  "Your browser does not let this website reach the bridge on this computer. Open the editor from the bridge instead:": "הדפדפן לא מאפשר לאתר הזה להגיע לגשר במחשב הזה. אפשר לפתוח במקום זאת את העורך מהגשר:"
  },
  "patterns": [
   [

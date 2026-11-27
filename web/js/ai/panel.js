@@ -11,7 +11,7 @@ import * as studio from "./studio.js";
 import * as jobs from "./jobs.js";
 // the assistant is loaded when first used (it uses the panels' text and caption styles)
 const A = () => import("./assistant.js");
-import { key, setKey, keyRemembered, bridgeConf, setBridge, bridgeHello, bridgeJSON, prefs, setPref, pairFromLocation, findBridge } from "./net.js";
+import { key, setKey, keyRemembered, bridgeConf, setBridge, bridgeHello, bridgeJSON, prefs, setPref, pairFromLocation, findBridge, lastFindErrors } from "./net.js";
 
 const KINDS = [["video", "Video"], ["image", "Picture"], ["speech", "Voice-over"]];
 let sub = "create", root = null;
@@ -73,20 +73,46 @@ function setupHint(body, kind) {
   body.append(h("div.ai-empty", {}, h("p", {}, tr("No AI provider is set up for this yet.")),
     h("div.btn-row.center", {}, studio.bridgeState() ? null : connectButton(), h("button" + (studio.bridgeState() ? ".primary" : ".btn"), { onclick: () => { sub = "settings"; draw(root); } }, tr("Set up a provider")))));
 }
-/** Finds the bridge running on this computer and pairs with it. */
+/** Finds the bridge running on this computer and pairs with it. When this browser does not let the
+ *  website reach the computer (Safari always; Chrome or Firefox by policy or setting), the editor
+ *  served by the bridge opens instead, with the video open here carried over. */
 function connectButton(primary = true) {
   const b = h("button" + (primary ? ".primary" : ".btn"), { onclick: async () => {
     b.disabled = true; b.textContent = tr("Looking for the bridge…");
-    const ok = await findBridge();
+    const local = /^(127\.0\.0\.1|localhost)$/.test(location.hostname);
+    const ok = await findBridge({ wait: local ? 60000 : 3500 });
     await studio.refresh();
-    if (ok && studio.bridgeState()) toast(tr("Connected to the bridge on this computer."));
-    else toast(/Safari/.test(navigator.userAgent) && !/Chrome|Chromium|Edg/.test(navigator.userAgent)
-      ? tr("Safari does not let websites reach programs on your computer. Open the editor from the bridge: http://127.0.0.1:8977/app/")
-      : tr("No bridge answered. Is it running (node bridge.mjs)? If your browser asked to let this site reach devices on your local network, allow it."), { err: true, ms: 10000 });
     b.disabled = false; b.textContent = tr("Connect to the bridge on this computer");
+    if (ok && studio.bridgeState()) { toast(tr("Connected to the bridge on this computer.")); draw(root); return; }
+    if (!local && (await handOff())) return;
+    toast(tr("No bridge answered. Is it running (node bridge.mjs)? If your browser asked to let this site reach devices on your local network, allow it.") + " (" + lastFindErrors.slice(0, 2).join(" · ") + ")", { err: true, ms: 15000 });
     draw(root);
   } }, tr("Connect to the bridge on this computer"));
   return b;
+}
+/** Open the editor served by the bridge (http://127.0.0.1:<port>/app/) and give it the open video. */
+async function handOff() {
+  const port = (bridgeConf() && bridgeConf().port) || 8977;
+  const target = `http://127.0.0.1:${port}`;
+  const url = `${target}/app/?lang=${encodeURIComponent(document.documentElement.lang || "en")}#handoff`;
+  const hasWork = S.p && (S.p.clips.length || S.p.media.length);
+  if (!hasWork) { location.href = url.replace("#handoff", ""); return true; }
+  const w = window.open(url, "_blank");
+  if (!w) {
+    toast(tr("Your browser does not let this website reach the bridge on this computer. Open the editor from the bridge instead:") + " " + target + "/app/", { err: true, ms: 20000 });
+    return true;
+  }
+  toast(tr("Opening the editor served by the bridge, with this video…"), { ms: 6000 });
+  const media = [];
+  for (const m of S.p.media) { const e = S.pool.get(m.id); if (e && e.blob) media.push({ id: m.id, blob: e.blob, peaks: e.peaks || null }); }
+  const project = JSON.parse(JSON.stringify(S.p));
+  const onMsg = (ev2) => {
+    if (ev2.origin !== target || ev2.source !== w || !ev2.data || ev2.data.type !== "qc-ready") return;
+    w.postMessage({ type: "qc-handoff", project, media }, target);
+  };
+  addEventListener("message", onMsg);
+  setTimeout(() => removeEventListener("message", onMsg), 120000);
+  return true;
 }
 
 /* ------------------------------------------------------------------ Create */

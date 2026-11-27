@@ -373,7 +373,8 @@ async function serveSite(req, res, u) {
       if (!hit) return send(res, 502, { error: `The editor could not be loaded from ${site}: ${e.message}` });
     }
   }
-  res.writeHead(hit.status, { ...hit.headers, "content-length": hit.body.length });
+  // the website's editor opens this one and hands it the open video: keep the link between them
+  res.writeHead(hit.status, { ...hit.headers, "cross-origin-opener-policy": "unsafe-none", "content-length": hit.body.length });
   res.end(req.method === "HEAD" ? undefined : hit.body);
 }
 

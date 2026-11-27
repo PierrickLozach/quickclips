@@ -668,7 +668,11 @@
   "your prompt": "twój prompt",
   "your shot prompts": "prompty twoich ujęć",
   "your shot prompts and the last frame of each shot": "prompty twoich ujęć i ostatnia klatka każdego ujęcia",
-  "…or paste the link or token here": "…lub wklej tu link albo token"
+  "…or paste the link or token here": "…lub wklej tu link albo token",
+  "Opening the editor served by the bridge, with this video…": "Otwieranie edytora z mostka z tym filmem…",
+  "Opening the video from the website…": "Otwieranie filmu ze strony…",
+  "The video is open here, with the bridge connected. It stays in your recent videos on both sites.": "Film jest otwarty tutaj, z połączonym mostkiem. Pozostaje w ostatnich filmach na obu stronach.",
+  "Your browser does not let this website reach the bridge on this computer. Open the editor from the bridge instead:": "Twoja przeglądarka nie pozwala tej stronie połączyć się z mostkiem na tym komputerze. Otwórz zamiast tego edytor z mostka:"
  },
  "patterns": [
   [

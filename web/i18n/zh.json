@@ -668,7 +668,11 @@
   "your prompt": "您的提示词",
   "your shot prompts": "您的镜头提示词",
   "your shot prompts and the last frame of each shot": "您的镜头提示词以及每个镜头的最后一帧",
-  "…or paste the link or token here": "…或在此粘贴链接或令牌"
+  "…or paste the link or token here": "…或在此粘贴链接或令牌",
+  "Opening the editor served by the bridge, with this video…": "正在通过桥接程序打开编辑器，并带上此视频…",
+  "Opening the video from the website…": "正在打开来自网站的视频…",
+  "The video is open here, with the bridge connected. It stays in your recent videos on both sites.": "视频已在此打开，桥接程序已连接。它仍会保留在两个网站的最近视频中。",
+  "Your browser does not let this website reach the bridge on this computer. Open the editor from the bridge instead:": "你的浏览器不允许此网站访问这台电脑上的桥接程序。请改为从桥接程序打开编辑器："
  },
  "patterns": [
   [
