@@ -17,5 +17,6 @@ echo "== editor end to end, production headers (3 browsers)"; QC_APP=http://127.
 QC_APP=http://127.0.0.1:8787/app/ node editor.pw.mjs all > /tmp/qc-editor.log 2>&1 || { cat /tmp/qc-editor.log; exit 1; }
 echo "== HyperFrames import (3 browsers)"; QC_APP=http://127.0.0.1:8787/app/ node hf.pw.mjs all | grep -E "==|FAIL" || true
 QC_APP=http://127.0.0.1:8787/app/ node hf.pw.mjs all > /dev/null
+echo "== phone layout"; node phone.pw.mjs all | grep -E "==|FAIL" || true; node phone.pw.mjs all > /dev/null
 echo "== website (3 browsers)"; node site.pw.mjs all | tail -3
 echo "all tests passed"

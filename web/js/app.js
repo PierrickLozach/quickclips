@@ -455,13 +455,17 @@ function bindBar() {
     { label: tr("All my videos"), onclick: () => { saveNow(); showStart(); } },
     "-",
     { label: tr("Save the project as a file (HyperFrames)"), onclick: saveFile },
+    "-",
+    { label: tr("Video size…"), onclick: () => $("#btnSize").offsetParent ? $("#btnSize").click() : (select([]), document.body.classList.add("ins-open")) },
+    { label: tr("Language…"), onclick: () => langMenu($("#btnProject")) },
     { label: tr("Keyboard shortcuts"), onclick: shortcuts },
   ]);
-  $("#btnLang").onclick = (e) => {
+  const langMenu = (anchor) => {
     const I = window.I18N;
-    menu(e.currentTarget, [{ label: tr("Browser language"), on: I.auto, onclick: () => { saveNow(); I.set("auto"); } }, "-",
+    menu(anchor, [{ label: tr("Browser language"), on: I.auto, onclick: () => { saveNow(); I.set("auto"); } }, "-",
       ...I.languages.map((l) => ({ label: l.name, noi18n: true, on: !I.auto && I.lang === l.code, onclick: () => { saveNow(); I.set(l.code); } }))]);
   };
+  $("#btnLang").onclick = (e) => langMenu(e.currentTarget);
   $("#langName").textContent = (window.I18N.languages.find((l) => l.code === window.I18N.lang) || {}).name || "English";
   const home = (window.I18N && window.I18N.lang && window.I18N.lang !== "en" ? `/${window.I18N.lang}/` : "/");
   $("#home").href = home; $("#homeLink").href = home;

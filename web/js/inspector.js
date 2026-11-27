@@ -124,7 +124,8 @@ export function build() {
   const c = sel[0];
   const key = c.id;
   root.append(h("div.ins-head", {}, h("span.chip", { style: { background: COLORS[c.type] } }), h("span.ttl", {}, tr(NAMES[c.type])),
-    h("button.ico", { title: tr("Delete"), "aria-label": tr("Delete"), onclick: () => S.actions.del(false) }, icon(ICONS.trash))));
+    h("button.ico", { title: tr("Delete"), "aria-label": tr("Delete"), onclick: () => S.actions.del(false) }, icon(ICONS.trash)),
+    h("button.btn.done", { onclick: () => { document.body.classList.remove("ins-open"); } }, tr("Done"))));
   const m = mediaOf(S.p, c);
   if (m) root.append(h("div.empty-ins", { style: { padding: "8px 12px 0" }, "data-noi18n": "" }, m.name));
   root.append(clipSection(c));
@@ -376,7 +377,7 @@ function buildMany(sel) {
 
 function buildProject() {
   const p = S.p;
-  root.append(h("div.ins-head", {}, h("span.ttl", {}, tr("Video"))));
+  root.append(h("div.ins-head", {}, h("span.ttl", {}, tr("Video")), h("button.btn.done", { onclick: () => { document.body.classList.remove("ins-open"); } }, tr("Done"))));
   const sizeOpts = SIZES.map((s) => [s.id, `${tr(s.label)} – ${s.w}×${s.h}`]).concat([["custom", tr("Custom size")]]);
   const cur = () => (SIZES.find((s) => s.w === p.width && s.h === p.height) || { id: "custom" }).id;
   const dims = (k) => { const i = h("input", { type: "number", min: 16, max: 7680, step: 2, value: p[k], "aria-label": k === "width" ? tr("Width") : tr("Height") }); i.addEventListener("change", () => { const v = clamp(Math.round(+i.value / 2) * 2, 16, 7680); S.actions.resize(k === "width" ? v : p.width, k === "height" ? v : p.height); }); refreshers.push(() => { if (document.activeElement !== i) i.value = p[k]; }); return i; };

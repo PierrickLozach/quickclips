@@ -138,7 +138,7 @@ export const TEXT_PRESETS = {
   boxed: { label: "Boxed", p: { text: "New episode", font: "Poppins", weight: 700, size: 90, color: "#111111", bg: { color: "#ffd60a", opacity: 1, padding: 0.35, radius: 0.15 }, animIn: { type: "pop", d: 0.5 } } },
 };
 function presetDemo(p) {
-  const d = h("div.demo", { "data-noi18n": "" }, (p.text || "").split(" ").slice(0, 3).join(" "));
+  const d = h("div.demo", { "data-noi18n": "" }, tr(p.text || "").split(" ").slice(0, 3).join(" "));
   Object.assign(d.style, { fontFamily: `"${p.font}", system-ui`, fontWeight: String(p.weight || 400), fontStyle: p.italic ? "italic" : "normal", color: p.color || "#fff",
     fontSize: "17px", textTransform: p.uppercase ? "uppercase" : "none", letterSpacing: p.letterSpacing ? "1px" : "normal",
     background: p.bg && p.bg.opacity ? p.bg.color : "transparent", padding: p.bg && p.bg.opacity ? "2px 6px" : "0", borderRadius: "4px",

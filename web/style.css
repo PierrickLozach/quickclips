@@ -10,7 +10,7 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg); overflow: hidden; }
 html.i18n-wait body { visibility: hidden; }
-body { display: grid; grid-template-rows: 52px minmax(0, 1fr) var(--tlh); }
+body { display: grid; grid-template-rows: 52px minmax(0, 1fr) var(--tlh); grid-template-columns: minmax(0, 1fr); }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
 svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
@@ -141,6 +141,8 @@ body.playing #transport .play .i-pause { display: block; }
 .ins-head { position: sticky; top: 0; z-index: 2; background: var(--panel); padding: 12px 12px 8px; border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 8px; }
 .ins-head .chip { width: 10px; height: 10px; border-radius: 3px; flex: none; }
 .ins-head .ttl { font-weight: 650; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ins-head .done { display: none; }
+@media (max-width: 980px) { .ins-head .done { display: inline-flex; } }
 details.sec { border-bottom: 1px solid var(--line); }
 details.sec > summary { list-style: none; cursor: pointer; padding: 10px 12px; font-weight: 600; display: flex; align-items: center; gap: 6px; user-select: none; }
 details.sec > summary::-webkit-details-marker { display: none; }
@@ -304,12 +306,19 @@ kbd { background: var(--panel3); border: 1px solid var(--line); border-bottom-wi
   body { grid-template-rows: 48px minmax(0, 1fr) var(--tlh); }
   #work { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) 54px; }
   #tabs { flex-direction: row; order: 2; justify-content: space-around; border: 0; border-top: 1px solid var(--line); padding: 2px; }
-  #tabs button { flex: 1; padding: 5px 0; }
+  #tabs button { flex: 1 1 0; min-width: 0; padding: 5px 0; font-size: 9.5px; }
+  #tabs button span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #tabs button svg { width: 18px; height: 18px; }
   #panel, #inspector { top: auto; bottom: 0; height: min(70vh, 560px); width: 100%; inset-inline: 0; border-radius: 14px 14px 0 0; z-index: 40; }
-  #projName { width: 90px; }
-  #btnSize span { display: none; }
+  #projName { width: 0; flex: 1 1 60px; min-width: 40px; }
+  #btnSize, #btnLang, #savedNote, #btnRedo { display: none; }
+  #btnProject { padding: 0 8px; }
+  #btnExport { padding: 0 10px; }
+  #bar { gap: 4px; padding: 0 6px; }
   .time input { width: 64px; }
-  #btnSafe, #btnSnap { display: none; }
+  #btnSafe, #btnSnap, #tlbar #zoom, .tl-info { display: none; }
+  #tlbar, #transport { overflow-x: auto; scrollbar-width: none; }
+  #tlbar button, #transport button { flex: none; }
   #tl { grid-template-columns: 74px minmax(0, 1fr); }
   .thead .tn { display: none; }
   button.ico { width: 36px; height: 36px; }
