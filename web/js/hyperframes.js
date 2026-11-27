@@ -68,7 +68,7 @@ const SHAPE_CLIP = {
 export function toComposition(p) {
   const W = p.width, H = p.height, D = r3(Math.max(0.04, projectDuration(p)));
   const tracks = p.tracks;
-  const els = [], tl = [], fonts = new Set(), files = new Map(), notes = [];
+  const els = [], tl = [], setup = [], fonts = new Set(), files = new Map(), notes = [];
   const z = (c) => tracks.length - tracks.findIndex((x) => x.id === c.track);
   const ti = (c) => tracks.findIndex((x) => x.id === c.track);
   const fileOf = (m) => {
@@ -93,8 +93,10 @@ export function toComposition(p) {
     }
     const m = mediaOf(p, c);
     const b = c.type === "text" || c.type === "captions" ? null : baseSize(p, c, m);
-    const style = [`left:${px(c.x * W)}`, `top:${px(c.y * H)}`, `z-index:${z(c)}`, `opacity:${r3(c.opacity)}`,
-      `transform:translate(-50%,-50%) rotate(${r3(c.rotation)}deg) scale(${r3(c.scale)})${c.flipH ? " scaleX(-1)" : ""}${c.flipV ? " scaleY(-1)" : ""}`];
+    // the place is CSS; the transform belongs to GSAP (HyperFrames' lint: no CSS transform under a GSAP tween)
+    const style = [`left:${px(c.x * W)}`, `top:${px(c.y * H)}`, `z-index:${z(c)}`, `opacity:${r3(c.opacity)}`];
+    const sels = c.type === "captions" ? (c.cues || []).map((q, i) => `#${id}-q${i}`) : ["#" + id];
+    for (const sel of sels) setup.push(`tl.set(${JSON.stringify(sel)}, { xPercent: -50, yPercent: -50, rotation: ${r3(c.rotation)}, scale: ${r3(c.scale)}${c.flipH ? ", rotationY: 180" : ""}${c.flipV ? ", rotationX: 180" : ""} }, 0);`);
     if (b) style.push(`width:${px(b.w)}`, `height:${px(b.h)}`);
     const cr = c.crop || {};
     if (cr.l || cr.t || cr.r || cr.b) style.push(`clip-path:inset(${r3(cr.t * 100)}% ${r3(cr.r * 100)}% ${r3(cr.b * 100)}% ${r3(cr.l * 100)}%)`);
@@ -111,11 +113,11 @@ export function toComposition(p) {
       els.push(`<video id="${id}" class="clip" src="${fileOf(m)}" ${timing(c)} data-media-start="${r3(c.in || 0)}"` +
         (c.speed !== 1 ? ` data-playback-rate="${r3(c.speed)}"` : "") +
         (audible ? ` data-has-audio="true" data-volume="${r3(c.volume)}"` + (c.fadeIn ? ` data-fade-in="${r3(c.fadeIn)}"` : "") + (c.fadeOut ? ` data-fade-out="${r3(c.fadeOut)}"` : "") : " muted") +
-        ` playsinline style="${style.join(";")}"></video>`);
+        ` playsinline style="${escapeHtml(style.join(";"))}"></video>`);
     } else if (c.type === "image") {
       if (!m) continue;
       style.push(`object-fit:${c.fit === "cover" ? "cover" : c.fit === "fill" ? "fill" : "contain"}`);
-      els.push(`<img id="${id}" class="clip" src="${fileOf(m)}" alt="" ${timing(c)} style="${style.join(";")}">`);
+      els.push(`<img id="${id}" class="clip" src="${fileOf(m)}" alt="" ${timing(c)} style="${escapeHtml(style.join(";"))}">`);
     } else if (c.type === "shape") {
       const fill = c.fill2 ? `linear-gradient(${r3(c.angle || 0)}deg, ${c.fill}, ${c.fill2})` : c.fill;
       style.push(`background:${fill}`);
@@ -123,7 +125,7 @@ export function toComposition(p) {
       else if (SHAPE_CLIP[c.shape]) style.push(`clip-path:${SHAPE_CLIP[c.shape]}`);
       else if (c.corner) style.push(`border-radius:${px((c.corner * Math.min(b.w, b.h)) / 2)}`);
       if (c.strokeWidth) style.push(`outline:${px(c.strokeWidth)} solid ${c.strokeColor}`, `outline-offset:-${px(c.strokeWidth / 2)}`);
-      els.push(`<div id="${id}" class="clip" ${timing(c)} style="${style.join(";")}"></div>`);
+      els.push(`<div id="${id}" class="clip" ${timing(c)} style="${escapeHtml(style.join(";"))}"></div>`);
     } else {
       fonts.add(c.font);
       const maxW = c.boxWidth > 0 ? `max-width:${px(c.boxWidth * W)};width:max-content` : "width:max-content";
@@ -133,13 +135,13 @@ export function toComposition(p) {
           const qid = `${id}-q${i}`;
           const anim = c.textAnim !== "none";
           tl.push(...wordTweens(c, q, `#${qid}`, c.start + q.s));
-          return `  <div id="${qid}" class="clip" data-start="${r3(c.start + q.s)}" data-duration="${r3(q.e - q.s)}" data-track-index="${ti(c)}" style="${style.join(";")};${maxW};${textCss(c)}">${anim ? words(q.text, qid) : escapeHtml(q.text)}</div>`;
+          return `  <div id="${qid}" class="clip" data-start="${r3(c.start + q.s)}" data-duration="${r3(q.e - q.s)}" data-track-index="${ti(c)}" style="${escapeHtml(style.join(";") + ";" + maxW + ";" + textCss(c))}">${anim ? words(q.text, qid) : escapeHtml(q.text)}</div>`;
         });
         els.push(`<!-- captions (${escapeHtml(c.name || "captions")}) -->\n` + cues.join("\n"));
         continue;
       }
       const anim = c.textAnim && c.textAnim !== "none";
-      els.push(`<div id="${id}" class="clip" ${timing(c)} style="${style.join(";")};${maxW};${textCss(c)}">${anim ? words(c.text, id) : escapeHtml(c.text)}</div>`);
+      els.push(`<div id="${id}" class="clip" ${timing(c)} style="${escapeHtml(style.join(";") + ";" + maxW + ";" + textCss(c))}">${anim ? words(c.text, id) : escapeHtml(c.text)}</div>`);
       if (anim) tl.push(...wordTweens(c, { s: 0, e: Math.max(0.3, Math.min(c.duration * 0.8, c.text.split(/\s+/).length * 0.35)), text: c.text }, `#${id}`, c.start));
     }
     tl.push(...clipTweens(p, c, "#" + id));
@@ -156,7 +158,7 @@ export function toComposition(p) {
     } else if (/^(slide|push)-/.test(t)) {
       const dir = { left: [W, 0], right: [-W, 0], up: [0, H], down: [0, -H] }[t.split("-")[1]];
       tl.push(`tl.from(${JSON.stringify(sel)}, { x: ${dir[0]}, y: ${dir[1]}, duration: ${d}, ease: "power2.inOut", immediateRender: false }, ${at});`);
-    } else tl.push(`tl.fromTo(${JSON.stringify(sel)}, { autoAlpha: 0 }, { autoAlpha: 1, duration: ${d}, ease: "power2.inOut", immediateRender: false }, ${at}); // ${t}`);
+    } else tl.push(`tl.fromTo(${JSON.stringify(sel)}, { opacity: 0 }, { opacity: ${r3(c.opacity)}, duration: ${d}, ease: "power2.inOut", immediateRender: false }, ${at}); // ${t}`);
   }
   const fontFaces = [...fonts].filter((f) => !SYSTEM[f] && families().includes(f));
   const html = `<!doctype html>
@@ -183,6 +185,7 @@ ${els.join("\n")}
 <script>
 window.__timelines = window.__timelines || {};
 const tl = gsap.timeline({ paused: true });
+${setup.join("\n")}
 ${tl.join("\n")}
 tl.set({}, {}, ${D});
 window.__timelines["main"] = tl;
@@ -211,7 +214,7 @@ function clipTweens(p, c, sel) {
     const d = r3(Math.min(a.d, c.duration)), at = r3(isIn ? c.start : end(c) - d);
     const hidden = ANIMS[a.type].f(0, 0);
     const v = {};
-    if (hidden.o !== undefined) v.autoAlpha = r3(hidden.o);
+    if (hidden.o !== undefined) v.opacity = r3(hidden.o * c.opacity);
     if (hidden.dx) v.x = Math.round(hidden.dx * W);
     if (hidden.dy) v.y = Math.round(hidden.dy * H);
     if (hidden.s !== undefined) v.scale = r3(hidden.s * c.scale);
@@ -236,7 +239,7 @@ function wordTweens(c, q, sel, t0) {
   const times = q.words && q.words.length === words.length ? q.words : words.map((w) => { const d = ((q.e - q.s) * Math.max(1, w.length)) / total; const r = { s: at, e: at + d }; at += d; return r; });
   const ws = JSON.stringify(sel + " .w");
   if (a === "words" || a === "pop-words" || a === "typewriter") {
-    const from = a === "words" ? "{ autoAlpha: 0, y: 20 }" : a === "pop-words" ? "{ autoAlpha: 0, scale: 0.5 }" : "{ autoAlpha: 0 }";
+    const from = a === "words" ? "{ opacity: 0, y: 20 }" : a === "pop-words" ? "{ opacity: 0, scale: 0.5 }" : "{ opacity: 0 }";
     out.push(`tl.from(${ws}, { ...${from}, duration: ${a === "typewriter" ? 0.01 : 0.25}, ease: "${a === "pop-words" ? "back.out(1.7)" : "power2.out"}", stagger: ${r3((q.e - q.s) / Math.max(1, words.length))}, immediateRender: false }, ${r3(t0 - q.s + times[0].s)});`);
   } else {
     const prop = a === "karaoke" ? `color: "${c.highlight}"` : `backgroundColor: "${c.highlight}", borderRadius: "0.18em"`;
