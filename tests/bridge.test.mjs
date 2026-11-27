@@ -49,6 +49,13 @@ try {
   ok(r.status === 200 && /<title>Quickcli\.ps/.test(page) && /connect-src[^;]*127\.0\.0\.1/.test(r.headers.get("content-security-policy") || ""), `the bridge serves the editor at /app/ with its security headers (${r.status})`);
   r = await fetch(base + "/app/js/app.js");
   ok(r.status === 200 && /javascript/.test(r.headers.get("content-type") || ""), "…and its scripts");
+  r = await fetch(base + "/v1/pair", { headers: { origin: ORIGIN } });
+  const pair = await r.json();
+  ok(r.status === 200 && pair.token === token && pair.port === PORT, "the editor's site can pair without the printed link");
+  r = await fetch(base + "/v1/pair", { headers: { origin: "https://evil.example" } });
+  ok(r.status === 403, `another site cannot get the token (${r.status})`);
+  r = await fetch(base + "/v1/pair");
+  ok(r.status === 403, `nor a request without an origin (${r.status})`);
   r = await get("/v1/hello");
   const hello = await r.json();
   ok(r.status === 200 && hello.app === "quickclips-bridge" && hello.aws && hello.aws.ok === false, `hello answers; AWS is reported as not set up here (${hello.aws && hello.aws.error && hello.aws.error.slice(0, 60)})`);

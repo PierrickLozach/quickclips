@@ -8,13 +8,15 @@ import { end, clipById, mediaOf, clipsOn, newTrack, placeClip } from "../model.j
 import { PROVIDERS, MODELS, modelOf, priceOf, snapDuration, discover } from "./providers.js";
 import * as jobs from "./jobs.js";
 import { frameAt, firstFrame, lastFrame, clipVideo, normalizeImage } from "./frames.js";
-import { aiError, prefs, setPref, key, bridgeHello, nearestRatio } from "./net.js";
+import { aiError, prefs, setPref, key, bridgeHello, nearestRatio, bridgeConf, autoPair } from "./net.js";
 import { pickColor, applyColor } from "../autocolor.js";
 
 /* ------------------------------------------------------------------ which models are ready */
 let ready = new Set(), helloCache = null;
 /** Look again at which providers have a key (in the browser or the bridge) or the bridge. */
+let triedAuto = false;
 export async function refresh() {
+  if (!triedAuto) { triedAuto = true; if (!bridgeConf() || !(await bridgeHello(true))) await autoPair().catch(() => false); }
   helloCache = await bridgeHello(true);
   const r = new Set();
   for (const def of Object.values(PROVIDERS)) {

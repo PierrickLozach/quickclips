@@ -11,7 +11,7 @@ import * as studio from "./studio.js";
 import * as jobs from "./jobs.js";
 // the assistant is loaded when first used (it uses the panels' text and caption styles)
 const A = () => import("./assistant.js");
-import { key, setKey, keyRemembered, bridgeConf, setBridge, bridgeHello, bridgeJSON, prefs, setPref, pairFromLocation } from "./net.js";
+import { key, setKey, keyRemembered, bridgeConf, setBridge, bridgeHello, bridgeJSON, prefs, setPref, pairFromLocation, findBridge } from "./net.js";
 
 const KINDS = [["video", "Video"], ["image", "Picture"], ["speech", "Voice-over"]];
 let sub = "create", root = null;
@@ -71,7 +71,22 @@ const help = (text) => h("p.ai-help", {}, text);
 const sentTo = (m, what) => h("p.ai-privacy", {}, icon(ICONS.lock), tf("Sent to {provider}: {what}. Your other files stay on this device.", { provider: PROVIDERS[m.provider].name + (PROVIDERS[m.provider].only === "bridge" ? " (" + tr("through your bridge") + ")" : ""), what }));
 function setupHint(body, kind) {
   body.append(h("div.ai-empty", {}, h("p", {}, tr("No AI provider is set up for this yet.")),
-    h("button.primary", { onclick: () => { sub = "settings"; draw(root); } }, tr("Set up a provider"))));
+    h("div.btn-row.center", {}, studio.bridgeState() ? null : connectButton(), h("button" + (studio.bridgeState() ? ".primary" : ".btn"), { onclick: () => { sub = "settings"; draw(root); } }, tr("Set up a provider")))));
+}
+/** Finds the bridge running on this computer and pairs with it. */
+function connectButton(primary = true) {
+  const b = h("button" + (primary ? ".primary" : ".btn"), { onclick: async () => {
+    b.disabled = true; b.textContent = tr("Looking for the bridge…");
+    const ok = await findBridge();
+    await studio.refresh();
+    if (ok && studio.bridgeState()) toast(tr("Connected to the bridge on this computer."));
+    else toast(/Safari/.test(navigator.userAgent) && !/Chrome|Chromium|Edg/.test(navigator.userAgent)
+      ? tr("Safari does not let websites reach programs on your computer. Open the editor from the bridge: http://127.0.0.1:8977/app/")
+      : tr("No bridge answered. Is it running (node bridge.mjs)? If your browser asked to let this site reach devices on your local network, allow it."), { err: true, ms: 10000 });
+    b.disabled = false; b.textContent = tr("Connect to the bridge on this computer");
+    draw(root);
+  } }, tr("Connect to the bridge on this computer"));
+  return b;
 }
 
 /* ------------------------------------------------------------------ Create */
@@ -333,8 +348,9 @@ function settings(body) {
   const bridge = h("div.ai-card");
   bridge.append(h("div.ai-card-h", {}, h("b", {}, tr("Quickcli.ps bridge")), h("span.ai-state." + (hello ? "ok" : conf ? "warn" : "off"), {}, hello ? tf("Connected (version {v})", { v: hello.version }) : conf ? tr("Paired, not running") : tr("Not set up"))));
   bridge.append(help(tr("A small program you run on your computer. It lets this page use Amazon Bedrock with your local AWS configuration, keeps API keys on your computer instead of in the browser, and reaches providers that refuse web pages.")));
+  if (!hello) bridge.append(h("div.btn-row", {}, connectButton()), help(tr("Already running? Connect: your browser may ask once to let this site reach devices on your local network. Not installed yet:")));
   bridge.append(h("pre.ai-cmd", { "data-noi18n": "" }, `curl -fsSLO ${location.origin}/bridge/quickclips-bridge.zip\nunzip -o quickclips-bridge.zip -d quickclips-bridge && cd quickclips-bridge\nnpm install && node bridge.mjs`));
-  bridge.append(help(tr("Then open the link it prints (once). It needs Node.js 18 or later.")));
+  bridge.append(help(tr("Then press Connect above, or open the link it prints. It needs Node.js 18 or later.")));
   bridge.append(help(tr("Safari never lets a website reach a program on your computer, and Chrome and Firefox ask first. The bridge also serves the editor at http://127.0.0.1:8977/app/, which works in every browser. Projects are kept per address: the ones made here are not listed there.")));
   if (conf && !hello && !/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) bridge.append(h("a.link", { href: `http://127.0.0.1:${conf.port}/app/#bridge=${conf.port}.${conf.token}` }, tr("Open the editor from the bridge")));
   const pairIn = h("input", { placeholder: tr("…or paste the link or token here"), "data-noi18n": "" });

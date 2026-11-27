@@ -54,12 +54,50 @@ export async function bridgeFetch(path, init = {}) {
   }
   return r;
 }
+const PORTS = [8977, 8978, 8979];
+/** Look for a bridge running on this computer and pair with it (it gives its token to this site).
+ *  In Chrome and Firefox the first try asks permission to reach devices on the local network:
+ *  call it from a click (or once the permission is granted). Returns true when paired. */
+export async function findBridge({ wait = 60000 } = {}) {
+  const c = bridgeConf();
+  const ports = [...new Set([...(c ? [c.port] : []), ...PORTS])];
+  for (const port of ports) {
+    try {
+      const r = await fetch(`http://127.0.0.1:${port}/v1/pair`, { signal: AbortSignal.timeout(wait), targetAddressSpace: "loopback" });
+      if (!r.ok) continue;
+      const j = await r.json();
+      if (j.app === "quickclips-bridge" && j.token) { setBridge({ port: j.port || port, token: j.token }); return true; }
+    } catch (e) { /* not there, or not allowed */ }
+  }
+  return false;
+}
+/** Pair without asking anything: on the editor served by the bridge, or once this site may reach
+ *  the local network (the browser said yes before). */
+export async function autoPair() {
+  const here = /^(127\.0\.0\.1|localhost)$/.test(location.hostname) && PORTS.includes(+location.port);
+  let allowed = here;
+  if (!allowed && navigator.permissions) {
+    for (const name of ["local-network-access", "loopback-network"]) {
+      try { if ((await navigator.permissions.query({ name })).state === "granted") { allowed = true; break; } } catch (e) {}
+    }
+  }
+  if (!allowed) return false;
+  if (here) {
+    try { const r = await fetch("/v1/pair"); const j = await r.json(); if (j.token) { setBridge({ port: +location.port, token: j.token }); return true; } } catch (e) {}
+    return false;
+  }
+  return findBridge({ wait: 4000 });
+}
+
 /** The bridge's state ({version, keys, aws}) or null when it is not reachable. Cached 15 s. */
 export async function bridgeHello(force = false) {
   if (!bridgeConf()) return null;
   if (!force && hello && performance.now() - helloAt < 15000) return hello;
   try { const r = await bridgeFetch("/v1/hello"); hello = r.ok ? await r.json() : null; }
-  catch (e) { hello = null; }
+  catch (e) {
+    hello = null;
+    if (e.code === "bridge_token" && !force.retried && (await findBridge({ wait: 4000 }))) return bridgeHello({ retried: true });
+  }
   helloAt = performance.now();
   return hello;
 }

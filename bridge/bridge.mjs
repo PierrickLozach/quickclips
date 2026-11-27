@@ -384,6 +384,12 @@ const server = http.createServer(async (req, res) => {
   const allowed = cors(req, res);
   if (req.method === "OPTIONS") { res.writeHead(allowed ? 204 : 403); return res.end(); }
   if (!allowed) return send(res, 403, { error: "This page is not allowed to use the bridge.", code: "origin" });
+  // pairing: the editor (an allowed origin, checked above) asks the running bridge for its token,
+  // so it connects without the printed link. Other websites never get here (403 above).
+  if (req.method === "GET" && new URL(req.url, "http://x").pathname === "/v1/pair") {
+    console.log(new Date().toLocaleTimeString(), "paired with", req.headers.origin || "the editor served here");
+    return send(res, 200, { app: "quickclips-bridge", version: VERSION, port: cfg.port, token: cfg.token });
+  }
   if (!tokenOk(req)) return send(res, 401, { error: "Wrong pairing token: pair the editor again with the link the bridge printed.", code: "token" });
   const u = new URL(req.url, "http://x");
   const r = routes.find((x) => (x.method === "*" || x.method === req.method) && x.re.test(u.pathname));

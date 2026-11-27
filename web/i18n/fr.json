@@ -662,7 +662,14 @@
   "Stable Image Core": "Stable Image Core",
   "Stable Image Ultra": "Stable Image Ultra",
   "Safari never lets a website reach a program on your computer, and Chrome and Firefox ask first. The bridge also serves the editor at http://127.0.0.1:8977/app/, which works in every browser. Projects are kept per address: the ones made here are not listed there.": "Safari ne laisse jamais un site joindre un programme de votre ordinateur, et Chrome et Firefox demandent d'abord. Le pont sert aussi l'éditeur à l'adresse http://127.0.0.1:8977/app/, qui marche dans tous les navigateurs. Les projets sont gardés par adresse : ceux faits ici n'apparaissent pas là-bas.",
-  "Open the editor from the bridge": "Ouvrir l'éditeur depuis le pont"
+  "Open the editor from the bridge": "Ouvrir l'éditeur depuis le pont",
+  "Already running? Connect: your browser may ask once to let this site reach devices on your local network. Not installed yet:": "Déjà lancé ? Connectez-vous : votre navigateur peut demander une fois de laisser ce site joindre les appareils de votre réseau local. Pas encore installé :",
+  "Connect to the bridge on this computer": "Se connecter au pont de cet ordinateur",
+  "Connected to the bridge on this computer.": "Connecté au pont de cet ordinateur.",
+  "Looking for the bridge…": "Recherche du pont…",
+  "No bridge answered. Is it running (node bridge.mjs)? If your browser asked to let this site reach devices on your local network, allow it.": "Aucun pont n'a répondu. Est-il lancé (node bridge.mjs) ? Si votre navigateur a demandé de laisser ce site joindre les appareils de votre réseau local, acceptez.",
+  "Safari does not let websites reach programs on your computer. Open the editor from the bridge: http://127.0.0.1:8977/app/": "Safari ne laisse pas les sites joindre les programmes de votre ordinateur. Ouvrez l'éditeur depuis le pont : http://127.0.0.1:8977/app/",
+  "Then press Connect above, or open the link it prints. It needs Node.js 18 or later.": "Appuyez ensuite sur Se connecter ci-dessus, ou ouvrez le lien qu'il affiche. Il faut Node.js 18 ou plus récent."
  },
  "patterns": [
   [
