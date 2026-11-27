@@ -2,8 +2,8 @@
  * playback, keyboard shortcuts, menus and export. Everything runs on this device. */
 import { S, ev, change, touch, select, selected, first, seek, replaceProject } from "./state.js";
 import { h, t as tr, tf, fmtTime, fmtSize, clamp, download, safeName, uid, sleep } from "./util.js";
-import { newProject, newClip, placeClip, SIZES, splitClip, deleteClip, tidyTracks, end, duration, mediaOf, newTrack, trackKind, clipById, isFree, maxDuration } from "./model.js";
-import { Pool, probe, thumbnails, peaks, supported, SR } from "./media.js";
+import { newProject, newClip, placeClip, SIZES, splitClip, deleteClip, tidyTracks, end, duration, mediaOf, newTrack, trackKind, clipById, isFree, maxDuration, mediaTime, clipsOn } from "./model.js";
+import { Pool, probe, thumbnails, peaks, supported, SR, FrameReader } from "./media.js";
 import { Renderer } from "./render.js";
 import { Mixer, AudioOut } from "./audio.js";
 import * as store from "./store.js";
@@ -264,6 +264,37 @@ const actions = {
       }
     });
     select(made);
+  },
+  /** Freeze frame: the frame at the playhead becomes a still picture of 2 s, the rest of the track moves along. */
+  async freeze(hold = 2) {
+    const c = selected().find((x) => x.type === "video" && S.t > x.start + 0.01 && S.t < end(x) - 0.01) ||
+      S.p.clips.find((x) => x.type === "video" && S.t > x.start + 0.01 && S.t < end(x) - 0.01 && S.p.tracks.find((tr2) => tr2.id === x.track && !tr2.locked));
+    if (!c) { toast(tr("Put the playhead over a video to freeze its picture.")); return; }
+    const m = mediaOf(S.p, c), e = S.pool.get(m.id);
+    const r = new FrameReader(e, Math.max(m.width, m.height));
+    let blob;
+    try { await r.at(mediaTime(c, S.t)); blob = await (r.canvas.convertToBlob ? r.canvas.convertToBlob({ type: "image/png" }) : new Promise((res) => r.canvas.toBlob(res, "image/png"))); }
+    finally { await r.close(); }
+    const file = new File([blob], `${m.name.replace(/\.[^.]+$/, "")} ${fmtTime(S.t).replace(/[:.]/g, "-")}.png`, { type: "image/png" });
+    const info = await probe(file);
+    await store.putMedia(info.id, file).catch(() => {});
+    const pe = await S.pool.add(info, file);
+    prepare(info, pe);
+    const at = S.t;
+    let still;
+    change("Freeze frame", () => {
+      S.p.media.push(info);
+      const right = splitClip(S.p, c, at);
+      for (const o of clipsOn(S.p, c.track)) if (o.start >= at - 1e-6) o.start += hold;
+      still = newClip("image", { media: info.id, start: at, duration: hold, name: info.name,
+        fit: c.fit, x: c.x, y: c.y, scale: c.scale, rotation: c.rotation, opacity: c.opacity, flipH: c.flipH, flipV: c.flipV,
+        crop: { ...c.crop }, radius: c.radius, blend: c.blend, fx: { ...c.fx }, chroma: c.chroma ? { ...c.chroma } : null });
+      still.track = c.track;
+      S.p.clips.push(still);
+      void right;
+    });
+    select(still.id);
+    ev.emit("media");
   },
   resize,
 };

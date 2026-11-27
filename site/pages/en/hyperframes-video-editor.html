@@ -1,0 +1,35 @@
+<!--
+title: How to edit and render a HyperFrames project in your browser – {{name}}
+description: Save a video as a HyperFrames composition (HTML and GSAP), render it with npx hyperframes render, let an AI agent change it, and open HyperFrames projects in a visual timeline editor.
+langs: en, fr
+type: article
+published: 2026-11-27
+-->
+<main id="main" class="prose wrap narrow">
+  <h1>How to edit and render a HyperFrames project</h1>
+  <p class="lead">HyperFrames, HeyGen's open-source framework, describes a video as an HTML page: each clip is an element with a start and a duration, and animations are a GSAP timeline. AI coding agents write it easily; people often prefer a timeline. {{name}} gives you both.</p>
+
+  <h2>What a HyperFrames project is</h2>
+  <p>A folder with an <code>index.html</code> and its media. The root element has <code>data-composition-id</code>, <code>data-width</code>, <code>data-height</code> and <code>data-duration</code>; each clip has <code>data-start</code>, <code>data-duration</code> and <code>data-track-index</code>; video and sound clips also have <code>data-media-start</code> (where they start in the file), <code>data-playback-rate</code>, <code>data-volume</code> and fades. The HyperFrames command-line tool previews it in a browser and renders it to MP4 with Chrome and FFmpeg.</p>
+
+  <h2>Save your video as a HyperFrames project</h2>
+  <ol>
+    <li>Edit your video in the <a href="/app/">editor</a>.</li>
+    <li>Open <b>Project</b> › <b>Save the project as a file (HyperFrames)</b>. You get a ZIP with <code>index.html</code>, an <code>assets</code> folder with your media and fonts, and <code>quickclips.json</code>, the project exactly as it is in the editor.</li>
+    <li>Unzip it, and in that folder run <code>npx hyperframes preview</code> to watch it, or <code>npx hyperframes render</code> to make the MP4 (Node.js 22 and FFmpeg are needed).</li>
+  </ol>
+  <p>Keyframes, in and out animations, word animations of captions and transitions are written as a GSAP timeline. A few effects have no HTML equivalent (warmth, tint, vignette, film grain, green screen): they are left out of <code>index.html</code>, and a comment at the end of the file lists them. The project file keeps everything.</p>
+
+  <h2>Let an AI agent work on it</h2>
+  <p>Give the folder to Claude Code, Codex or Cursor with HyperFrames' skills installed, and ask for changes: a new title, a faster cut, other captions. The agent edits <code>index.html</code>. Open that <code>index.html</code> and the media in the editor again to finish by hand.</p>
+
+  <h2>Open a HyperFrames project</h2>
+  <ol>
+    <li>Zip the project's folder, or select its <code>index.html</code> with its media files.</li>
+    <li>On the editor's start screen, click <b>Open a project file…</b>, or drop the files on it.</li>
+    <li>Videos, sounds and pictures become clips with their timing, trim, speed and volume; text elements become titles, with their font, size, colour and place read from the page's CSS.</li>
+  </ol>
+  <p class="tip">Animations written in JavaScript are not run when a composition is opened: elements are imported in their resting place, and the editor tells you what it left out. Nested compositions (<code>data-composition-src</code>) are not imported yet.</p>
+
+  <p class="cta-line"><a class="btn primary" href="/app/">Open the editor</a></p>
+</main>

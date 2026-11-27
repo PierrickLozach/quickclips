@@ -1,0 +1,34 @@
+<!--
+title: O {{name}} – kto go tworzy i dlaczego
+description: {{name}} to darmowy edytor wideo działający w całości w przeglądarce, tworzony przez niezależnego programistę z Francji. Dlaczego powstał, jak działa i jak jest finansowany.
+-->
+<main id="main" class="prose wrap narrow">
+  <h1>O {{name}}</h1>
+  <p class="lead">Darmowy edytor wideo z prawdziwą osią czasu, tytułami, napisami, przejściami i efektami, działający w całości w przeglądarce. Filmy nigdy nie opuszczają urządzenia.</p>
+
+  <h2>Dlaczego powstał</h2>
+  <p>Większość edytorów wideo online zaczyna od wysłania nagrań: minuty lub godziny czekania, a potem rodzinne filmy, zlecenia dla klientów czy wywiady leżą na cudzym serwerze. Programy na komputer tego unikają, ale trzeba je zainstalować i się ich nauczyć.</p>
+  <p>Przeglądarki potrafią dziś same dekodować i kodować wideo, z pomocą karty graficznej, dzięki WebCodecs i WebGL. {{name}} wykorzystuje to, by dać edytor, jaki zwykle się instaluje, w jednej karcie, bez wysyłania czegokolwiek.</p>
+
+  <h2>Kto go tworzy</h2>
+  <p>{{name}} to niezależny projekt {{publisher.name}}, programisty z Francji, który tworzy też <a href="https://quicktou.ch">Quicktou.ch</a>, edytor PDF działający na tej samej zasadzie. Projekt nie jest powiązany z żadną firmą produkującą oprogramowanie wideo. Pytania, zgłoszenia błędów i pomysły są mile widziane: zobacz <a href="{{root}}contact">stronę kontaktową</a>.</p>
+
+  <h2>Zasady</h2>
+  <ul>
+    <li><b>Filmy należą do ciebie.</b> Wszystko działa w przeglądarce, na komputerze, tablecie lub telefonie. Żaden film nie jest wysyłany ani do nas, ani nigdzie indziej.</li>
+    <li><b>Za darmo do codziennego użytku.</b> Bez konta, bez znaku wodnego, bez limitu długości i liczby filmów.</li>
+    <li><b>Otwarte formaty.</b> Projekty są zapisywane jako kompozycje HyperFrames, zwykły HTML czytelny dla innych narzędzi i agentów AI.</li>
+    <li><b>Wolne oprogramowanie.</b> Edytor jest udostępniany na licencji AGPL: każdy może dokładnie sprawdzić, co robi.</li>
+  </ul>
+
+  <h2>Jak to działa</h2>
+  <p>Pliki wideo i audio są odczytywane i zapisywane za pomocą Mediabunny, otwartej biblioteki autorstwa Vanilagy, przez WebCodecs przeglądarki. Każda klatka jest rysowana w WebGL: położenie, rozmiar, obrót, kolor, green screen, rozmycie i przejścia, w tym przejścia shaderowe z otwartego frameworka HyperFrames firmy HeyGen. Dźwięk jest miksowany z częstotliwością 48 kHz. Podgląd i eksport rysują dokładnie te same klatki. Strona jest hostowana przez Cloudflare. Każda zmiana jest testowana w Chrome, Firefox i Safari, zanim trafi do sieci.</p>
+
+  <h2>Jak jest finansowany</h2>
+  <p>Utrzymanie strony kosztuje bardzo niewiele: montaż odbywa się na urządzeniu użytkownika, więc nie trzeba płacić za serwery przetwarzające. Obecnie nie ma reklam ani płatnych planów.</p>
+
+  <h2>Języki</h2>
+  <p>Strona i edytor są dostępne w 12 językach, w tym w arabskim i hebrajskim, pisanych od prawej do lewej. Poprawki od native speakerów są bardzo mile widziane.</p>
+
+  <p class="cta-line"><a class="btn primary" href="/app/">Otwórz edytor</a></p>
+</main>

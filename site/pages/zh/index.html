@@ -1,0 +1,99 @@
+<!--
+title: {{name}} – 在浏览器中运行的免费在线视频编辑器
+description: 浏览器中的免费视频编辑器：剪切、修剪和排列片段，添加标题、动态字幕、音乐、旁白、转场和特效，然后导出最高 4K 的 MP4、WebM 或 GIF。无需上传，无水印，无需注册。
+-->
+<main id="main">
+  <section class="hero wrap">
+    <h1>在浏览器中剪辑视频。免费，且保护隐私。</h1>
+    <p class="lead">剪切和排列片段，添加标题、逐词亮起的字幕、音乐和您自己的配音、转场和特效，然后导出 MP4。无需安装，没有水印，视频始终不会离开您的设备。</p>
+    <div class="ctas"><a class="btn primary big" href="/app/">打开编辑器</a></div>
+    <div class="shot"><img src="/assets/editor.webp" width="1440" height="900" alt="Quickcli.ps 编辑器：预览中的视频、右侧的标题属性，以及包含视频、标题和声音轨道的时间线"></div>
+  </section>
+
+  <section class="section wrap" id="features">
+    <h2>制作视频所需的一切</h2>
+    <p class="intro">一款真正的时间线编辑器，媲美需要安装的软件，却只需在浏览器标签页中打开。</p>
+    <div class="grid">
+      <div class="feature"><div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3v18"/><path d="M6 8 3 12l3 4M18 8l3 4-3 4"/></svg></div>
+        <h3>剪切与排列</h3><p>在任意多条轨道上分割、修剪和移动片段。片段会相互吸附，也会吸附到播放头和标记。任何操作都可以撤销。</p></div>
+      <div class="feature"><div class="ico"><svg viewBox="0 0 24 24"><path d="M5 6V5h14v1M12 5v14M9 19h6"/></svg></div>
+        <h3>标题与字幕</h3><p>十二种标题样式和动态字幕：卡拉 OK、高亮框、逐词弹出。可导入 SRT 或 VTT 字幕，也可直接粘贴文稿。</p></div>
+      <div class="feature"><div class="ico"><svg viewBox="0 0 24 24"><path d="M4 5h7v14H4zM13 5h7v14h-7z"/></svg></div>
+        <h3>34 种转场</h3><p>交叉淡化、擦除、滑动和缩放，以及 HyperFrames 的 GPU 着色器转场：快速甩镜、漏光、故障风、灼烧、光圈等。</p></div>
+      <div class="feature"><div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg></div>
+        <h3>风格与绿幕</h3><p>颜色、对比度、色温、模糊、暗角和胶片颗粒，现成的风格预设，以及可去除绿色或蓝色背景的色度抠像。</p></div>
+      <div class="feature"><div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3l9 9-9 9-9-9z"/></svg></div>
+        <h3>动态效果</h3><p>直接在预览中移动、缩放和旋转任何元素。带缓动的关键帧、入场和出场动画、照片缓慢缩放、画中画。</p></div>
+      <div class="feature"><div class="ico"><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="16" cy="16" r="3"/></svg></div>
+        <h3>声音</h3><p>音乐和音效各有独立轨道，带波形显示、音量和淡入淡出；可用麦克风录制旁白，也可分离视频的声音。</p></div>
+      <div class="feature"><div class="ico"><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/></svg></div>
+        <h3>各种画幅</h3><p>YouTube 横屏，TikTok、Reels 和 Shorts 竖屏，方形、4:5 或自定义尺寸，帧率 24 至 60 帧/秒，并显示安全区。</p></div>
+      <div class="feature"><div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></div>
+        <h3>最高 4K 导出</h3><p>MP4（H.264 和 AAC）、WebM、MOV 或 GIF 动图，也可只导出声音。大型视频直接写入您的磁盘。</p></div>
+    </div>
+  </section>
+
+  <section class="section wrap" id="hyperframes">
+    <h2>支持 HyperFrames</h2>
+    <p class="intro">HyperFrames 是 HeyGen 推出的开源框架，可将 HTML 转换为视频，专为 AI 编程智能体打造。{{name}} 支持它的格式。</p>
+    <div class="grid">
+      <div class="feature"><h3>保存为 HyperFrames 项目</h3><p>视频连同其媒体保存为 HTML 合成：片段用 <code>data-start</code> 和 <code>data-duration</code> 定时，动画为 GSAP 时间线。使用 <code>npx hyperframes render</code> 即可渲染。</p></div>
+      <div class="feature"><h3>交给 AI 智能体</h3><p>Claude Code、Codex 或 Cursor 可以像处理普通网页一样读取和修改合成，之后您再回到这里手动完成剪辑。</p></div>
+      <div class="feature"><h3>打开 HyperFrames 合成</h3><p>打开 HyperFrames 项目（文件夹的 ZIP，或 index.html 及其媒体）：视频、声音、图片和文字都会变成可编辑的片段。</p></div>
+    </div>
+    <p class="small-print">{{name}} 是一个独立项目，与 HeyGen 无关联。</p>
+  </section>
+
+  <section class="section wrap">
+    <h2>三个步骤</h2>
+    <ol class="steps">
+      <li><h3>放入片段</h3><p>直接从电脑或手机添加视频、声音和图片。支持 MP4、MOV、WebM、MP3、WAV、PNG、JPEG 等格式。</p></li>
+      <li><h3>剪辑</h3><p>在时间线上排列片段，添加标题、字幕、音乐和转场。编辑进度会随时保存在浏览器中。</p></li>
+      <li><h3>导出</h3><p>选择格式和尺寸：视频在您的设备上生成，速度取决于您的显卡。</p></li>
+    </ol>
+  </section>
+
+  <section class="wrap">
+    <div class="privacy-band" id="privacy">
+      <div><h2>隐私优先的设计</h2><p>大多数在线视频编辑器要先把您的素材上传到服务器，才能开始编辑。这款编辑器做不到这一点：解码、编辑和编码全部在您的浏览器内完成。</p></div>
+      <ul>
+        <li>视频只在您的设备上打开、编辑和导出，绝不上传。</li>
+        <li>无需注册，没有 Cookie、广告或跟踪。</li>
+        <li>项目保存在本设备浏览器自身的存储中，可随时删除。</li>
+        <li>基于 AGPL 许可证的自由软件：任何人都可以查看它的工作方式。</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section wrap" id="guides">
+    <h2>指南</h2>
+    <p class="intro">常见视频任务的分步说明。</p>
+    <ul class="guide-list guide-grid">
+      <li><a href="{{guidesroot}}cut-video-online"><b>在线剪切、修剪和拼接视频</b></a></li>
+      <li><a href="{{guidesroot}}add-captions-to-video"><b>为视频添加字幕</b></a></li>
+      <li><a href="{{guidesroot}}vertical-video-tiktok-reels"><b>为 TikTok、Reels 和 Shorts 制作竖屏视频</b></a></li>
+      <li><a href="{{guidesroot}}hyperframes-video-editor"><b>编辑和渲染 HyperFrames 项目</b></a></li>
+    </ul>
+    <p><a href="{{guidesroot}}guides">全部指南</a></p>
+  </section>
+
+  <section class="section wrap" id="faq">
+    <h2>常见问题</h2>
+    <div class="faq">
+      <details><summary>真的免费吗？</summary><p>是的。没有试用期，没有水印，不限视频时长和数量，也无需注册。剪辑在您的设备上运行，因此提供这项服务几乎没有成本。</p></details>
+      <details><summary>我的视频会被上传吗？</summary><p>不会。视频由您的浏览器在您的设备上读取、解码、编辑和编码。您可以在浏览器的开发者工具（“网络”标签）中查看：没有任何请求携带您的视频。</p></details>
+      <details><summary>支持哪些浏览器？</summary><p>新版 Chrome、Edge、Firefox 和 Safari，电脑、平板和手机均可使用。编辑器使用 WebCodecs 读写视频，使用 WebGL 绘制画面。Chrome 和 Edge 还能将大型导出文件直接保存到磁盘。</p></details>
+      <details><summary>可以打开哪些文件？</summary><p>手机和相机拍摄的大多数视频（H.264 或 HEVC 编码的 MP4 和 MOV、WebM、MKV）、声音（MP3、M4A、WAV、OGG、FLAC）、图片（PNG、JPEG、WebP、GIF、SVG）和字幕（SRT、VTT）。只要浏览器能解码，编辑器就能编辑。</p></details>
+      <details><summary>以后可以继续编辑吗？</summary><p>可以。项目及其文件保存在此浏览器中：重新打开编辑器，在最近的视频中选择即可。要换到另一台电脑，请将项目保存为文件（ZIP），然后在那台电脑上打开。</p></details>
+      <details><summary>视频最长可以多长？</summary><p>没有固定上限。较长的 4K 项目需要内存和存储空间充足的电脑；在 Chrome 和 Edge 中，导出文件直接写入磁盘，因此其大小不受内存限制。</p></details>
+      <details><summary>HyperFrames 是什么？</summary><p>HeyGen 推出的开源框架，它把视频描述为一个 HTML 页面并渲染成 MP4，专为 AI 智能体编写而设计。{{name}} 可将项目保存为这种格式，也能打开 HyperFrames 合成。</p></details>
+      <details><summary>可以根据语音自动生成字幕吗？</summary><p>暂时还不行：目前您可以导入字幕（SRT 或 VTT）或粘贴文稿，编辑器会将其分布到片段上并为文字添加动画。在设备上进行语音识别的功能正在计划中。</p></details>
+    </div>
+  </section>
+
+  <section class="final-cta wrap">
+    <h2>随时开始</h2>
+    <p class="intro">无需安装。放入一段视频，立即开始剪辑。</p>
+    <a class="btn primary big" href="/app/">打开编辑器</a>
+  </section>
+</main>

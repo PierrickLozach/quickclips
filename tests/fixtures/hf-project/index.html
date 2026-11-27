@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Launch day</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      body { margin: 0; }
+      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #000; }
+      .clip { position: absolute; inset: 0; display: grid; place-items: center; }
+      #title { color: #ffd60a; font-size: 96px; font-weight: 700; font-family: "Montserrat", sans-serif; }
+      #intro { width: 1920px; height: 1080px; object-fit: cover; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="6" data-width="1920" data-height="1080">
+      <video id="intro" data-start="0" data-duration="3" data-media-start="0.5" data-track-index="0" src="./assets/intro.mp4" muted playsinline></video>
+      <section id="headline" class="clip" data-start="intro + 0.5" data-duration="2" data-track-index="1"><h1 id="title">Launch day</h1></section>
+      <audio id="music" data-start="0" data-duration="6" data-track-index="2" data-volume="0.5" data-fade-out="1" src="./assets/music.mp3"></audio>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      tl.from("#title", { opacity: 0, y: 40, duration: 0.8 }, 3.5);
+      window.__timelines = window.__timelines || {};
+      window.__timelines.main = tl;
+    </script>
+  </body>
+</html>

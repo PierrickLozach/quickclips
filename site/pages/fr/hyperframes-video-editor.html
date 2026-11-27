@@ -1,0 +1,35 @@
+<!--
+title: Comment modifier et rendre un projet HyperFrames dans votre navigateur – {{name}}
+description: Enregistrez une vidéo en composition HyperFrames (HTML et GSAP), rendez-la avec npx hyperframes render, laissez un agent d'IA la modifier, et ouvrez des projets HyperFrames dans un éditeur à timeline.
+langs: en, fr
+type: article
+published: 2026-11-27
+-->
+<main id="main" class="prose wrap narrow">
+  <h1>Comment modifier et rendre un projet HyperFrames</h1>
+  <p class="lead">HyperFrames, le framework libre de HeyGen, décrit une vidéo sous forme de page HTML : chaque clip est un élément avec un début et une durée, et les animations sont une timeline GSAP. Les agents d'IA qui programment l'écrivent facilement ; les gens préfèrent souvent une timeline. {{name}} vous donne les deux.</p>
+
+  <h2>Ce qu'est un projet HyperFrames</h2>
+  <p>Un dossier avec un <code>index.html</code> et ses médias. L'élément racine porte <code>data-composition-id</code>, <code>data-width</code>, <code>data-height</code> et <code>data-duration</code> ; chaque clip porte <code>data-start</code>, <code>data-duration</code> et <code>data-track-index</code> ; les clips vidéo et audio ont aussi <code>data-media-start</code> (où ils commencent dans le fichier), <code>data-playback-rate</code>, <code>data-volume</code> et des fondus. L'outil en ligne de commande de HyperFrames l'affiche dans un navigateur et le rend en MP4 avec Chrome et FFmpeg.</p>
+
+  <h2>Enregistrer votre vidéo en projet HyperFrames</h2>
+  <ol>
+    <li>Montez votre vidéo dans l'<a href="/app/">éditeur</a>.</li>
+    <li>Ouvrez <b>Projet</b> › <b>Enregistrer le projet en fichier (HyperFrames)</b>. Vous obtenez un ZIP avec <code>index.html</code>, un dossier <code>assets</code> avec vos médias et vos polices, et <code>quickclips.json</code>, le projet exactement tel qu'il est dans l'éditeur.</li>
+    <li>Décompressez-le et, dans ce dossier, lancez <code>npx hyperframes preview</code> pour le regarder, ou <code>npx hyperframes render</code> pour fabriquer le MP4 (Node.js 22 et FFmpeg sont nécessaires).</li>
+  </ol>
+  <p>Images clés, animations d'entrée et de sortie, animations des mots des sous-titres et transitions sont écrites en timeline GSAP. Quelques effets n'ont pas d'équivalent en HTML (chaleur, teinte, vignette, grain, fond vert) : ils sont laissés de côté dans <code>index.html</code>, et un commentaire à la fin du fichier les liste. Le fichier de projet garde tout.</p>
+
+  <h2>Le confier à un agent d'IA</h2>
+  <p>Donnez le dossier à Claude Code, Codex ou Cursor avec les compétences de HyperFrames installées, et demandez des changements : un nouveau titre, un montage plus rapide, d'autres sous-titres. L'agent modifie <code>index.html</code>. Rouvrez cet <code>index.html</code> et les médias dans l'éditeur pour finir à la main.</p>
+
+  <h2>Ouvrir un projet HyperFrames</h2>
+  <ol>
+    <li>Compressez le dossier du projet en ZIP, ou sélectionnez son <code>index.html</code> avec ses fichiers médias.</li>
+    <li>Sur l'écran d'accueil de l'éditeur, cliquez sur <b>Ouvrir un fichier de projet…</b>, ou déposez-y les fichiers.</li>
+    <li>Vidéos, sons et images deviennent des clips avec leur placement, leur découpe, leur vitesse et leur volume ; les éléments de texte deviennent des titres, avec leur police, leur taille, leur couleur et leur place lues dans le CSS de la page.</li>
+  </ol>
+  <p class="tip">Les animations écrites en JavaScript ne sont pas exécutées à l'ouverture d'une composition : les éléments sont importés à leur position de repos, et l'éditeur vous dit ce qu'il a laissé de côté. Les compositions imbriquées (<code>data-composition-src</code>) ne sont pas encore importées.</p>
+
+  <p class="cta-line"><a class="btn primary" href="/app/">Ouvrir l'éditeur</a></p>
+</main>

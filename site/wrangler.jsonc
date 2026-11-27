@@ -1,0 +1,17 @@
+{
+  // Quickcli.ps - Cloudflare Workers, free plan. The site is only static files (served free and
+  // without limit): no Worker code, no database, nothing stored on a server.
+  // Deploy: npm run deploy (see DEPLOY.md).
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "quickclips",
+  "compatibility_date": "2026-11-01",
+  // no public address for each past version: only the current site is online
+  "preview_urls": false,
+  "workers_dev": true,
+  "assets": {
+    "directory": "./public",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  },
+  "observability": { "enabled": false }
+}

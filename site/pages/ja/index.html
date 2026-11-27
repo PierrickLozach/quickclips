@@ -1,0 +1,99 @@
+<!--
+title: {{name}} – ブラウザで動く無料のオンライン動画編集ソフト
+description: ブラウザで使える無料の動画編集ソフト。クリップのカット・トリミング・並べ替え、タイトル、アニメーション字幕、音楽、ナレーション、トランジション、エフェクトを追加し、最大 4K の MP4、WebM、GIF で書き出せます。アップロード不要、透かしなし、アカウント不要。
+-->
+<main id="main">
+  <section class="hero wrap">
+    <h1>ブラウザで動画編集。無料で、プライバシーも安心。</h1>
+    <p class="lead">クリップをカットして並べ、タイトル、1 語ずつ光る字幕、音楽や自分の声、トランジションやエフェクトを加えて、MP4 で書き出せます。インストール不要、透かしなし。動画がデバイスの外に出ることはありません。</p>
+    <div class="ctas"><a class="btn primary big" href="/app/">エディターを開く</a></div>
+    <div class="shot"><img src="/assets/editor.webp" width="1440" height="900" alt="Quickcli.ps エディター：プレビューに動画、右側にタイトルのプロパティ、下に動画・タイトル・音声トラックのあるタイムライン"></div>
+  </section>
+
+  <section class="section wrap" id="features">
+    <h2>動画づくりに必要なものがすべて</h2>
+    <p class="intro">インストール型ソフトと同じ本格的なタイムライン編集を、ブラウザのタブひとつで。</p>
+    <div class="grid">
+      <div class="feature"><div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3v18"/><path d="M6 8 3 12l3 4M18 8l3 4-3 4"/></svg></div>
+        <h3>カットと並べ替え</h3><p>必要なだけのトラックでクリップを分割、トリミング、移動できます。クリップ同士や再生ヘッド、マーカーにスナップ。どんな操作も取り消せます。</p></div>
+      <div class="feature"><div class="ico"><svg viewBox="0 0 24 24"><path d="M5 6V5h14v1M12 5v14M9 19h6"/></svg></div>
+        <h3>タイトルと字幕</h3><p>12 種類のタイトルスタイルとアニメーション字幕（カラオケ、ハイライトボックス、言葉がポップ）。SRT や VTT の字幕を読み込むことも、原稿を貼り付けることもできます。</p></div>
+      <div class="feature"><div class="ico"><svg viewBox="0 0 24 24"><path d="M4 5h7v14H4zM13 5h7v14h-7z"/></svg></div>
+        <h3>34 種類のトランジション</h3><p>クロスフェード、ワイプ、スライド、ズームに加え、HyperFrames の GPU シェーダートランジション（ホイップパン、光漏れ、グリッチ、バーン、アイリスなど）。</p></div>
+      <div class="feature"><div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg></div>
+        <h3>ルックとグリーンバック</h3><p>色、コントラスト、色温度、ぼかし、周辺減光、フィルム粒子、すぐに使えるルック、そして緑や青の背景を消すクロマキー。</p></div>
+      <div class="feature"><div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3l9 9-9 9-9-9z"/></svg></div>
+        <h3>モーション</h3><p>プレビュー上で直接、何でも移動・拡大縮小・回転できます。イージング付きキーフレーム、イン・アウトのアニメーション、写真のスローズーム、ピクチャー・イン・ピクチャー。</p></div>
+      <div class="feature"><div class="ico"><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="16" cy="16" r="3"/></svg></div>
+        <h3>音声</h3><p>音楽や効果音を専用トラックに配置。波形表示、音量、フェード、マイクで録音するナレーション、動画からの音声分離。</p></div>
+      <div class="feature"><div class="ico"><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/></svg></div>
+        <h3>あらゆる画面サイズ</h3><p>YouTube 向けの横長、TikTok・Reels・Shorts 向けの縦長、正方形、4:5、またはカスタムサイズ。24〜60 fps に対応し、セーフエリアも表示します。</p></div>
+      <div class="feature"><div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></div>
+        <h3>最大 4K で書き出し</h3><p>MP4（H.264 と AAC）、WebM、MOV、アニメーション GIF、または音声のみ。大きな動画はディスクに直接書き込まれます。</p></div>
+    </div>
+  </section>
+
+  <section class="section wrap" id="hyperframes">
+    <h2>HyperFrames に対応</h2>
+    <p class="intro">HyperFrames は、HTML を動画に変換する HeyGen のオープンソースフレームワークで、AI コーディングエージェント向けに作られています。{{name}} はその形式を扱えます。</p>
+    <div class="grid">
+      <div class="feature"><h3>HyperFrames プロジェクトとして保存</h3><p>動画はメディアとともに HTML コンポジションとして保存されます。クリップのタイミングは <code>data-start</code> と <code>data-duration</code>、アニメーションは GSAP タイムラインで記述されます。<code>npx hyperframes render</code> でレンダリングできます。</p></div>
+      <div class="feature"><h3>AI エージェントに任せる</h3><p>Claude Code、Codex、Cursor は普通の Web ページと同じようにコンポジションを読み取り、変更できます。その後ここで再び開き、手作業で仕上げましょう。</p></div>
+      <div class="feature"><h3>HyperFrames コンポジションを開く</h3><p>HyperFrames プロジェクト（フォルダの ZIP、または index.html とそのメディア）を開くと、動画・音声・画像・テキストが編集可能なクリップになります。</p></div>
+    </div>
+    <p class="small-print">{{name}} は独立したプロジェクトであり、HeyGen とは提携していません。</p>
+  </section>
+
+  <section class="section wrap">
+    <h2>3 つのステップ</h2>
+    <ol class="steps">
+      <li><h3>クリップをドロップ</h3><p>パソコンやスマートフォンから、動画・音声・画像をそのまま追加。MP4、MOV、WebM、MP3、WAV、PNG、JPEG などに対応しています。</p></li>
+      <li><h3>編集</h3><p>タイムラインに並べ、タイトル、字幕、音楽、トランジションを加えます。作業内容は随時ブラウザに保存されます。</p></li>
+      <li><h3>書き出し</h3><p>形式とサイズを選ぶだけ。動画はお使いのデバイス上で、グラフィックカードの速度で作成されます。</p></li>
+    </ol>
+  </section>
+
+  <section class="wrap">
+    <div class="privacy-band" id="privacy">
+      <div><h2>設計からプライバシー重視</h2><p>多くのオンライン動画編集ソフトは、作業を始める前に素材をサーバーへアップロードします。このエディターにはそれができません。デコード、編集、エンコードはすべてブラウザの中で行われます。</p></div>
+      <ul>
+        <li>動画を開く・編集する・書き出すのはすべてお使いのデバイス上だけ。アップロードは一切ありません。</li>
+        <li>アカウント、Cookie、広告、トラッキングはありません。</li>
+        <li>プロジェクトはこのデバイスのブラウザ内ストレージに保存されます。いつでも削除できます。</li>
+        <li>AGPL ライセンスのフリーソフトウェア。誰でも動作内容を確認できます。</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section wrap" id="guides">
+    <h2>ガイド</h2>
+    <p class="intro">よくある動画作業をステップごとに解説します。</p>
+    <ul class="guide-list guide-grid">
+      <li><a href="{{guidesroot}}cut-video-online"><b>オンラインで動画をカット・トリミング・結合する</b></a></li>
+      <li><a href="{{guidesroot}}add-captions-to-video"><b>動画に字幕を付ける</b></a></li>
+      <li><a href="{{guidesroot}}vertical-video-tiktok-reels"><b>TikTok・Reels・Shorts 向けの縦長動画を作る</b></a></li>
+      <li><a href="{{guidesroot}}hyperframes-video-editor"><b>HyperFrames プロジェクトを編集・レンダリングする</b></a></li>
+    </ul>
+    <p><a href="{{guidesroot}}guides">すべてのガイド</a></p>
+  </section>
+
+  <section class="section wrap" id="faq">
+    <h2>よくある質問</h2>
+    <div class="faq">
+      <details><summary>本当に無料ですか？</summary><p>はい。試用期間も透かしもなく、動画の長さや本数の制限もなく、アカウントも不要です。編集はお使いのデバイス上で行われるため、提供コストはほとんどかかりません。</p></details>
+      <details><summary>動画はアップロードされますか？</summary><p>いいえ。動画はお使いのデバイス上で、ブラウザによって読み込み・デコード・編集・エンコードされます。ブラウザの開発者ツール（ネットワークタブ）で確認できます。動画を送信するリクエストはひとつもありません。</p></details>
+      <details><summary>どのブラウザで使えますか？</summary><p>最新の Chrome、Edge、Firefox、Safari で、パソコン、タブレット、スマートフォンのいずれでも使えます。エディターは動画の読み書きに WebCodecs、フレームの描画に WebGL を使用します。Chrome と Edge では、大きな書き出しファイルをディスクに直接保存することもできます。</p></details>
+      <details><summary>どんなファイルを開けますか？</summary><p>スマートフォンやカメラで撮影したほとんどの動画（H.264 または HEVC の MP4 と MOV、WebM、MKV）、音声（MP3、M4A、WAV、OGG、FLAC）、画像（PNG、JPEG、WebP、GIF、SVG）、字幕（SRT、VTT）です。ブラウザがデコードできるものなら、エディターで編集できます。</p></details>
+      <details><summary>後で続きを編集できますか？</summary><p>はい。プロジェクトとそのファイルはこのブラウザに保存されます。エディターを開き直して、最近の動画から選んでください。別のパソコンに移すときは、プロジェクトをファイル（ZIP）として保存し、移行先で開いてください。</p></details>
+      <details><summary>動画の長さに上限はありますか？</summary><p>決まった上限はありません。長い 4K プロジェクトには十分なメモリとストレージを備えたパソコンが必要です。Chrome と Edge では書き出しがディスクに直接書き込まれるため、ファイルサイズはメモリに左右されません。</p></details>
+      <details><summary>HyperFrames とは何ですか？</summary><p>HeyGen によるオープンソースのフレームワークで、動画を HTML ページとして記述し、MP4 にレンダリングします。AI エージェントが書くことを想定して作られています。{{name}} はプロジェクトをこの形式で保存し、HyperFrames のコンポジションを開くことができます。</p></details>
+      <details><summary>音声から自動で字幕を作れますか？</summary><p>まだできません。現在は字幕（SRT または VTT）を読み込むか原稿を貼り付けると、エディターがクリップ全体に配置して言葉にアニメーションを付けます。デバイス上での音声認識は今後対応予定です。</p></details>
+    </div>
+  </section>
+
+  <section class="final-cta wrap">
+    <h2>準備はいつでも OK</h2>
+    <p class="intro">インストールは不要です。動画をドロップして、すぐに編集を始めましょう。</p>
+    <a class="btn primary big" href="/app/">エディターを開く</a>
+  </section>
+</main>

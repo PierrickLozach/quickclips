@@ -1,0 +1,39 @@
+Quickcli.ps — a video editor that runs in the browser
+Copyright © 2026 Pierrick Lozach
+Licensed under the GNU Affero General Public License v3 (see LICENSE), or under a commercial
+licence negotiated with the author.
+
+This software includes or is derived from the following works:
+
+1. HyperFrames — https://github.com/heygen-com/hyperframes
+   Copyright HeyGen, Inc. and contributors. Apache License 2.0
+   (https://www.apache.org/licenses/LICENSE-2.0).
+   - web/js/shaders.js contains the 14 GLSL transitions of @hyperframes/shader-transitions
+     (domain-warp, ridged-burn, whip-pan, sdf-iris, ripple-waves, gravitational-lens,
+     cinematic-zoom, chromatic-split, glitch, swirl-vortex, thermal-distortion,
+     flash-through-white, cross-warp-morph, light-leak) with their shared uniform header and
+     noise functions, from packages/shader-transitions/src/shaders/registry.ts and common.ts.
+     Change: the vertex shader does not flip the y axis, and a wrapper keeps the clips'
+     transparency.
+   - web/js/hyperframes.js reads and writes the HyperFrames composition format (data-start,
+     data-duration, data-track-index, data-media-start, data-playback-rate, data-volume,
+     data-fade-in, data-fade-out, window.__timelines) as documented in docs/reference/
+     html-schema.mdx. No other HyperFrames code is included.
+   Quickcli.ps is not affiliated with or endorsed by HeyGen. HyperFrames is a name of HeyGen.
+
+2. Mediabunny — https://github.com/Vanilagy/mediabunny
+   Copyright (c) 2026-present, Vanilagy and contributors. Mozilla Public License 2.0.
+   Served unmodified in web/vendor/mediabunny/ (mediabunny.min.mjs, the AAC encoder extension
+   and its worker; the encoder's import of "mediabunny" is pointed at the local copy).
+   The AAC encoder contains a WebAssembly build of FFmpeg's AAC encoder (LGPL 2.1+).
+
+3. gifenc — https://github.com/mattdesl/gifenc
+   Copyright (c) 2021 Matt DesLauriers. MIT License. Served unmodified in web/vendor/gifenc/.
+
+4. Fonts (SIL Open Font License 1.1), from Fontsource packages, in web/fonts/:
+   Inter, Montserrat, Poppins, Bebas Neue, Anton, Oswald, Playfair Display, Lora, Roboto Mono,
+   Permanent Marker, Caveat, Lobster. Each font's licence is in web/fonts/<font>.LICENSE.txt.
+
+5. The website's build, page layout, language switching and editor translation module
+   (tools/build_site.py, site/pages/assets/, web/i18n.js) come from Quicktou.ch by the same
+   author.

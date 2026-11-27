@@ -1,0 +1,34 @@
+<!--
+title: About {{name}} – who makes it and why
+description: {{name}} is a free video editor that runs entirely in your browser, made by an independent developer in France. Why it exists, how it works and how it is funded.
+-->
+<main id="main" class="prose wrap narrow">
+  <h1>About {{name}}</h1>
+  <p class="lead">A free video editor with a real timeline, titles, captions, transitions and effects, that runs entirely in your browser. Your videos never leave your device.</p>
+
+  <h2>Why it exists</h2>
+  <p>Most online video editors start by uploading your footage: minutes or hours of waiting, then your family videos, client work or interviews sit on someone else's server. Desktop editors avoid that, but have to be installed and learned.</p>
+  <p>Browsers can now decode and encode video themselves, with the graphics card, through WebCodecs and WebGL. {{name}} uses that to give you the editor you would install, in a tab, without sending anything anywhere.</p>
+
+  <h2>Who makes it</h2>
+  <p>{{name}} is an independent project by {{publisher.name}}, a software developer based in France, who also makes <a href="https://quicktou.ch">Quicktou.ch</a>, a PDF editor built on the same principle. It is not affiliated with any video software company. Questions, bug reports and ideas are welcome: see the <a href="{{root}}contact">contact page</a>.</p>
+
+  <h2>What it stands for</h2>
+  <ul>
+    <li><b>Your videos stay yours.</b> Everything runs in your browser, on your computer, tablet or phone. No video is uploaded, to us or to anyone else.</li>
+    <li><b>Free for everyday use.</b> No account, no watermark, no limit on length or number of videos.</li>
+    <li><b>Open formats.</b> Projects are saved as HyperFrames compositions, plain HTML that other tools and AI agents can read.</li>
+    <li><b>Free software.</b> The editor is published under the AGPL licence: anyone can read exactly what it does.</li>
+  </ul>
+
+  <h2>How it works</h2>
+  <p>Video and sound files are read and written with Mediabunny, an open-source library by Vanilagy, through your browser's WebCodecs. Each frame is drawn with WebGL: position, size, rotation, colour, green screen, blur and the transitions, including the shader transitions of HeyGen's open-source HyperFrames framework. Sound is mixed at 48 kHz. The preview and the export draw exactly the same frames. The site is hosted by Cloudflare. Every change is tested in Chrome, Firefox and Safari before it goes online.</p>
+
+  <h2>How it is funded</h2>
+  <p>The site costs very little to run: the editing happens on your device, so there are no processing servers to pay for. There is no advertising and no paid plan today.</p>
+
+  <h2>Languages</h2>
+  <p>The site and the editor are available in 12 languages, including Arabic and Hebrew, written from right to left. Corrections from native speakers are very welcome.</p>
+
+  <p class="cta-line"><a class="btn primary" href="/app/">Open the editor</a></p>
+</main>

@@ -1,0 +1,34 @@
+<!--
+title: Over {{name}} – wie het maakt en waarom
+description: {{name}} is een gratis video-editor die volledig in je browser werkt, gemaakt door een onafhankelijke ontwikkelaar in Frankrijk. Waarom hij bestaat, hoe hij werkt en hoe hij wordt gefinancierd.
+-->
+<main id="main" class="prose wrap narrow">
+  <h1>Over {{name}}</h1>
+  <p class="lead">Een gratis video-editor met een echte tijdlijn, titels, ondertitels, overgangen en effecten, die volledig in je browser werkt. Je video's verlaten nooit je apparaat.</p>
+
+  <h2>Waarom hij bestaat</h2>
+  <p>De meeste online video-editors beginnen met het uploaden van je beelden: minuten of uren wachten, en daarna staan je familievideo's, klantwerk of interviews op de server van een ander. Desktop-editors vermijden dat, maar moet je installeren en leren gebruiken.</p>
+  <p>Browsers kunnen video tegenwoordig zelf decoderen en coderen, met de grafische kaart, via WebCodecs en WebGL. {{name}} gebruikt dat om je de editor te geven die je anders zou installeren, in een tabblad, zonder iets ergens naartoe te sturen.</p>
+
+  <h2>Wie hem maakt</h2>
+  <p>{{name}} is een onafhankelijk project van {{publisher.name}}, een softwareontwikkelaar in Frankrijk, die ook <a href="https://quicktou.ch">Quicktou.ch</a> maakt, een pdf-editor volgens hetzelfde principe. Het is niet verbonden aan een bedrijf in videosoftware. Vragen, foutmeldingen en ideeën zijn welkom: zie de <a href="{{root}}contact">contactpagina</a>.</p>
+
+  <h2>Waar hij voor staat</h2>
+  <ul>
+    <li><b>Je video's blijven van jou.</b> Alles draait in je browser, op je computer, tablet of telefoon. Er wordt geen video geüpload, niet naar ons en niet naar iemand anders.</li>
+    <li><b>Gratis voor dagelijks gebruik.</b> Geen account, geen watermerk, geen limiet op lengte of aantal video's.</li>
+    <li><b>Open formaten.</b> Projecten worden opgeslagen als HyperFrames-composities, gewone HTML die andere tools en AI-agents kunnen lezen.</li>
+    <li><b>Vrije software.</b> De editor is gepubliceerd onder de AGPL-licentie: iedereen kan precies nalezen wat hij doet.</li>
+  </ul>
+
+  <h2>Hoe hij werkt</h2>
+  <p>Video- en geluidsbestanden worden gelezen en geschreven met Mediabunny, een opensource-bibliotheek van Vanilagy, via de WebCodecs van je browser. Elk beeld wordt getekend met WebGL: positie, grootte, draaiing, kleur, greenscreen, vervaging en de overgangen, waaronder de shader-overgangen van HeyGens opensource-framework HyperFrames. Geluid wordt gemixt op 48 kHz. Het voorbeeld en de export tekenen precies dezelfde beelden. De site wordt gehost door Cloudflare. Elke wijziging wordt in Chrome, Firefox en Safari getest voordat die online gaat.</p>
+
+  <h2>Hoe hij wordt gefinancierd</h2>
+  <p>De site kost heel weinig om te draaien: het bewerken gebeurt op je apparaat, dus er zijn geen verwerkingsservers om te betalen. Er zijn op dit moment geen advertenties en geen betaald abonnement.</p>
+
+  <h2>Talen</h2>
+  <p>De site en de editor zijn beschikbaar in 12 talen, waaronder Arabisch en Hebreeuws, die van rechts naar links worden geschreven. Correcties van moedertaalsprekers zijn van harte welkom.</p>
+
+  <p class="cta-line"><a class="btn primary" href="/app/">Open de editor</a></p>
+</main>

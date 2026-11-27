@@ -82,6 +82,17 @@ for (const [label, launch] of Object.entries(engines)) {
     await S(() => { const S = window.QC; const c = S.p.clips.find((x) => x.type === "text"); S.sel.clear(); S.sel.add(c.id); S.t = c.start + 0.5; S.ev.emit("select"); S.ev.emit("time", S.t); });
     await page.click('#inspector details[data-id="transform"] .row:has(input[aria-label="Scale"]) .kf').catch(async () => { await page.click('#inspector details[data-id="transform"] summary'); await page.click('#inspector details[data-id="transform"] .row:has(input[aria-label="Scale"]) .kf'); });
     ok(await S(() => (window.QC.p.clips.find((x) => x.type === "text").kf.scale || []).length) === 1, "keyframe added");
+    // freeze frame: at 1 s of the first video, a 2 s still is inserted and the rest moves along
+    const fz = await page.evaluate(async () => {
+      const S = window.QC, v = S.p.clips.filter((c) => c.type === "video").sort((a, b) => a.start - b.start)[0];
+      const n0 = S.p.clips.length, endBefore = Math.max(...S.p.clips.filter((c) => c.track === v.track).map((c) => c.start + c.duration));
+      S.sel.clear(); S.sel.add(v.id); S.t = 1; S.ev.emit("select");
+      await S.actions.freeze();
+      const im = S.p.clips.find((c) => c.type === "image");
+      const endAfter = Math.max(...S.p.clips.filter((c) => c.track === v.track).map((c) => c.start + c.duration));
+      return { n: S.p.clips.length - n0, start: im && im.start, d: im && im.duration, grew: +(endAfter - endBefore).toFixed(2) };
+    });
+    ok(fz.n === 2 && fz.start === 1 && fz.d === 2 && fz.grew === 2, `freeze frame: still at ${fz.start} s for ${fz.d} s, track 2 s longer (${fz.grew})`);
     // play one second
     await S(() => { window.QC.t = 0; window.QC.sel.clear(); window.QC.ev.emit("select"); });
     await page.locator("#btnPlay").click();

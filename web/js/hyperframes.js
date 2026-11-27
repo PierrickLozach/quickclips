@@ -338,6 +338,11 @@ function resolveStarts(els) {
 
 /** Read a HyperFrames composition's HTML; find(src) gives a file of the project. */
 export async function importComposition(html, find) {
+  // its CSS and scripts are taken out before parsing: the editor's security policy allows no inline
+  // style or script, and only the CSS is used (through the CSSOM, which the policy allows)
+  const css = [...html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/gi)].map((m) => m[1]).join("\n");
+  const scripts = [...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/gi)].map((m) => m[1]).join("\n");
+  html = html.replace(/<style[^>]*>[\s\S]*?<\/style>/gi, "").replace(/<script[^>]*>[\s\S]*?<\/script>/gi, "");
   const doc = new DOMParser().parseFromString(html, "text/html");
   const root = doc.querySelector("[data-composition-id]");
   if (!root) throw new Error("This page is not a HyperFrames composition (no data-composition-id).");
@@ -345,7 +350,7 @@ export async function importComposition(html, find) {
   const p = newProject({ w: W, h: H }, (doc.title || "HyperFrames project").trim());
   p.fps = parseInt(root.getAttribute("data-fps")) || 30;
   const skipped = [];
-  if (doc.querySelector("script:not([src])") && /gsap|__timelines|animate/i.test([...doc.querySelectorAll("script")].map((s) => s.textContent).join(" "))) skipped.push("animations written in JavaScript (GSAP…): the clips are imported in their resting place");
+  if (/gsap|__timelines|animate/i.test(scripts)) skipped.push("animations written in JavaScript (GSAP…): the clips are imported in their resting place");
   // lay the page out (its CSS, no scripts) in a hidden box to read where each element is and how it looks
   const host = document.createElement("div");
   host.style.cssText = `position:fixed;left:-${W + 100}px;top:0;width:${W}px;height:${H}px;overflow:hidden;visibility:hidden;pointer-events:none;contain:strict`;
@@ -353,7 +358,7 @@ export async function importComposition(html, find) {
   const shadow = host.attachShadow({ mode: "open" });
   try {
     const sheet = new CSSStyleSheet();
-    sheet.replaceSync([...doc.querySelectorAll("style")].map((s) => s.textContent).join("\n").replace(/@import[^;]+;/g, "").replace(/\bhtml\b|\bbody\b/g, ":host"));
+    sheet.replaceSync(css.replace(/@import[^;]+;/g, "").replace(/\bhtml\b|\bbody\b/g, ":host"));
     shadow.adoptedStyleSheets = [sheet];
   } catch (e) { skipped.push("the page's styles could not be read"); }
   const copy = root.cloneNode(true);

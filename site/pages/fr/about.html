@@ -1,0 +1,34 @@
+<!--
+title: À propos de {{name}} – qui le fait et pourquoi
+description: {{name}} est un éditeur vidéo gratuit qui fonctionne entièrement dans votre navigateur, créé par un développeur indépendant en France. Pourquoi il existe, comment il fonctionne et comment il est financé.
+-->
+<main id="main" class="prose wrap narrow">
+  <h1>À propos de {{name}}</h1>
+  <p class="lead">Un éditeur vidéo gratuit avec une vraie timeline, des titres, des sous-titres, des transitions et des effets, qui fonctionne entièrement dans votre navigateur. Vos vidéos ne quittent jamais votre appareil.</p>
+
+  <h2>Pourquoi il existe</h2>
+  <p>La plupart des éditeurs vidéo en ligne commencent par envoyer vos images : des minutes ou des heures d'attente, puis vos vidéos de famille, vos travaux pour un client ou vos interviews restent sur le serveur de quelqu'un d'autre. Les logiciels de montage à installer évitent cela, mais il faut les installer et les apprendre.</p>
+  <p>Les navigateurs savent désormais décoder et encoder la vidéo eux-mêmes, avec la carte graphique, grâce à WebCodecs et WebGL. {{name}} s'en sert pour vous donner le logiciel de montage que vous installeriez, dans un onglet, sans rien envoyer nulle part.</p>
+
+  <h2>Qui le fait</h2>
+  <p>{{name}} est un projet indépendant de {{publisher.name}}, développeur installé en France, qui fait aussi <a href="https://quicktou.ch">Quicktou.ch</a>, un éditeur de PDF construit sur le même principe. Il n'a de lien avec aucun éditeur de logiciel vidéo. Questions, signalements de problèmes et idées sont les bienvenus : voir la <a href="{{root}}contact">page contact</a>.</p>
+
+  <h2>Ce qu'il défend</h2>
+  <ul>
+    <li><b>Vos vidéos restent à vous.</b> Tout se passe dans votre navigateur, sur votre ordinateur, votre tablette ou votre téléphone. Aucune vidéo n'est envoyée, ni à nous ni à personne.</li>
+    <li><b>Gratuit pour un usage courant.</b> Pas de compte, pas de filigrane, pas de limite de durée ni de nombre de vidéos.</li>
+    <li><b>Des formats ouverts.</b> Les projets sont enregistrés en compositions HyperFrames, du HTML simple que d'autres outils et des agents d'IA savent lire.</li>
+    <li><b>Logiciel libre.</b> L'éditeur est publié sous licence AGPL : chacun peut lire exactement ce qu'il fait.</li>
+  </ul>
+
+  <h2>Comment il fonctionne</h2>
+  <p>Les fichiers vidéo et audio sont lus et écrits avec Mediabunny, une bibliothèque libre de Vanilagy, via WebCodecs dans votre navigateur. Chaque image est dessinée avec WebGL : position, taille, rotation, couleur, fond vert, flou et transitions, dont celles du framework libre HyperFrames de HeyGen. Le son est mixé à 48 kHz. L'aperçu et l'export dessinent exactement les mêmes images. Le site est hébergé par Cloudflare. Chaque modification est testée dans Chrome, Firefox et Safari avant d'être mise en ligne.</p>
+
+  <h2>Comment il est financé</h2>
+  <p>Le site coûte très peu à faire fonctionner : le montage se fait sur votre appareil, il n'y a donc pas de serveurs de calcul à payer. Il n'y a ni publicité ni offre payante aujourd'hui.</p>
+
+  <h2>Langues</h2>
+  <p>Le site et l'éditeur existent en 12 langues, dont l'arabe et l'hébreu, écrits de droite à gauche. Les corrections de locuteurs natifs sont les bienvenues.</p>
+
+  <p class="cta-line"><a class="btn primary" href="/app/">Ouvrir l'éditeur</a></p>
+</main>

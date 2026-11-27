@@ -1,0 +1,34 @@
+<!--
+title: Acerca de {{name}}: quién lo hace y por qué
+description: {{name}} es un editor de vídeo gratuito que funciona por completo en tu navegador, creado por un desarrollador independiente en Francia. Por qué existe, cómo funciona y cómo se financia.
+-->
+<main id="main" class="prose wrap narrow">
+  <h1>Acerca de {{name}}</h1>
+  <p class="lead">Un editor de vídeo gratuito con línea de tiempo de verdad, títulos, subtítulos, transiciones y efectos, que funciona por completo en tu navegador. Tus vídeos nunca salen de tu dispositivo.</p>
+
+  <h2>Por qué existe</h2>
+  <p>La mayoría de los editores de vídeo online empiezan subiendo tus grabaciones: minutos u horas de espera, y luego tus vídeos familiares, trabajos para clientes o entrevistas se quedan en el servidor de otro. Los editores de escritorio lo evitan, pero hay que instalarlos y aprender a usarlos.</p>
+  <p>Los navegadores ya pueden decodificar y codificar vídeo por sí mismos, con la tarjeta gráfica, gracias a WebCodecs y WebGL. {{name}} lo aprovecha para darte el editor que instalarías, en una pestaña, sin enviar nada a ninguna parte.</p>
+
+  <h2>Quién lo hace</h2>
+  <p>{{name}} es un proyecto independiente de {{publisher.name}}, desarrollador de software afincado en Francia, que también hace <a href="https://quicktou.ch">Quicktou.ch</a>, un editor de PDF basado en el mismo principio. No tiene relación con ninguna empresa de software de vídeo. Preguntas, informes de errores e ideas son bienvenidos: consulta la <a href="{{root}}contact">página de contacto</a>.</p>
+
+  <h2>Lo que defiende</h2>
+  <ul>
+    <li><b>Tus vídeos siguen siendo tuyos.</b> Todo funciona en tu navegador, en tu ordenador, tableta o móvil. No se sube ningún vídeo, ni a nosotros ni a nadie.</li>
+    <li><b>Gratis para el uso diario.</b> Sin cuenta, sin marca de agua, sin límite de duración ni de número de vídeos.</li>
+    <li><b>Formatos abiertos.</b> Los proyectos se guardan como composiciones HyperFrames, HTML sencillo que otras herramientas y agentes de IA pueden leer.</li>
+    <li><b>Software libre.</b> El editor se publica con licencia AGPL: cualquiera puede ver exactamente lo que hace.</li>
+  </ul>
+
+  <h2>Cómo funciona</h2>
+  <p>Los archivos de vídeo y sonido se leen y escriben con Mediabunny, una biblioteca de código abierto de Vanilagy, a través de WebCodecs de tu navegador. Cada fotograma se dibuja con WebGL: posición, tamaño, rotación, color, pantalla verde, desenfoque y las transiciones, incluidas las transiciones con shaders del framework de código abierto HyperFrames de HeyGen. El sonido se mezcla a 48 kHz. La vista previa y la exportación dibujan exactamente los mismos fotogramas. El sitio está alojado en Cloudflare. Cada cambio se prueba en Chrome, Firefox y Safari antes de publicarse.</p>
+
+  <h2>Cómo se financia</h2>
+  <p>Mantener el sitio cuesta muy poco: la edición se hace en tu dispositivo, así que no hay servidores de procesamiento que pagar. Hoy no hay publicidad ni plan de pago.</p>
+
+  <h2>Idiomas</h2>
+  <p>El sitio y el editor están disponibles en 12 idiomas, entre ellos el árabe y el hebreo, que se escriben de derecha a izquierda. Las correcciones de hablantes nativos son muy bienvenidas.</p>
+
+  <p class="cta-line"><a class="btn primary" href="/app/">Abrir el editor</a></p>
+</main>

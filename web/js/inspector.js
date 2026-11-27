@@ -161,6 +161,7 @@ function clipSection(c) {
       c.speed = v; c.duration = clamp((c.duration * old) / v, 0.04, maxDuration(S.p, c));
     }, { min: 0.1, max: 4, smax: 10, step: 0.05, unit: "×", undo: "Speed" }));
     kids.push(row(tr("Start in file"), timeBox(() => c.in || 0, (v) => { const m = mediaOf(S.p, c); c.in = clamp(v, 0, Math.max(0, (m ? m.duration : 1e9) - 0.05)); c.duration = Math.min(c.duration, maxDuration(S.p, c)); }, "Trim")));
+    if (c.type === "video") kids.push(h("div.btn-row", {}, h("button.btn", { onclick: () => S.actions.freeze(), title: tr("The picture at the playhead stays still for 2 seconds") }, tr("Freeze frame (2 s)"))));
   }
   return sec("clip", tr("Clip"), kids);
 }

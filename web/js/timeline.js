@@ -87,12 +87,16 @@ export function render() {
   for (const track of p.tracks) {
     const isAudio = track.kind === "audio";
     const hasSound = isAudio || p.clips.some((c) => c.track === track.id && c.type === "video");
-    heads.append(h("div.thead", { dataset: { track: track.id } },
+    // tracks holding only titles, captions or shapes are slimmer than those with pictures or sound
+    const slim = !p.clips.some((c) => c.track === track.id && (c.type === "video" || c.type === "image" || c.type === "audio"));
+    const th = slim ? "40px" : TH + "px";
+    heads.append(h("div.thead", { dataset: { track: track.id }, style: { "--th": th } },
       h("span.tn", { "data-noi18n": "", title: track.name }, track.name),
       !isAudio && h("button.ico" + (track.hidden ? ".off" : ""), { title: track.hidden ? tr("Show this track") : tr("Hide this track"), "aria-label": tr("Hide this track"), onclick: () => change("Hide track", () => { track.hidden = !track.hidden; }) }, trackIcon(track.hidden ? "eyeOff" : "eye")),
       hasSound && h("button.ico" + (track.muted ? ".off" : ""), { title: track.muted ? tr("Turn the sound on") : tr("Mute this track"), "aria-label": tr("Mute this track"), onclick: () => change("Mute track", () => { track.muted = !track.muted; }) }, trackIcon(track.muted ? "mute" : "sound")),
       h("button.ico" + (track.locked ? ".off" : ""), { title: track.locked ? tr("Unlock this track") : tr("Lock this track"), "aria-label": tr("Lock this track"), onclick: () => change("Lock track", () => { track.locked = !track.locked; }) }, trackIcon(track.locked ? "lock" : "unlock"))));
     const lane = h("div.lane" + (isAudio ? ".audio" : ""), { dataset: { track: track.id } });
+    lane.style.setProperty("--th", th);
     for (const c of clipsOn(p, track.id)) lane.append(clipEl(c, track));
     // transitions at cuts (and at the start of a clip that has one)
     if (!isAudio) for (const c of clipsOn(p, track.id)) {
@@ -145,7 +149,7 @@ function clipEl(c, track) {
 /** Film strip (videos, pictures), waveform (sound), cue blocks (captions) inside a clip. */
 function drawStrip(cv, c, w) {
   const p = S.p, m = mediaOf(p, c), e = m && S.pool.get(m.id);
-  const H = TH - 6, W = Math.min(Math.ceil(w), 8000);
+  const H = Math.max(20, (cv.parentElement && cv.parentElement.clientHeight) || TH - 6), W = Math.min(Math.ceil(w), 8000);
   const dpr = Math.min(2, devicePixelRatio || 1);
   cv.width = W * dpr; cv.height = H * dpr;
   const g = cv.getContext("2d");
@@ -155,9 +159,9 @@ function drawStrip(cv, c, w) {
     g.font = "11px system-ui, sans-serif";
     for (const q of c.cues || []) {
       const x0 = q.s * pps(), x1 = q.e * pps();
-      g.fillStyle = "#ffffff30"; g.fillRect(x0 + 1, 18, Math.max(2, x1 - x0 - 2), H - 22);
-      g.save(); g.beginPath(); g.rect(x0 + 2, 18, Math.max(0, x1 - x0 - 4), H - 22); g.clip();
-      g.fillStyle = "#fff"; g.fillText(q.text.replace(/\s+/g, " "), x0 + 5, H - 10); g.restore();
+      g.fillStyle = "#ffffff30"; g.fillRect(x0 + 1, 17, Math.max(2, x1 - x0 - 2), H - 19);
+      g.save(); g.beginPath(); g.rect(x0 + 2, 17, Math.max(0, x1 - x0 - 4), H - 19); g.clip();
+      g.fillStyle = "#fff"; g.fillText(q.text.replace(/\s+/g, " "), x0 + 5, H - 5); g.restore();
     }
     return;
   }
@@ -454,6 +458,7 @@ function onContext(e) {
     { label: tr("Paste at the playhead"), onclick: A.paste, disabled: !A.canPaste() },
     "-",
     { label: tr("Separate the sound"), onclick: A.detach, disabled: !selected().some((c) => c.type === "video") },
+    { label: tr("Freeze frame (2 s)"), onclick: () => A.freeze(), disabled: !selected().some((c) => c.type === "video") },
     { label: tr("Set the export range to this clip"), onclick: () => { const c = selected()[0]; S.inPt = c.start; S.outPt = end(c); render(); } },
     "-",
     { label: tr("Delete"), onclick: () => A.del(false) },

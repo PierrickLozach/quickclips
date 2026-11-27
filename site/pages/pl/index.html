@@ -1,0 +1,99 @@
+<!--
+title: {{name}} – Darmowy edytor wideo online działający w przeglądarce
+description: Darmowy edytor wideo w przeglądarce: tnij i układaj klipy, dodawaj tytuły, animowane napisy, muzykę, lektora, przejścia i efekty, a potem eksportuj do MP4, WebM lub GIF w jakości do 4K. Bez wysyłania plików, bez znaku wodnego, bez konta.
+-->
+<main id="main">
+  <section class="hero wrap">
+    <h1>Montuj filmy w przeglądarce. Za darmo i prywatnie.</h1>
+    <p class="lead">Tnij i układaj klipy, dodawaj tytuły, napisy podświetlane słowo po słowie, muzykę i własny głos, przejścia i efekty, a potem wyeksportuj MP4. Nic do instalowania, bez znaku wodnego, a filmy nigdy nie opuszczają urządzenia.</p>
+    <div class="ctas"><a class="btn primary big" href="/app/">Otwórz edytor</a></div>
+    <div class="shot"><img src="/assets/editor.webp" width="1440" height="900" alt="Edytor Quickcli.ps: film w podglądzie, ustawienia tytułu po prawej i oś czasu ze ścieżkami wideo, tytułu i dźwięku"></div>
+  </section>
+
+  <section class="section wrap" id="features">
+    <h2>Wszystko, czego potrzeba do zrobienia filmu</h2>
+    <p class="intro">Prawdziwy edytor z osią czasu, taki jak programy do instalacji, który otwiera się w karcie przeglądarki.</p>
+    <div class="grid">
+      <div class="feature"><div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3v18"/><path d="M6 8 3 12l3 4M18 8l3 4-3 4"/></svg></div>
+        <h3>Cięcie i układanie</h3><p>Dziel, przycinaj i przesuwaj klipy na dowolnej liczbie ścieżek. Klipy przyciągają się do siebie, do głowicy i do znaczników. Każdą zmianę można cofnąć.</p></div>
+      <div class="feature"><div class="ico"><svg viewBox="0 0 24 24"><path d="M5 6V5h14v1M12 5v14M9 19h6"/></svg></div>
+        <h3>Tytuły i napisy</h3><p>Dwanaście stylów tytułów i animowane napisy: karaoke, wyróżnione słowo, wyskakujące słowa. Importuj napisy SRT lub VTT albo wklej tekst.</p></div>
+      <div class="feature"><div class="ico"><svg viewBox="0 0 24 24"><path d="M4 5h7v14H4zM13 5h7v14h-7z"/></svg></div>
+        <h3>34 przejścia</h3><p>Przenikania, wymazania, przesunięcia i zoomy oraz przejścia shaderowe GPU z HyperFrames: szybka panorama, prześwietlenie, glitch, wypalanie, przysłona i inne.</p></div>
+      <div class="feature"><div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg></div>
+        <h3>Wygląd i green screen</h3><p>Kolor, kontrast, ciepło, rozmycie, winieta i ziarno, gotowe style wyglądu oraz kluczowanie koloru, które usuwa zielone lub niebieskie tło.</p></div>
+      <div class="feature"><div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3l9 9-9 9-9-9z"/></svg></div>
+        <h3>Ruch</h3><p>Przesuwaj, skaluj i obracaj dowolny element bezpośrednio w podglądzie. Klatki kluczowe z wygładzaniem, animacje wejścia i wyjścia, powolne zbliżenia na zdjęciach, obraz w obrazie.</p></div>
+      <div class="feature"><div class="ico"><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="16" cy="16" r="3"/></svg></div>
+        <h3>Dźwięk</h3><p>Muzyka i efekty dźwiękowe na osobnych ścieżkach, przebiegi fali, głośność i wyciszenia, lektor nagrany z mikrofonu, dźwięk odłączony od filmu.</p></div>
+      <div class="feature"><div class="ico"><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/></svg></div>
+        <h3>Każdy format</h3><p>Poziomo na YouTube, pionowo na TikTok, Reels i Shorts, kwadrat, 4:5 lub własny rozmiar, od 24 do 60 klatek na sekundę, z widocznymi strefami bezpiecznymi.</p></div>
+      <div class="feature"><div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></div>
+        <h3>Eksport do 4K</h3><p>MP4 (H.264 i AAC), WebM, MOV lub animowany GIF albo sam dźwięk. Duże filmy są zapisywane bezpośrednio na dysku.</p></div>
+    </div>
+  </section>
+
+  <section class="section wrap" id="hyperframes">
+    <h2>Współpraca z HyperFrames</h2>
+    <p class="intro">HyperFrames to otwarty framework firmy HeyGen, który zamienia HTML w wideo, stworzony z myślą o agentach AI piszących kod. {{name}} obsługuje jego format.</p>
+    <div class="grid">
+      <div class="feature"><h3>Zapis jako projekt HyperFrames</h3><p>Film zostaje zapisany jako kompozycja HTML wraz z multimediami: klipy z czasami w <code>data-start</code> i <code>data-duration</code>, animacje jako oś czasu GSAP. Wyrenderuj go poleceniem <code>npx hyperframes render</code>.</p></div>
+      <div class="feature"><h3>Przekazanie agentowi AI</h3><p>Claude Code, Codex czy Cursor mogą czytać i zmieniać kompozycję jak każdą stronę internetową, a potem wystarczy otworzyć ją tu ponownie i dokończyć ręcznie.</p></div>
+      <div class="feature"><h3>Otwieranie kompozycji HyperFrames</h3><p>Otwórz projekt HyperFrames (jego folder jako ZIP lub index.html z multimediami): filmy, dźwięki, obrazy i teksty stają się klipami do edycji.</p></div>
+    </div>
+    <p class="small-print">{{name}} to niezależny projekt, niepowiązany z firmą HeyGen.</p>
+  </section>
+
+  <section class="section wrap">
+    <h2>Trzy kroki</h2>
+    <ol class="steps">
+      <li><h3>Upuść klipy</h3><p>Filmy, dźwięki i obrazy, prosto z komputera lub telefonu. MP4, MOV, WebM, MP3, WAV, PNG, JPEG i inne.</p></li>
+      <li><h3>Montuj</h3><p>Ułóż je na osi czasu, dodaj tytuły, napisy, muzykę i przejścia. Praca jest na bieżąco zapisywana w przeglądarce.</p></li>
+      <li><h3>Eksportuj</h3><p>Wybierz format i rozmiar: film powstaje na urządzeniu, z prędkością karty graficznej.</p></li>
+    </ol>
+  </section>
+
+  <section class="wrap">
+    <div class="privacy-band" id="privacy">
+      <div><h2>Prywatność w samej konstrukcji</h2><p>Większość edytorów wideo online wysyła nagrania na swoje serwery, zanim cokolwiek da się zrobić. Ten nie może tego zrobić: dekodowanie, montaż i kodowanie odbywają się w całości w przeglądarce.</p></div>
+      <ul>
+        <li>Filmy są otwierane, montowane i eksportowane wyłącznie na urządzeniu — nigdy nie są wysyłane.</li>
+        <li>Bez konta, bez plików cookie, bez reklam, bez śledzenia.</li>
+        <li>Projekty są przechowywane w pamięci przeglądarki, na tym urządzeniu. Można je usunąć w dowolnej chwili.</li>
+        <li>Wolne oprogramowanie na licencji AGPL: każdy może sprawdzić, co robi.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section wrap" id="guides">
+    <h2>Poradniki</h2>
+    <p class="intro">Instrukcje krok po kroku dla najczęstszych zadań wideo (po angielsku).</p>
+    <ul class="guide-list guide-grid">
+      <li><a href="{{guidesroot}}cut-video-online"><b>Cięcie, przycinanie i łączenie filmów online</b></a></li>
+      <li><a href="{{guidesroot}}add-captions-to-video"><b>Dodawanie napisów do filmu</b></a></li>
+      <li><a href="{{guidesroot}}vertical-video-tiktok-reels"><b>Pionowy film na TikTok, Reels i Shorts</b></a></li>
+      <li><a href="{{guidesroot}}hyperframes-video-editor"><b>Edycja i renderowanie projektu HyperFrames</b></a></li>
+    </ul>
+    <p><a href="{{guidesroot}}guides">Wszystkie poradniki</a></p>
+  </section>
+
+  <section class="section wrap" id="faq">
+    <h2>Pytania</h2>
+    <div class="faq">
+      <details><summary>Czy to naprawdę za darmo?</summary><p>Tak. Bez okresu próbnego, bez znaku wodnego, bez limitu długości i liczby filmów, bez konta. Montaż odbywa się na urządzeniu użytkownika, więc udostępnianie edytora nie kosztuje prawie nic.</p></details>
+      <details><summary>Czy moje filmy są gdzieś wysyłane?</summary><p>Nie. Są odczytywane, dekodowane, montowane i kodowane przez przeglądarkę, na urządzeniu. Można to sprawdzić w narzędziach deweloperskich przeglądarki (karta Sieć): żadne żądanie nie zawiera filmu.</p></details>
+      <details><summary>Które przeglądarki działają?</summary><p>Aktualne wersje Chrome, Edge, Firefox i Safari, na komputerze, tablecie lub telefonie. Edytor używa WebCodecs do odczytu i zapisu wideo oraz WebGL do rysowania klatek. Chrome i Edge zapisują też duże eksporty bezpośrednio na dysku.</p></details>
+      <details><summary>Jakie pliki można otworzyć?</summary><p>Większość filmów z telefonów i aparatów (MP4 i MOV w H.264 lub HEVC, WebM, MKV), dźwięki (MP3, M4A, WAV, OGG, FLAC), obrazy (PNG, JPEG, WebP, GIF, SVG) i napisy (SRT, VTT). Co przeglądarka potrafi zdekodować, to edytor potrafi zmontować.</p></details>
+      <details><summary>Czy mogę kontynuować później?</summary><p>Tak. Projekt i jego pliki zostają w tej przeglądarce: wystarczy ponownie otworzyć edytor i wybrać go z ostatnich filmów. Aby przenieść go na inny komputer, zapisz projekt jako plik (ZIP) i otwórz go tam.</p></details>
+      <details><summary>Jak długi może być film?</summary><p>Nie ma ustalonego limitu. Długie projekty w 4K wymagają komputera z odpowiednią ilością pamięci i miejsca na dysku; w Chrome i Edge eksport jest zapisywany na dysku, więc jego rozmiar nie zależy od pamięci.</p></details>
+      <details><summary>Czym jest HyperFrames?</summary><p>To otwarty framework firmy HeyGen, który opisuje film jako stronę HTML i renderuje go do MP4, stworzony tak, by mogły go pisać agenty AI. {{name}} zapisuje projekt w tym formacie i otwiera kompozycje HyperFrames.</p></details>
+      <details><summary>Czy edytor sam tworzy napisy z mowy?</summary><p>Jeszcze nie: obecnie można zaimportować napisy (SRT lub VTT) lub wkleić tekst, a edytor rozkłada go na klipie i animuje słowa. Rozpoznawanie mowy na urządzeniu jest w planach.</p></details>
+    </div>
+  </section>
+
+  <section class="final-cta wrap">
+    <h2>Gotowe, kiedy tylko zechcesz</h2>
+    <p class="intro">Nic do instalowania. Upuść film i zacznij montować.</p>
+    <a class="btn primary big" href="/app/">Otwórz edytor</a>
+  </section>
+</main>

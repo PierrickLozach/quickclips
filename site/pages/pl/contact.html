@@ -1,0 +1,29 @@
+<!--
+title: Kontakt z {{name}} – pytania, zgłoszenia błędów i licencje
+description: Jak skontaktować się z twórcą {{name}}: pytania, opinie, zgłoszenia błędów, problemy z bezpieczeństwem i prośby o licencję.
+-->
+<main id="main" class="prose wrap narrow">
+  <h1>Kontakt</h1>
+  <p class="lead">{{name}} tworzy jedna osoba, {{publisher.name}}. Każda wiadomość jest czytana.</p>
+
+  <h2>E-mail</h2>
+  <p>W sprawie pytań, opinii, prasy lub współpracy napisz na adres <a href="mailto:{{publisher.email}}">{{publisher.email}}</a>. Najłatwiej odpowiedzieć na wiadomości po angielsku lub po francusku; odpowiedź może potrwać kilka dni.</p>
+
+  <h2>Zgłoś problem</h2>
+  <p>Jeśli film nie otwiera się, nie odtwarza lub nie eksportuje poprawnie, wyślij e-mail. Warto podać:</p>
+  <ul>
+    <li>co zostało zrobione i co stało się zamiast oczekiwanego efektu;</li>
+    <li>przeglądarkę i urządzenie, na przykład Chrome na Windows lub Safari na iPhonie;</li>
+    <li>rodzaj pliku: skąd pochodzi (telefon, aparat, nagranie ekranu) i jego format, jeśli jest znany.</li>
+  </ul>
+  <p class="tip"><b>Nigdy nie wysyłaj prywatnego filmu.</b> Edytor działa bez wysyłania plików i tak powinno zostać także przy prośbie o pomoc. Jeśli problem występuje tylko z prywatnym filmem, opisz go albo wypróbuj krótki klip z tego samego aparatu, który nie pokazuje niczego osobistego.</p>
+
+  <h2>Bezpieczeństwo</h2>
+  <p>Aby zgłosić lukę w zabezpieczeniach, napisz na adres <a href="mailto:{{publisher.email}}">{{publisher.email}}</a>. Plik <a href="/.well-known/security.txt">security.txt</a> zawiera te same informacje.</p>
+
+  <h2>Firmy</h2>
+  <p>Edytor jest darmowy na licencji AGPL. Aby używać go w produkcie bez obowiązków wynikających z tej licencji, dostępna jest licencja komercyjna: napisz na adres <a href="mailto:{{publisher.email}}">{{publisher.email}}</a>.</p>
+
+  <h2>Wydawca</h2>
+  <p>Dane prawne wydawcy znajdują się w <a href="{{root}}legal">nocie prawnej</a>. Sposób postępowania z danymi wyjaśnia <a href="{{root}}privacy">polityka prywatności</a>.</p>
+</main>
