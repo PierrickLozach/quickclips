@@ -64,3 +64,11 @@ CollectionPage, WebPage elsewhere; BreadcrumbList). The build stops on a duplica
 without structured data. robots.txt lets search engines in and keeps AI-training crawlers out
 (content signals `search=yes, ai-train=no`). The language redirect for visitors never applies to
 crawlers, so each language's pages are indexed as themselves.
+
+
+## AI studio
+
+- The editor calls AI providers directly from the browser (Google Gemini, OpenAI, Anthropic, fal.ai) with the user's own key, or through the **bridge** (`bridge/`, a Node.js program the user runs; downloadable from `/bridge/quickclips-bridge.zip`, built by `tools/build_site.py`). The site itself has no server code.
+- The editor's Content-Security-Policy lists the providers' API hosts and `http://127.0.0.1:*` (`AI_CONNECT` in `tools/build_site.py`). A new provider called from the browser needs its host added there.
+- The bridge accepts the origins in `~/.quickclips/bridge.json` (`origins`, default: this site and quickcli.ps). After a domain change, add it there or start the bridge with `--origin https://new-domain`.
+- Tests: `node tests/pw/ai.pw.mjs all` (providers simulated, 3 browsers), `node tests/bridge.test.mjs`.

@@ -335,6 +335,8 @@ function settings(body) {
   bridge.append(help(tr("A small program you run on your computer. It lets this page use Amazon Bedrock with your local AWS configuration, keeps API keys on your computer instead of in the browser, and reaches providers that refuse web pages.")));
   bridge.append(h("pre.ai-cmd", { "data-noi18n": "" }, `curl -fsSLO ${location.origin}/bridge/quickclips-bridge.zip\nunzip -o quickclips-bridge.zip -d quickclips-bridge && cd quickclips-bridge\nnpm install && node bridge.mjs`));
   bridge.append(help(tr("Then open the link it prints (once). It needs Node.js 18 or later.")));
+  bridge.append(help(tr("Safari never lets a website reach a program on your computer, and Chrome and Firefox ask first. The bridge also serves the editor at http://127.0.0.1:8977/app/, which works in every browser. Projects are kept per address: the ones made here are not listed there.")));
+  if (conf && !hello && !/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) bridge.append(h("a.link", { href: `http://127.0.0.1:${conf.port}/app/#bridge=${conf.port}.${conf.token}` }, tr("Open the editor from the bridge")));
   const pairIn = h("input", { placeholder: tr("…or paste the link or token here"), "data-noi18n": "" });
   bridge.append(h("div.btn-row", {}, pairIn, h("button.btn", { onclick: () => {
     const v = pairIn.value.trim(), mm = v.match(/(\d{2,5})\.([\w-]{16,})/);

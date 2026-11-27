@@ -18,7 +18,10 @@ npm install
 node bridge.mjs
 ```
 
-It prints a link like `https://quickclips.pierrick35.workers.dev/app/#bridge=8977.…`. Open it once in the browser you edit in: that pairs the browser with the bridge. Keep the bridge running while you use AI.
+It prints two links. Keep the bridge running while you use AI.
+
+- **`http://127.0.0.1:8977/app/#bridge=…`: the editor served by the bridge.** It works in every browser, Safari included, with nothing to allow. Projects are kept per address, so the videos you made on the website are not listed there (save them as a project file and open them here if needed).
+- **`https://quickclips.pierrick35.workers.dev/app/#bridge=…`: pairs the online editor.** Chrome and Firefox then ask once whether the site may reach devices on your local network: allow it. Safari never allows a website to reach a program on your computer: use the first link.
 
 Options: `--port 8977`, `--profile my-aws-profile`, `--region us-west-2`, `--origin https://another-copy-of-the-editor`, `--new-token` (unpairs every browser).
 

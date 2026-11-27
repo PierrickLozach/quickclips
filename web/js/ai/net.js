@@ -43,7 +43,11 @@ export async function bridgeFetch(path, init = {}) {
   if (!c) throw aiError("The Quickcli.ps bridge is not paired with this browser. Start it on your computer and open the link it prints.", "no_bridge");
   let r;
   try { r = await fetch(bridgeBase() + path, { ...init, headers: { ...(init.headers || {}), "x-qc-token": c.token } }); }
-  catch (e) { throw aiError("The Quickcli.ps bridge does not answer. Is it running on this computer? (node bridge.mjs)", "bridge_down"); }
+  catch (e) {
+    const local = location.hostname === "127.0.0.1" || location.hostname === "localhost";
+    throw aiError(local ? "The Quickcli.ps bridge does not answer. Is it running on this computer? (node bridge.mjs)"
+      : `This page cannot reach the Quickcli.ps bridge. Is it running? If it is, your browser blocks it: allow this site to reach devices on your local network (Chrome, Firefox), or open the editor from the bridge: http://127.0.0.1:${c.port}/app/ (Safari needs this).`, "bridge_down");
+  }
   if (r.status === 401 || r.status === 403) {
     const j = await r.clone().json().catch(() => ({}));
     if (j.code === "token" || j.code === "origin") throw aiError(j.error, "bridge_" + j.code);

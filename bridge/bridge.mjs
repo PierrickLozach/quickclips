@@ -144,11 +144,14 @@ function send(res, status, data, headers = {}) {
 }
 function originOk(origin) {
   if (!origin) return false;
+  if (origin === `http://127.0.0.1:${cfg.port}` || origin === `http://localhost:${cfg.port}`) return true;    // the editor served by the bridge
   if (cfg.origins.includes(origin)) return true;
   return /^http:\/\/(127\.0\.0\.1|localhost|\[::1\])(:\d+)?$/.test(origin);       // the editor served on this computer
 }
 function cors(req, res) {
   const o = req.headers.origin;
+  // the editor served by the bridge: browsers send no Origin on same-origin GETs, but mark them
+  if (!o && req.headers["sec-fetch-site"] === "same-origin" && /^(127\.0\.0\.1|localhost):\d+$/.test(req.headers.host || "")) return true;
   if (!originOk(o)) return false;
   res.setHeader("access-control-allow-origin", o);
   res.setHeader("vary", "origin");
@@ -348,8 +351,36 @@ async function pipe(r, res) {
   Readable.fromWeb(r.body).pipe(res);
 }
 
+/* ------------------------------------------------------------------ the editor, served from here */
+// Safari never lets an https page call http://127.0.0.1, and Chrome and Firefox ask first: the
+// editor opened from the bridge (http://127.0.0.1:<port>/app/) talks to it as its own site. Its
+// files come from the editor's site (cfg.origins[0]) and are kept in memory.
+const siteCache = new Map();
+const PASS = ["content-type", "content-security-policy", "permissions-policy", "cross-origin-opener-policy", "cross-origin-resource-policy", "x-content-type-options", "referrer-policy", "cache-control"];
+async function serveSite(req, res, u) {
+  if (u.pathname === "/" || u.pathname === "/app") { res.writeHead(302, { location: "/app/" + (u.search || "") }); return res.end(); }
+  const site = (cfg.origins[0] || DEFAULT_ORIGINS[0]).replace(/\/$/, "");
+  const key = u.pathname;
+  let hit = siteCache.get(key);
+  if (!hit || Date.now() - hit.at > 10 * 60 * 1000) {
+    try {
+      const r = await fetch(site + u.pathname, { redirect: "follow" });
+      const headers = {};
+      for (const k of PASS) { const v = r.headers.get(k); if (v) headers[k] = v; }
+      hit = { at: Date.now(), status: r.status, headers, body: Buffer.from(await r.arrayBuffer()) };
+      if (r.ok) siteCache.set(key, hit);
+    } catch (e) {
+      if (!hit) return send(res, 502, { error: `The editor could not be loaded from ${site}: ${e.message}` });
+    }
+  }
+  res.writeHead(hit.status, { ...hit.headers, "content-length": hit.body.length });
+  res.end(req.method === "HEAD" ? undefined : hit.body);
+}
+
 /* ------------------------------------------------------------------ server */
 const server = http.createServer(async (req, res) => {
+  const u0 = new URL(req.url, "http://x");
+  if ((req.method === "GET" || req.method === "HEAD") && !u0.pathname.startsWith("/v1/")) return serveSite(req, res, u0);
   const allowed = cors(req, res);
   if (req.method === "OPTIONS") { res.writeHead(allowed ? 204 : 403); return res.end(); }
   if (!allowed) return send(res, 403, { error: "This page is not allowed to use the bridge.", code: "origin" });
@@ -372,7 +403,8 @@ server.listen(cfg.port, "127.0.0.1", () => {
   const app = (cfg.origins[0] || DEFAULT_ORIGINS[0]) + "/app/";
   console.log(`Quickcli.ps AI bridge ${VERSION} on http://127.0.0.1:${cfg.port}`);
   console.log(`AWS: profile "${cfg.aws.profile || "default"}", region ${cfg.aws.region}. Settings: ${FILE}`);
-  console.log(`\nPair the editor (open once in the browser you edit in):\n  ${app}#bridge=${cfg.port}.${cfg.token}\n`);
+  console.log(`\nOpen the editor with AI (any browser, Safari included):\n  http://127.0.0.1:${cfg.port}/app/#bridge=${cfg.port}.${cfg.token}\n`);
+  console.log(`Or pair the online editor (Chrome and Firefox ask once to let it reach this computer):\n  ${app}#bridge=${cfg.port}.${cfg.token}\n`);
   console.log("Keep this window open while you use AI. Ctrl+C stops the bridge.");
 });
 server.on("error", (e) => { console.error(e.code === "EADDRINUSE" ? `Port ${cfg.port} is in use: is the bridge already running? (--port to choose another)` : e.message); process.exit(1); });

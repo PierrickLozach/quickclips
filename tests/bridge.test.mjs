@@ -18,7 +18,7 @@ const ok = (c, m) => { console.log((c ? "ok   " : "FAIL ") + m); if (!c) failed+
 const base = `http://127.0.0.1:${PORT}`;
 const ORIGIN = "https://quickclips.pierrick35.workers.dev";
 try {
-  for (let i = 0; i < 50 && !/Pair the editor/.test(out); i++) await new Promise((r) => setTimeout(r, 100));
+  for (let i = 0; i < 50 && !/Or pair the online editor/.test(out); i++) await new Promise((r) => setTimeout(r, 100));
   const m = out.match(/#bridge=(\d+)\.([\w-]+)/);
   ok(!!m && +m[1] === PORT, "prints a pairing link with its port and token");
   const token = m && m[2];
@@ -32,12 +32,23 @@ try {
   ok(r.status === 403 && !r.headers.get("access-control-allow-origin"), `another site is refused (${r.status})`);
   r = await fetch(base + "/v1/hello", { headers: { "x-qc-token": token } });
   ok(r.status === 403, `a request without an origin is refused (${r.status})`);
+  r = await fetch(base + "/v1/hello", { headers: { "x-qc-token": token, "sec-fetch-site": "same-origin" } });
+  ok(r.status === 200, `a same-origin request of the editor served by the bridge is allowed (${r.status})`);
+  r = await fetch(base + "/v1/hello", { headers: { "x-qc-token": "wrong-token-wrong-token-1234", "sec-fetch-site": "same-origin" } });
+  ok(r.status === 401, `…still with the token only (${r.status})`);
   r = await get("/v1/hello", { "x-qc-token": "wrong-token-wrong-token-1234" });
   ok(r.status === 401, `a wrong token is refused (${r.status})`);
   r = await fetch(base + "/v1/hello", { method: "OPTIONS", headers: { origin: ORIGIN, "access-control-request-method": "GET", "access-control-request-private-network": "true" } });
   ok(r.status === 204 && r.headers.get("access-control-allow-origin") === ORIGIN && r.headers.get("access-control-allow-private-network") === "true", "the editor's preflight is allowed, Chrome's local network access too");
   r = await fetch(base + "/v1/hello", { headers: { origin: "http://127.0.0.1:8790", "x-qc-token": token } });
   ok(r.status === 200, "the editor served on this computer is allowed");
+  r = await fetch(base + "/v1/hello", { headers: { origin: `http://127.0.0.1:${PORT}`, "x-qc-token": token } });
+  ok(r.status === 200, "the editor served by the bridge itself is allowed");
+  r = await fetch(base + "/app/");
+  const page = await r.text();
+  ok(r.status === 200 && /<title>Quickcli\.ps/.test(page) && /connect-src[^;]*127\.0\.0\.1/.test(r.headers.get("content-security-policy") || ""), `the bridge serves the editor at /app/ with its security headers (${r.status})`);
+  r = await fetch(base + "/app/js/app.js");
+  ok(r.status === 200 && /javascript/.test(r.headers.get("content-type") || ""), "…and its scripts");
   r = await get("/v1/hello");
   const hello = await r.json();
   ok(r.status === 200 && hello.app === "quickclips-bridge" && hello.aws && hello.aws.ok === false, `hello answers; AWS is reported as not set up here (${hello.aws && hello.aws.error && hello.aws.error.slice(0, 60)})`);

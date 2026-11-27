@@ -660,7 +660,9 @@
   "Seedance 2.5": "Seedance 2.5",
   "Stable Diffusion 3.5 Large": "Stable Diffusion 3.5 Large",
   "Stable Image Core": "Stable Image Core",
-  "Stable Image Ultra": "Stable Image Ultra"
+  "Stable Image Ultra": "Stable Image Ultra",
+  "Safari never lets a website reach a program on your computer, and Chrome and Firefox ask first. The bridge also serves the editor at http://127.0.0.1:8977/app/, which works in every browser. Projects are kept per address: the ones made here are not listed there.": "Safari ne laisse jamais un site joindre un programme de votre ordinateur, et Chrome et Firefox demandent d'abord. Le pont sert aussi l'éditeur à l'adresse http://127.0.0.1:8977/app/, qui marche dans tous les navigateurs. Les projets sont gardés par adresse : ceux faits ici n'apparaissent pas là-bas.",
+  "Open the editor from the bridge": "Ouvrir l'éditeur depuis le pont"
  },
  "patterns": [
   [
