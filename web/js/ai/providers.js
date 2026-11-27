@@ -6,7 +6,8 @@
  * Models say what they can do (caps), their options and prices, as documented by each provider
  * in late 2026. Notes on what is not confirmed are next to the code. */
 import { S } from "../state.js";
-import { aiError, key, call, callJSON, readJSON, download, bridgeJSON, bridgeFetch, toBase64, toDataURL, fromBase64, prefs, setPref } from "./net.js";
+import { aiError, key, call, callJSON, readJSON, download, toBase64, toDataURL, fromBase64, prefs, setPref } from "./net.js";
+import * as AWS from "./aws.js";
 
 const j = (r) => readJSON(r);
 const secs = (d) => Math.round(d);
@@ -37,7 +38,7 @@ const cap = (s, n) => (s.length > n ? s.slice(0, n) : s);
 // The editor's conversation: {role:"user", text} | {role:"assistant", text, calls:[{id,name,args}]} | {role:"tool", results:[{id,name,result}]}
 const asObject = (v) => (v && typeof v === "object" && !Array.isArray(v) ? v : { value: v });
 
-/** Amazon Bedrock Converse (through the bridge). */
+/** Amazon Bedrock Converse, signed in the browser. */
 async function converse(md, { system, messages, tools, signal }) {
   const msgs = [];
   for (const m of messages) {
@@ -50,9 +51,9 @@ async function converse(md, { system, messages, tools, signal }) {
     } else if (m.role === "tool") msgs.push({ role: "user", content: m.results.map((r) => ({ toolResult: { toolUseId: r.id, content: [{ json: asObject(r.result) }], ...(r.result && r.result.error ? { status: "error" } : {}) } })) });
   }
   const usesTools = tools.length || messages.some((m) => m.calls && m.calls.length);
-  const body = { region: md.region || "us-west-2", modelId: md.id, system: [{ text: system }], messages: msgs, inferenceConfig: { maxTokens: 4096 } };
+  const body = { system: [{ text: system }], messages: msgs, inferenceConfig: { maxTokens: 4096 } };
   if (usesTools) body.toolConfig = { tools: (tools.length ? tools : TOOLS_PLACEHOLDER).map((t) => ({ toolSpec: { name: t.name, description: t.description, inputSchema: { json: t.parameters } } })) };
-  const r = await bridgeJSON("/v1/aws/converse", body);
+  const r = await AWS.aws("bedrock-runtime", `/model/${AWS.uriEncode(md.id)}/converse`, { method: "POST", region: md.region, signal, ...AWS.json(body) });
   const content = (r.output && r.output.message && r.output.message.content) || [];
   return { text: content.filter((c) => c.text).map((c) => c.text).join("\n"), calls: content.filter((c) => c.toolUse).map((c) => ({ id: c.toolUse.toolUseId, name: c.toolUse.name, args: c.toolUse.input || {} })) };
 }
@@ -97,11 +98,12 @@ async function messagesApi(md, { system, messages, tools, signal }) {
   return { text: content.filter((c) => c.type === "text").map((c) => c.text).join("\n"), calls: content.filter((c) => c.type === "tool_use").map((c) => ({ id: c.id, name: c.name, args: c.input || {} })) };
 }
 
-/* ------------------------------------------------------------------ Amazon Bedrock (bridge) */
+/* ------------------------------------------------------------------ Amazon Bedrock (signed in the browser) */
 const bedrockVideo = {
-  // Luma Ray 2: StartAsyncInvoke in us-west-2; the video is written to the bridge's S3 bucket
+  // Luma Ray 2: StartAsyncInvoke; Bedrock writes the video to a private S3 bucket made the first time
   async start(job, m) {
-    const p = job.params, inp = job.inputs, modelInput = { prompt: cap(job.prompt, 1500), aspect_ratio: p.ratio || "16:9", loop: false, duration: (p.duration >= 9 ? 9 : 5) + "s", resolution: p.resolution || "720p" };
+    const p = job.params, inp = job.inputs, region = m.region;
+    const modelInput = { prompt: cap(job.prompt, 1500), aspect_ratio: p.ratio || "16:9", loop: false, duration: (p.duration >= 9 ? 9 : 5) + "s", resolution: p.resolution || "720p" };
     const frame = async (b) => ({ type: "image", source: { type: "base64", media_type: "image/jpeg", data: await toBase64(await jpeg(b)) } });
     if (inp.image || inp.endImage) {
       modelInput.keyframes = {};
@@ -109,20 +111,17 @@ const bedrockVideo = {
       if (inp.endImage) modelInput.keyframes.frame1 = await frame(inp.endImage);
     }
     if (p.extra) Object.assign(modelInput, p.extra);
-    const r = await bridgeJSON("/v1/aws/start", { region: "us-west-2", modelId: m.id, modelInput });
-    return { id: r.arn, region: "us-west-2" };
+    const bucket = await AWS.videoBucket(region);
+    const r = await AWS.aws("bedrock-runtime", "/async-invoke", { method: "POST", region, ...AWS.json({ modelId: m.id, modelInput, clientRequestToken: crypto.randomUUID(), outputDataConfig: { s3OutputDataConfig: { s3Uri: `s3://${bucket}/quickclips/` } } }) });
+    return { id: r.invocationArn, region };
   },
   async check(job) {
-    const r = await bridgeJSON(`/v1/aws/job?region=${job.remote.region}&arn=${encodeURIComponent(job.remote.id)}`);
-    if (r.status === "Completed") return { state: "done", result: { uri: r.output } };
-    if (r.status === "Failed") return { state: "failed", error: r.failure };
+    const r = await AWS.aws("bedrock-runtime", `/async-invoke/${AWS.uriEncode(job.remote.id)}`, { region: job.remote.region });
+    if (r.status === "Completed") return { state: "done", result: { uri: r.outputDataConfig && r.outputDataConfig.s3OutputDataConfig && r.outputDataConfig.s3OutputDataConfig.s3Uri } };
+    if (r.status === "Failed") return { state: "failed", error: r.failureMessage || "failed" };
     return { state: "running" };
   },
-  async fetch(job, m, result) {
-    const r = await bridgeFetch(`/v1/aws/output?region=${job.remote.region}&uri=${encodeURIComponent(result.uri)}&arn=${encodeURIComponent(job.remote.id)}`);
-    if (!r.ok) await readJSON(r);
-    return r.blob();
-  },
+  fetch: (job, m, result) => AWS.readVideo(job.remote.region, result.uri, job.remote.id),
 };
 const bedrockImage = {
   async start(job, m) {
@@ -130,7 +129,7 @@ const bedrockImage = {
     if (job.params.negative) body.negative_prompt = job.params.negative;
     if (job.params.seed !== undefined) body.seed = job.params.seed;
     if (job.params.extra) Object.assign(body, job.params.extra);
-    const r = await bridgeJSON("/v1/aws/invoke", { region: "us-west-2", modelId: m.id, body });
+    const r = await AWS.aws("bedrock-runtime", `/model/${AWS.uriEncode(m.id)}/invoke`, { method: "POST", region: m.region, headers: { "content-type": "application/json", accept: "application/json" }, body: JSON.stringify(body) });
     if (r.finish_reasons && r.finish_reasons[0]) throw aiError(`Bedrock: ${r.finish_reasons[0]}`);
     return { id: "sync", result: { blob: fromBase64(r.images[0], "image/png") } };
   },
@@ -143,8 +142,7 @@ const pollySpeech = {
     const parts = text.match(/[\s\S]{1,2800}(\s|$)/g) || [text];
     const blobs = [];
     for (const t of parts) {
-      const r = await bridgeFetch("/v1/aws/polly", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ region: "us-west-2", text: t, voice: job.params.voice || m.defaultVoice, engine: m.id, format: "mp3" }) });
-      if (!r.ok) await readJSON(r);
+      const r = await AWS.aws("polly", "/v1/speech", { method: "POST", region: m.region, raw: true, ...AWS.json({ Text: t, VoiceId: job.params.voice || m.defaultVoice, Engine: m.id, OutputFormat: "mp3" }) });
       blobs.push(await r.blob());
     }
     return { id: "sync", result: { blob: new Blob(blobs, { type: "audio/mpeg" }) } };
@@ -231,7 +229,7 @@ const openaiSpeech = {
   },
 };
 
-/* ------------------------------------------------------------------ Runway (bridge: its API is not for web pages) */
+/* ------------------------------------------------------------------ Runway (through the relay: its API refuses web pages) */
 const RW = { "X-Runway-Version": "2024-11-06" };
 async function runwayMedia(blob, name) {
   // small files as data addresses; larger ones uploaded (ephemeral, 24 h)
@@ -240,8 +238,8 @@ async function runwayMedia(blob, name) {
   const fd = new FormData();
   for (const [k, v] of Object.entries(up.fields || {})) fd.append(k, v);
   fd.append("file", blob, name);
-  const r = await bridgeFetch(`/v1/forward?url=${encodeURIComponent(up.uploadUrl)}`, { method: "POST", body: fd });
-  if (!r.ok) throw aiError(`Runway refused the upload (HTTP ${r.status}).`);
+  const r = await fetch(up.uploadUrl, { method: "POST", body: fd }).catch(() => null);
+  if (!r || !r.ok) throw aiError(`Runway refused the upload (HTTP ${r.status}).`);
   return up.runwayUri;
 }
 const runwayVideo = {
@@ -274,7 +272,7 @@ const runwayVideo = {
   cancel: (job) => call(PROVIDERS.runway, `/v1/tasks/${job.remote.id}`, { method: "DELETE", headers: RW }),
 };
 
-/* ------------------------------------------------------------------ Luma AI (agents API, Ray 3.2; bridge) */
+/* ------------------------------------------------------------------ Luma AI (agents API, Ray 3.2) */
 const lumaVideo = {
   async start(job, m) {
     const p = job.params, inp = job.inputs, def = PROVIDERS.luma;
@@ -311,7 +309,7 @@ async function falMedia(blob, name) {
     let ok = false;
     const bytes = await blob.arrayBuffer();
     try { ok = (await fetch(init.upload_url, { method: "PUT", body: bytes, headers: { "content-type": blob.type || "application/octet-stream" } })).ok; } catch (e) {}
-    if (!ok) ok = (await bridgeFetch(`/v1/forward?url=${encodeURIComponent(init.upload_url)}`, { method: "PUT", body: bytes, headers: { "content-type": blob.type || "application/octet-stream" } })).ok;
+
     if (ok) return init.file_url;
   } catch (e) { console.warn("fal storage", e); }
   if (blob.size > 12e6) throw aiError("fal refused the upload of this clip.");
@@ -353,7 +351,7 @@ const falRun = {
   cancel: (job) => job.remote.cancelUrl && call(PROVIDERS.fal, job.remote.cancelUrl.replace(PROVIDERS.fal.base, ""), { method: "PUT" }),
 };
 
-/* ------------------------------------------------------------------ Replicate (predictions API; bridge) */
+/* ------------------------------------------------------------------ Replicate (predictions API, through the relay) */
 const replicateRun = {
   async start(job, m) {
     const p = job.params, inp = job.inputs, f = m.fields || {}, input = { prompt: job.prompt };
@@ -382,23 +380,23 @@ const replicateRun = {
 
 /* ------------------------------------------------------------------ the providers */
 export const PROVIDERS = {
-  bedrock: { id: "bedrock", name: "Amazon Bedrock", only: "bridge", needsAws: true, blurb: "Uses your local AWS configuration through the bridge.",
+  bedrock: { id: "bedrock", name: "Amazon Bedrock", aws: true, blurb: "Videos (Luma Ray 2), pictures (Stability), voice-overs (Amazon Polly) and the assistant (Claude, Nova), with your AWS account.",
     run: { video: bedrockVideo, image: bedrockImage, speech: pollySpeech }, chat: converse },
-  google: { id: "google", name: "Google Gemini", base: GBASE, cors: true, auth: (k) => ({ "x-goog-api-key": k }), keyUrl: "https://aistudio.google.com/apikey",
+  google: { id: "google", name: "Google Gemini", base: GBASE, cors: true, auth: (k) => ({ "x-goog-api-key": k }), check: "/v1beta/models?pageSize=1", keyUrl: "https://aistudio.google.com/apikey",
     blurb: "Gemini Omni videos (text, pictures, references, editing and extending its own videos, with sound), Nano Banana pictures, Gemini voices. Paid tier key.",
     run: { video: googleVideo, image: googleImage, speech: googleSpeech } },
-  openai: { id: "openai", name: "OpenAI", base: "https://api.openai.com", cors: true, auth: (k) => ({ authorization: `Bearer ${k}` }), keyUrl: "https://platform.openai.com/api-keys",
+  openai: { id: "openai", name: "OpenAI", base: "https://api.openai.com", cors: true, auth: (k) => ({ authorization: `Bearer ${k}` }), check: "/v1/models", keyUrl: "https://platform.openai.com/api-keys",
     blurb: "GPT Image pictures, voices and the assistant. OpenAI closed its video API (Sora) on 24/09/2026.", run: { image: openaiImage, speech: openaiSpeech }, chat: responses },
-  anthropic: { id: "anthropic", name: "Anthropic", base: "https://api.anthropic.com", cors: true, auth: (k) => ({ "x-api-key": k }), keyUrl: "https://console.anthropic.com/settings/keys",
+  anthropic: { id: "anthropic", name: "Anthropic", base: "https://api.anthropic.com", cors: true, auth: (k) => ({ "x-api-key": k }), check: "/v1/models?limit=1", checkHeaders: { "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" }, keyUrl: "https://console.anthropic.com/settings/keys",
     blurb: "Claude as the assistant.", run: {}, chat: messagesApi },
-  runway: { id: "runway", name: "Runway", base: "https://api.dev.runwayml.com", cors: false, auth: (k) => ({ authorization: `Bearer ${k}` }), keyUrl: "https://dev.runwayml.com/",
+  runway: { id: "runway", name: "Runway", base: "https://api.dev.runwayml.com", cors: false, auth: (k) => ({ authorization: `Bearer ${k}` }), check: "/v1/organization", checkHeaders: { "X-Runway-Version": "2024-11-06" }, keyUrl: "https://dev.runwayml.com/",
     blurb: "Gen-4.5 and Gen-4 Turbo videos, Aleph 2 video editing.", run: { video: runwayVideo } },
-  luma: { id: "luma", name: "Luma AI", base: "https://agents.lumalabs.ai", cors: false, auth: (k) => ({ authorization: `Bearer ${k}` }), keyUrl: "https://lumalabs.ai/api",
+  luma: { id: "luma", name: "Luma AI", base: "https://agents.lumalabs.ai", cors: true, auth: (k) => ({ authorization: `Bearer ${k}` }), keyUrl: "https://lumalabs.ai/api",
     blurb: "Ray 3.2 videos: start and end frames, extending its own videos, video editing.", run: { video: lumaVideo } },
   fal: { id: "fal", name: "fal.ai", base: "https://queue.fal.run", cors: true, auth: (k) => ({ authorization: `Key ${k}` }), keyUrl: "https://fal.ai/dashboard/keys",
     blurb: "Hundreds of models (Kling, Seedance, Wan, Veo…) by their id.", run: { video: falRun, image: falRun, speech: falRun },
     custom: { kinds: ["video", "image", "speech"], placeholder: "fal-ai/kling-video/v3/pro/image-to-video" } },
-  replicate: { id: "replicate", name: "Replicate", base: "https://api.replicate.com", cors: false, auth: (k) => ({ authorization: `Bearer ${k}` }), keyUrl: "https://replicate.com/account/api-tokens",
+  replicate: { id: "replicate", name: "Replicate", base: "https://api.replicate.com", cors: false, auth: (k) => ({ authorization: `Bearer ${k}` }), check: "/v1/account", keyUrl: "https://replicate.com/account/api-tokens",
     blurb: "Any public model by its owner/name.", run: { video: replicateRun, image: replicateRun, speech: replicateRun },
     custom: { kinds: ["video", "image", "speech"], placeholder: "owner/model-name" } },
 };
@@ -462,15 +460,12 @@ rebuild();
 export const modelOf = (provider, id) => MODELS.find((m) => m.provider === provider && m.id === id) || null;
 
 /** Models found by asking the providers (assistant models, Polly voices). Called by studio.refresh. */
-export async function discover(ready, hello) {
+export async function discover(ready) {
+  if (!ready.has("bedrock")) bedrockState = null;
   const found = [];
   const add = (provider, id, label, extra = {}) => found.push({ provider, id, kind: "chat", label, ...extra });
   const jobs = [];
-  if (ready.has("bedrock")) jobs.push(bridgeJSON("/v1/aws/profiles?region=us-west-2").then((r) => {
-    const pick = r.profiles.filter((p) => /^us\.(anthropic\.claude-(sonnet|opus|haiku)-[5-9]|anthropic\.claude-(sonnet|opus)-4-[5-9]|amazon\.nova-2-lite)/.test(p.id)).sort((a, b) => rank(b.id) - rank(a.id));
-    for (const p of pick) add("bedrock", p.id, p.name.replace(/^US\s*/i, "").replace(/^Global\s*/i, ""), { region: "us-west-2" });
-  }).catch(() => {}));
-  if (ready.has("bedrock")) jobs.push(bridgeJSON("/v1/aws/voices?region=us-west-2&engine=generative").then((r) => { pollyVoices = r.voices; }).catch(() => {}));
+  if (ready.has("bedrock")) jobs.push(discoverBedrock(add).catch((e) => { bedrockState = { error: e.message }; console.warn(e); }));
   if (ready.has("anthropic")) jobs.push(callJSON(PROVIDERS.anthropic, "/v1/models?limit=50", undefined, { headers: { "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" } }).then((r) => {
     for (const m of (r.data || []).slice(0, 12)) add("anthropic", m.id, m.display_name || m.id);
   }).catch(() => {}));
@@ -484,7 +479,7 @@ export async function discover(ready, hello) {
   // voices of Amazon Polly for the models that use them, those of the page's language first
   for (const m of MODELS) if (m.voicesFrom === "polly" && pollyVoices.length) {
     const L = lang();
-    const vs = pollyVoices.filter((v) => (v.engines || []).includes(m.id) || m.id === "generative");
+    const vs = pollyVoices.filter((v) => v.engine === m.id);
     // the page's language first, its main country first (fr-FR before fr-BE, en-US before en-GB)
     const main = { en: "en-US", fr: "fr-FR", es: "es-ES", pt: "pt-BR", de: "de-DE", nl: "nl-NL", it: "it-IT", pl: "pl-PL", ar: "arb", he: "he-IL", zh: "cmn-CN", ja: "ja-JP" }[L] || L;
     const score = (v) => (v.language === main ? 2 : v.language.startsWith(L) ? 1 : 0);
@@ -494,6 +489,58 @@ export async function discover(ready, hello) {
   }
 }
 let pollyVoices = [];
+/** What the AWS connection can use, region by region (shown in Settings). */
+export let bedrockState = null;
+const GEO = (r) => (r.startsWith("us-") || r.startsWith("ca-") || r.startsWith("sa-") ? "us" : r.startsWith("eu-") ? "eu" : r === "ap-northeast-1" ? "jp" : r === "ap-southeast-2" || r === "ap-southeast-4" ? "au" : "apac");
+async function discoverBedrock(add) {
+  const c = AWS.connection(), region = c.region, keys = AWS.hasKeys();
+  const here = await AWS.catalogue(region);
+  const has = (cat, id) => cat.models.some((m) => m.modelId === id);
+  // videos and pictures: in the chosen region when it has them, else in US West (Oregon), where they are
+  let west = region === "us-west-2" ? here : null;
+  const needWest = !here.models.some((m) => (m.outputModalities || []).includes("VIDEO")) || !here.models.some((m) => /^stability\./.test(m.modelId));
+  if (needWest && !west) west = await AWS.catalogue("us-west-2").catch(() => null);
+  const state = { region, account: c.account || null, mode: c.mode, chat: [], video: null, image: [], voice: null };
+  for (const m of BASE_MODELS.filter((x) => x.provider === "bedrock")) {
+    const live = MODELS.find((x) => x.provider === "bedrock" && x.id === m.id) || m;
+    if (m.kind === "video" || m.kind === "image") {
+      const r = has(here, m.id) ? region : west && has(west, m.id) ? "us-west-2" : null;
+      m.region = live.region = r; m.hidden = live.hidden = !r || (m.kind === "video" && !keys);
+      if (r && m.kind === "video") state.video = { model: m.label, region: r, needsKeys: !keys };
+      if (r && m.kind === "image") { state.image.push(m.label.replace("Stable Image ", "").replace("Stable Diffusion ", "SD ")); state.imageRegion = r; }
+    }
+  }
+  // the assistant: Claude and Nova through the region's inference profiles (its geography, else global)
+  const g = GEO(region);
+  const pat = /\.(anthropic\.claude-(sonnet|opus|haiku)-(4-[5-9]|[5-9])[\w.-]*|amazon\.nova-2-lite[\w.:-]*)$/;
+  const byBase = new Map();
+  for (const p of here.profiles) {
+    const id = p.inferenceProfileId, mm = id.match(/^(\w+)\.(.+)$/);
+    if (!mm || !pat.test(id)) continue;
+    const [, geo, base] = mm;
+    if (geo !== g && geo !== "global") continue;
+    const prev = byBase.get(base);
+    if (!prev || (prev.geo === "global" && geo === g)) byBase.set(base, { id, geo, name: p.inferenceProfileName });
+  }
+  for (const v of [...byBase.values()].sort((a, b) => rank(b.id) - rank(a.id))) {
+    add("bedrock", v.id, v.name.replace(/^(US|EU|APAC|JP|AU|Global)\s+/i, ""), { region });
+    state.chat.push(v.name.replace(/^(US|EU|APAC|JP|AU|Global)\s+/i, ""));
+  }
+  // voice-overs: Amazon Polly in the region (generative voices where it has them, else neural)
+  pollyVoices = [];
+  if (keys) {
+    for (const engine of ["generative", "neural"]) {
+      const r = await AWS.aws("polly", `/v1/voices?Engine=${engine}`, { region }).catch(() => null);
+      const list = (r && r.Voices) || [];
+      for (const v of BASE_MODELS.filter((x) => x.provider === "bedrock" && x.kind === "speech" && x.id === engine)) { v.hidden = !list.length; v.region = region; }
+      if (list.length) pollyVoices.push(...list.map((v) => ({ id: v.Id, name: v.Name, language: v.LanguageCode, languageName: v.LanguageName, engines: v.SupportedEngines || [engine], engine })));
+    }
+    const eng = [...new Set(pollyVoices.map((v) => v.engine))];
+    state.voice = eng.length ? `Amazon Polly (${eng.join(", ")})` : null;
+  } else for (const v of BASE_MODELS.filter((x) => x.provider === "bedrock" && x.kind === "speech")) v.hidden = true;
+  if (state.image.length) state.image = ["Stability " + state.image.join(", ") + (state.imageRegion !== region ? ` (${state.imageRegion})` : "")];
+  bedrockState = state;
+}
 const rank = (id) => { const m = id.match(/-(\d)(?:-(\d))?/); const v = m ? +m[1] * 10 + (+m[2] || 0) : 0; return v + (/sonnet/.test(id) ? 0.5 : /opus/.test(id) ? 0.3 : /nova/.test(id) ? -50 : 0); };
 
 /* ------------------------------------------------------------------ durations and prices */

@@ -1,15 +1,20 @@
 {
-  // Quickcli.ps - Cloudflare Workers, free plan. The site is only static files (served free and
-  // without limit): no Worker code, no database, nothing stored on a server.
+  // Quickcli.ps - Cloudflare Workers, free plan. The site is static files (served free and without
+  // limit) and one small Worker route, /api/relay (worker.js), which forwards AI requests to the
+  // providers that refuse web pages. No database, nothing stored on a server.
   // Deploy: npm run deploy (see DEPLOY.md).
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "quickclips",
+  "main": "worker.js",
   "compatibility_date": "2026-11-01",
   // no public address for each past version: only the current site is online
   "preview_urls": false,
   "workers_dev": true,
   "assets": {
     "directory": "./public",
+    "binding": "ASSETS",
+    // only /api/* runs the Worker; every other file is served directly
+    "run_worker_first": ["/api/*"],
     "not_found_handling": "404-page",
     "html_handling": "auto-trailing-slash"
   },

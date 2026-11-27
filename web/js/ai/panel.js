@@ -1,6 +1,6 @@
 /* Quickcli.ps AI studio - the AI panel: Create (a video, picture or voice-over from a prompt, or a
  * change of the selected clip), Storyboard (shots joined on the timeline), Assistant (a chat that
- * edits the video), Settings (providers, keys, the bridge, Amazon Bedrock). */
+ * edits the video), Settings (connect AI providers with your own keys; Amazon Bedrock with AWS keys). */
 import { S, ev, select, seek, first } from "../state.js";
 import { h, t as tr, tf, fmtTime } from "../util.js";
 import { clipById, end, clipsOn, mediaOf } from "../model.js";
@@ -11,7 +11,9 @@ import * as studio from "./studio.js";
 import * as jobs from "./jobs.js";
 // the assistant is loaded when first used (it uses the panels' text and caption styles)
 const A = () => import("./assistant.js");
-import { key, setKey, keyRemembered, bridgeConf, setBridge, bridgeHello, bridgeJSON, prefs, setPref, pairFromLocation, findBridge, lastFindErrors } from "./net.js";
+import { key, setKey, keyRemembered, prefs, setPref, checkKey } from "./net.js";
+import * as AWS from "./aws.js";
+import { bedrockState } from "./providers.js";
 
 const KINDS = [["video", "Video"], ["image", "Picture"], ["speech", "Voice-over"]];
 let sub = "create", root = null;
@@ -25,12 +27,10 @@ function openAI(use = "none") {
 }
 export function initAI() {
   S.openAI = openAI;
-  if (pairFromLocation()) setTimeout(() => toast(tr("This browser is now paired with the Quickcli.ps bridge.")), 300);
   studio.refresh();
   jobs.onJobs(() => { if (root && root.isConnected && sub !== "assistant") drawJobs(); badge(); });
   ev.on("ai-setup", () => { if (root && root.isConnected) draw(root); });
   ev.on("select", () => { if (root && root.isConnected && sub === "create") draw(root); });
-  setInterval(() => studio.refresh(), 30000);
 }
 function badge() {
   const b = document.querySelector('#tabs [data-tab="ai"]');
@@ -68,51 +68,10 @@ function modelSelect(kind, need, value, onchange) {
   return selectBox(opts, cur, onchange, { "aria-label": tr("Model") });
 }
 const help = (text) => h("p.ai-help", {}, text);
-const sentTo = (m, what) => h("p.ai-privacy", {}, icon(ICONS.lock), tf("Sent to {provider}: {what}. Your other files stay on this device.", { provider: PROVIDERS[m.provider].name + (PROVIDERS[m.provider].only === "bridge" ? " (" + tr("through your bridge") + ")" : ""), what }));
+const sentTo = (m, what) => h("p.ai-privacy", {}, icon(ICONS.lock), tf("Sent to {provider}: {what}. Your other files stay on this device.", { provider: PROVIDERS[m.provider].name, what }));
 function setupHint(body, kind) {
-  body.append(h("div.ai-empty", {}, h("p", {}, tr("No AI provider is set up for this yet.")),
-    h("div.btn-row.center", {}, studio.bridgeState() ? null : connectButton(), h("button" + (studio.bridgeState() ? ".primary" : ".btn"), { onclick: () => { sub = "settings"; draw(root); } }, tr("Set up a provider")))));
-}
-/** Finds the bridge running on this computer and pairs with it. When this browser does not let the
- *  website reach the computer (Safari always; Chrome or Firefox by policy or setting), the editor
- *  served by the bridge opens instead, with the video open here carried over. */
-function connectButton(primary = true) {
-  const b = h("button" + (primary ? ".primary" : ".btn"), { onclick: async () => {
-    b.disabled = true; b.textContent = tr("Looking for the bridge…");
-    const local = /^(127\.0\.0\.1|localhost)$/.test(location.hostname);
-    const ok = await findBridge({ wait: local ? 60000 : 3500 });
-    await studio.refresh();
-    b.disabled = false; b.textContent = tr("Connect to the bridge on this computer");
-    if (ok && studio.bridgeState()) { toast(tr("Connected to the bridge on this computer.")); draw(root); return; }
-    if (!local && (await handOff())) return;
-    toast(tr("No bridge answered. Is it running (node bridge.mjs)? If your browser asked to let this site reach devices on your local network, allow it.") + " (" + lastFindErrors.slice(0, 2).join(" · ") + ")", { err: true, ms: 15000 });
-    draw(root);
-  } }, tr("Connect to the bridge on this computer"));
-  return b;
-}
-/** Open the editor served by the bridge (http://127.0.0.1:<port>/app/) and give it the open video. */
-async function handOff() {
-  const port = (bridgeConf() && bridgeConf().port) || 8977;
-  const target = `http://127.0.0.1:${port}`;
-  const url = `${target}/app/?lang=${encodeURIComponent(document.documentElement.lang || "en")}#handoff`;
-  const hasWork = S.p && (S.p.clips.length || S.p.media.length);
-  if (!hasWork) { location.href = url.replace("#handoff", ""); return true; }
-  const w = window.open(url, "_blank");
-  if (!w) {
-    toast(tr("Your browser does not let this website reach the bridge on this computer. Open the editor from the bridge instead:") + " " + target + "/app/", { err: true, ms: 20000 });
-    return true;
-  }
-  toast(tr("Opening the editor served by the bridge, with this video…"), { ms: 6000 });
-  const media = [];
-  for (const m of S.p.media) { const e = S.pool.get(m.id); if (e && e.blob) media.push({ id: m.id, blob: e.blob, peaks: e.peaks || null }); }
-  const project = JSON.parse(JSON.stringify(S.p));
-  const onMsg = (ev2) => {
-    if (ev2.origin !== target || ev2.source !== w || !ev2.data || ev2.data.type !== "qc-ready") return;
-    w.postMessage({ type: "qc-handoff", project, media }, target);
-  };
-  addEventListener("message", onMsg);
-  setTimeout(() => removeEventListener("message", onMsg), 120000);
-  return true;
+  body.append(h("div.ai-empty", {}, h("p", {}, tr("No AI provider is connected for this yet.")),
+    h("button.primary", { onclick: () => { sub = "settings"; draw(root); } }, tr("Connect a provider"))));
 }
 
 /* ------------------------------------------------------------------ Create */
@@ -368,66 +327,115 @@ function toolLabel(c) {
 
 /* ------------------------------------------------------------------ Settings */
 function settings(body) {
-  body.append(h("p.ai-privacy.big", {}, icon(ICONS.lock), tr("The editor never uploads your files. AI features send only what you choose (a prompt, a frame, a clip) to the provider you choose, with your own account. Quickcli.ps has no server that sees them.")));
-  // the bridge
-  const hello = studio.bridgeState(), conf = bridgeConf();
-  const bridge = h("div.ai-card");
-  bridge.append(h("div.ai-card-h", {}, h("b", {}, tr("Quickcli.ps bridge")), h("span.ai-state." + (hello ? "ok" : conf ? "warn" : "off"), {}, hello ? tf("Connected (version {v})", { v: hello.version }) : conf ? tr("Paired, not running") : tr("Not set up"))));
-  bridge.append(help(tr("A small program you run on your computer. It lets this page use Amazon Bedrock with your local AWS configuration, keeps API keys on your computer instead of in the browser, and reaches providers that refuse web pages.")));
-  if (!hello) bridge.append(h("div.btn-row", {}, connectButton()), help(tr("Already running? Connect: your browser may ask once to let this site reach devices on your local network. Not installed yet:")));
-  bridge.append(h("pre.ai-cmd", { "data-noi18n": "" }, `curl -fsSLO ${location.origin}/bridge/quickclips-bridge.zip\nunzip -o quickclips-bridge.zip -d quickclips-bridge && cd quickclips-bridge\nnpm install && node bridge.mjs`));
-  bridge.append(help(tr("Then press Connect above, or open the link it prints. It needs Node.js 18 or later.")));
-  bridge.append(help(tr("Safari never lets a website reach a program on your computer, and Chrome and Firefox ask first. The bridge also serves the editor at http://127.0.0.1:8977/app/, which works in every browser. Projects are kept per address: the ones made here are not listed there.")));
-  if (conf && !hello && !/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) bridge.append(h("a.link", { href: `http://127.0.0.1:${conf.port}/app/#bridge=${conf.port}.${conf.token}` }, tr("Open the editor from the bridge")));
-  const pairIn = h("input", { placeholder: tr("…or paste the link or token here"), "data-noi18n": "" });
-  bridge.append(h("div.btn-row", {}, pairIn, h("button.btn", { onclick: () => {
-    const v = pairIn.value.trim(), mm = v.match(/(\d{2,5})\.([\w-]{16,})/);
-    if (!mm) { toast(tr("Paste the link the bridge printed."), { err: true }); return; }
-    setBridge({ port: +mm[1], token: mm[2] }); studio.refresh();
-  } }, tr("Pair")), conf ? h("button.link", { onclick: () => { setBridge(null); studio.refresh(); } }, tr("Unpair")) : null));
-  body.append(bridge);
-  // Amazon Bedrock
-  const aws = h("div.ai-card");
-  aws.append(h("div.ai-card-h", {}, h("b", {}, "Amazon Bedrock"), h("span.ai-state." + (hello && hello.aws.ok ? "ok" : "off"), {}, hello ? (hello.aws.ok ? tf("Account {a}", { a: hello.aws.account }) : tr("AWS not configured")) : tr("Needs the bridge"))));
-  aws.append(help(tr("Uses your local AWS configuration (profiles, SSO). Videos: Luma Ray 2; pictures: Stability; voice: Amazon Polly; assistant: Claude, Nova.")));
-  if (hello) {
-    if (!hello.aws.ok) aws.append(h("p.ai-err", { "data-noi18n": "" }, hello.aws.error || ""));
-    const prof = h("input", { value: hello.aws.profile || "default", "data-noi18n": "", "aria-label": tr("AWS profile") });
-    const reg = h("input", { value: hello.aws.region || "us-west-2", "data-noi18n": "", "aria-label": tr("Region") });
-    aws.append(fieldRow(tr("AWS profile"), prof), fieldRow(tr("Region"), reg), help(tr("Luma Ray 2 runs in us-west-2.")));
-    const buckets = hello.aws.buckets || {};
-    aws.append(h("div.btn-row", {}, h("button.btn", { onclick: async () => {
-      try { await bridgeJSON("/v1/aws/settings", { profile: prof.value.trim(), region: reg.value.trim() }); await studio.refresh(); toast(tr("Saved.")); } catch (e) { toast(e.message, { err: true }); }
-    } }, tr("Save")), h("button.btn", { onclick: async (ev2) => {
-      const b = ev2.currentTarget; b.disabled = true;
-      try { const r = await bridgeJSON("/v1/aws/setup", { region: "us-west-2" }); toast(tf("Videos will be written to the S3 bucket {b} (kept 7 days, then deleted).", { b: r.bucket })); await studio.refresh(); } catch (e) { toast(e.message, { err: true, ms: 9000 }); } finally { b.disabled = false; }
-    } }, buckets["us-west-2"] ? tr("S3 bucket ready") : tr("Set up video (creates an S3 bucket)"))));
-    if (buckets["us-west-2"]) aws.append(help(tf("Bedrock writes videos to s3://{b} before they are copied here.", { b: buckets["us-west-2"] })));
+  body.append(h("p.ai-privacy.big", {}, icon(ICONS.lock), tr("Connect the AI services you want with your own account: your keys stay in this browser. The editor sends only what you choose (a prompt, a frame, a clip) to the service you choose, and never uploads your files.")));
+  body.append(awsCard());
+  for (const def of Object.values(PROVIDERS)) if (!def.aws) body.append(keyCard(def));
+}
+const state = (ok, text) => h("span.ai-state." + (ok ? "ok" : "off"), {}, text);
+function field(label, input) { return h("label.ai-field", {}, h("span", {}, label), input); }
+const regionSelect = (value, onchange) => selectBox(AWS.REGIONS.map(([id, name]) => [id, `${tr(name)} · ${id}`]), value, onchange, { "aria-label": tr("Region") });
+
+/** Amazon Bedrock: AWS keys (or a Bedrock API key) and a region, checked when you connect. */
+function awsCard() {
+  const c = AWS.connection(), bs = bedrockState;
+  const card = h("div.ai-card.aws");
+  card.append(h("div.ai-card-h", {}, h("b", {}, "Amazon Bedrock"), c ? state(!(bs && bs.error), bs && bs.error ? tr("Connection problem") : tr("Connected")) : state(false, tr("Not connected"))));
+  if (c) {
+    const who = c.mode === "keys" ? tf("Account {a}", { a: c.account || "…" }) : tr("Bedrock API key");
+    card.append(h("p.ai-help", { "data-noi18n": "" }, `${who} · ${c.accessKeyId ? c.accessKeyId.slice(0, 4) + "…" + c.accessKeyId.slice(-4) : ""}`));
+    card.append(field(tr("Region"), regionSelect(c.region, async (v) => { AWS.saveConnection({ ...c, region: v }, AWS.remembered()); await studio.refresh(); draw(root); })));
+    if (bs && bs.error) card.append(h("p.ai-err", { "data-noi18n": "" }, bs.error));
+    else if (bs) {
+      const line = (label, value) => h("div.ai-cap", {}, h("span", {}, label), h("b", { "data-noi18n": "" }, value || "—"));
+      card.append(h("div.ai-caps", {},
+        line(tr("Assistant"), bs.chat.length ? tf("{n} models (Claude, Nova)", { n: bs.chat.length }) : tr("none in this region")),
+        line(tr("Videos"), bs.video ? (bs.video.needsKeys ? tr("needs an access key") : bs.video.model + (bs.video.region !== c.region ? ` (${bs.video.region})` : "")) : tr("none")),
+        line(tr("Pictures"), bs.image.length ? bs.image.join(", ") : tr("none")),
+        line(tr("Voice-overs"), bs.voice || (c.mode === "apikey" ? tr("needs an access key") : tr("none")))));
+      if (bs.video && bs.video.region !== c.region) card.append(help(tf("Bedrock makes videos only in {r}: they are made there, the rest stays in your region.", { r: bs.video.region })));
+    } else card.append(h("p.ai-help", {}, h("span.spin"), " ", tr("Looking at what your account can use…")));
+    card.append(h("div.btn-row", {}, h("button.link", { onclick: async () => { AWS.saveConnection(null); await studio.refresh(); draw(root); } }, tr("Disconnect"))));
+    return card;
   }
-  body.append(aws);
-  // providers with keys
-  for (const def of Object.values(PROVIDERS)) {
-    if (def.only === "bridge") continue;
-    const card = h("div.ai-card");
-    const inBridge = hello && hello.keys[def.keyName || def.id];
-    const ok = studio.isReady(def.id);
-    card.append(h("div.ai-card-h", {}, h("b", {}, def.name), h("span.ai-state." + (ok ? "ok" : "off"), {}, ok ? (inBridge ? tr("Key on the bridge") : tr("Key in this browser")) : tr("No key"))));
-    card.append(help(tr(def.blurb)));
-    if (def.cors === false) card.append(help(tr("Its API refuses web pages: it works through the bridge.")));
-    const inp = h("input", { type: "password", autocomplete: "off", placeholder: key(def.id) ? "••••••••" : tr("API key"), "data-noi18n": "", "aria-label": tf("{name} API key", { name: def.name }) });
-    const rem = h("input", { type: "checkbox", checked: key(def.id) ? keyRemembered(def.id) : true });
-    card.append(h("div.btn-row", {}, inp, h("button.btn", { onclick: () => { setKey(def.id, inp.value.trim(), { remember: rem.checked }); inp.value = ""; studio.refresh(); toast(tr("Saved.")); } }, tr("Save")),
-      key(def.id) ? h("button.link", { onclick: () => { setKey(def.id, ""); studio.refresh(); } }, tr("Remove")) : null));
-    card.append(h("label.check", {}, rem, tr("Keep it on this device (else for this tab only)")));
-    if (hello) card.append(h("button.link", { onclick: async () => {
-      const v = inp.value.trim() || key(def.id);
-      if (!v) { inp.focus(); return; }
-      try { await bridgeJSON("/v1/keys", { provider: def.keyName || def.proxy || def.id, key: v }); setKey(def.id, ""); inp.value = ""; await studio.refresh(); toast(tr("The key is kept by the bridge on your computer, not in this browser.")); } catch (e) { toast(e.message, { err: true }); }
-    } }, tr("Keep the key on the bridge instead")));
-    if (def.keyUrl) card.append(h("a.link", { href: def.keyUrl, target: "_blank", rel: "noopener noreferrer" }, tr("Get a key")));
+  card.append(help(tr("Videos (Luma Ray 2), pictures (Stability), voice-overs (Amazon Polly) and the assistant (Claude, Nova), billed to your AWS account.")));
+  let mode = "keys";
+  const modeSeg = h("div.seg.ai-mode", {}, [["keys", tr("Access key")], ["apikey", tr("Bedrock API key")]].map(([k, l]) => h("button" + (k === mode ? ".on" : ""), { type: "button", onclick: (e) => { mode = k; for (const x of modeSeg.children) x.classList.toggle("on", x === e.currentTarget); keysBox.hidden = k !== "keys"; apiBox.hidden = k !== "apikey"; } }, l)));
+  const id = h("input", { autocomplete: "off", spellcheck: "false", placeholder: "AKIA…", "data-noi18n": "" });
+  const secret = h("input", { type: "password", autocomplete: "off", "data-noi18n": "" });
+  const token = h("input", { type: "password", autocomplete: "off", placeholder: tr("Only for temporary keys"), "data-noi18n": "" });
+  const keysBox = h("div.ai-fields", {}, field(tr("Access key ID"), id), field(tr("Secret access key"), secret),
+    h("details.ai-more", {}, h("summary", {}, tr("Temporary keys (session token)")), field(tr("Session token"), token)));
+  const apikey = h("input", { type: "password", autocomplete: "off", placeholder: "ABSK… / bedrock-api-key-…", "data-noi18n": "" });
+  const apiBox = h("div.ai-fields", { hidden: true }, field(tr("Bedrock API key"), apikey), help(tr("A Bedrock API key runs the assistant and pictures. Videos and voice-overs need an access key.")));
+  let region = prefs()["aws.region"] || AWS.guessRegion();
+  const reg = regionSelect(region, (v) => { region = v; setPref("aws.region", v); });
+  const rem = h("input", { type: "checkbox", checked: true });
+  const err = h("p.ai-err", { hidden: true, "data-noi18n": "" });
+  const go = h("button.primary", { onclick: async () => {
+    err.hidden = true;
+    const conn = mode === "keys" ? { mode, accessKeyId: id.value.trim(), secretAccessKey: secret.value.trim(), sessionToken: token.value.trim() || undefined, region } : { mode, apiKey: apikey.value.trim(), region };
+    if (mode === "keys" ? !conn.accessKeyId || !conn.secretAccessKey : !conn.apiKey) { (mode === "keys" ? (conn.accessKeyId ? secret : id) : apikey).focus(); return; }
+    go.disabled = true; go.textContent = tr("Checking…");
+    try {
+      AWS.setConnection(conn);
+      // Bedrock checks the keys (STS keeps refusing for a while after one wrong signature)
+      await AWS.aws("bedrock", "/foundation-models?byOutputModality=TEXT", { region });
+      if (mode === "keys") conn.account = await AWS.whoAmI().then((w) => w.account).catch(() => undefined);
+      AWS.saveConnection(conn, rem.checked);
+      toast(tr("Amazon Bedrock is connected."));
+      draw(root);
+      await studio.refresh();
+    } catch (e) {
+      AWS.setConnection(null);
+      err.textContent = e.message; err.hidden = false;
+    } finally { go.disabled = false; go.textContent = tr("Connect"); }
+  } }, tr("Connect"));
+  card.append(modeSeg, keysBox, apiBox, field(tr("Region"), reg), h("label.check", {}, rem, tr("Keep it on this device (else for this tab only)")), err, h("div.btn-row", {}, go));
+  // where the keys come from, and the permissions they need
+  const how = h("details.ai-more", {}, h("summary", {}, tr("Where do I get these?")));
+  const pol = h("pre.ai-cmd", { "data-noi18n": "" }, JSON.stringify(AWS.POLICY, null, 2));
+  how.append(
+    h("ol.ai-steps", {},
+      h("li", {}, tr("In the AWS console, open IAM › Users, choose (or create) a user, then Security credentials › Create access key."), " ", h("a.link", { href: "https://console.aws.amazon.com/iam/home#/users", target: "_blank", rel: "noopener noreferrer" }, tr("Open IAM"))),
+      h("li", {}, tr("Give that user the permissions below (Add permissions › Create inline policy › JSON)."), " ", h("button.link", { onclick: async () => { await navigator.clipboard.writeText(pol.textContent); toast(tr("Copied.")); } }, tr("Copy the permissions"))),
+      h("li", {}, tr("Paste the access key ID and the secret above, choose your region, and press Connect."))),
+    pol,
+    help(tr("Or create a Bedrock API key in the Bedrock console (API keys) for the assistant and pictures only.")),
+    h("a.link", { href: "https://console.aws.amazon.com/bedrock/home#/api-keys", target: "_blank", rel: "noopener noreferrer" }, tr("Open Bedrock API keys")),
+    help(tr("Videos are written by Bedrock to a private S3 bucket of your account (quickclips-…), made the first time and emptied after 7 days. The site's relay sends the few requests that set it up, already signed: it never sees your secret key."))
+  );
+  card.append(how);
+  return card;
+}
+
+/** Any other provider: its API key, checked when you connect. */
+function keyCard(def) {
+  const card = h("div.ai-card");
+  const has = !!key(def.id);
+  card.append(h("div.ai-card-h", {}, h("b", {}, def.name), state(has, has ? tr("Connected") : tr("Not connected"))));
+  card.append(help(tr(def.blurb)));
+  if (has) {
+    card.append(h("div.btn-row", {}, h("span.ai-help", { "data-noi18n": "" }, "•••• " + key(def.id).slice(-4)), h("button.link", { onclick: () => { setKey(def.id, ""); studio.refresh(); draw(root); } }, tr("Disconnect"))));
+    if (def.cors === false) card.append(help(tr("Its API refuses web pages: requests go through the site's relay, which forwards them with your key and keeps nothing.")));
     if (def.custom) card.append(customBox(def));
-    body.append(card);
+    return card;
   }
+  const inp = h("input", { type: "password", autocomplete: "off", placeholder: tr("API key"), "data-noi18n": "", "aria-label": tf("{name} API key", { name: def.name }) });
+  const rem = h("input", { type: "checkbox", checked: true });
+  const err = h("p.ai-err", { hidden: true, "data-noi18n": "" });
+  const go = h("button.primary", { onclick: async () => {
+    const v = inp.value.trim();
+    if (!v) { inp.focus(); return; }
+    err.hidden = true; go.disabled = true; go.textContent = tr("Checking…");
+    setKey(def.id, v, { remember: rem.checked });
+    try { await checkKey(def); toast(tf("{name} is connected.", { name: def.name })); studio.refresh(); draw(root); }
+    catch (e) { setKey(def.id, ""); err.textContent = e.message; err.hidden = false; }
+    finally { go.disabled = false; go.textContent = tr("Connect"); }
+  } }, tr("Connect"));
+  inp.addEventListener("keydown", (e) => { if (e.key === "Enter") go.click(); });
+  card.append(h("div.btn-row", {}, inp, go), h("label.check", {}, rem, tr("Keep it on this device (else for this tab only)")), err);
+  if (def.keyUrl) card.append(h("a.link", { href: def.keyUrl, target: "_blank", rel: "noopener noreferrer" }, tr("Get a key")));
+  return card;
 }
 /** Models of fal / Replicate / an OpenAI-compatible server added by their id. */
 function customBox(def) {

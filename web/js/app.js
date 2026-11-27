@@ -84,7 +84,6 @@ async function boot() {
   document.addEventListener("visibilitychange", () => { if (document.hidden && S.dirty && S.open) saveNow(); });
   store.persist();
   await Fonts.ready;
-  receiveHandOff();
   // the project this tab had open (reload), else the start screen
   const last = sessionStorage.getItem("qc.open");
   if (last && (await openStored(last).catch(() => false))) return;
@@ -110,28 +109,6 @@ async function newVideo(size, files = null) {
   const p = newProject(size, tr("Untitled video"));
   await setProject(p, { fresh: true });
   if (files && files.length) await importFiles(files, { sequence: true, adapt: !size.fixed });
-}
-/** On the editor served by the bridge: a video sent by the website's editor (Connect, when the
- *  website may not reach this computer). Only the editor's own sites may send one. */
-function receiveHandOff() {
-  if (!location.hash.includes("handoff") || !window.opener) return;
-  const FROM = ["https://quickclips.pierrick35.workers.dev", "https://quickcli.ps", "https://www.quickcli.ps"];
-  history.replaceState(null, "", location.pathname + location.search);
-  addEventListener("message", async (e) => {
-    if (!FROM.includes(e.origin) || !e.data || e.data.type !== "qc-handoff") return;
-    const { project, media } = e.data;
-    if (!project || !project.id || !Array.isArray(project.clips)) return;
-    const note = toast(tr("Opening the video from the website…"), { ms: 60000 });
-    try {
-      for (const m of media || []) if (m && m.id && m.blob instanceof Blob) await store.putMedia(m.id, m.blob, m.peaks || null);
-      project.modified = Date.now();
-      await store.saveProject(project);
-      await openStored(project.id);
-      toast(tr("The video is open here, with the bridge connected. It stays in your recent videos on both sites."));
-    } catch (err) { toast(err.message, { err: true }); }
-    finally { note.remove(); }
-  });
-  for (const o of FROM) try { window.opener.postMessage({ type: "qc-ready" }, o); } catch (e) {}
 }
 async function openStored(id) {
   const p = await store.loadProject(id);

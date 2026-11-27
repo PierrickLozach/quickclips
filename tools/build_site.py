@@ -131,13 +131,6 @@ shutil.copytree(WEB, PUB / "app", ignore=shutil.ignore_patterns("package.json", 
 shutil.copytree(PAGES / "assets", PUB / "assets", ignore=shutil.ignore_patterns(".DS_Store"))
 shutil.copy(ROOT / "LICENSE", PUB / "app" / "LICENSE.txt")
 shutil.copy(ROOT / "NOTICE", PUB / "app" / "NOTICE.txt")
-# the AI bridge, to download (its code, without its dependencies: npm install gets them)
-import zipfile
-(PUB / "bridge").mkdir(exist_ok=True)
-with zipfile.ZipFile(PUB / "bridge" / "quickclips-bridge.zip", "w", zipfile.ZIP_DEFLATED) as z:
-    for name in ["bridge.mjs", "package.json", "package-lock.json", "README.md"]:
-        z.write(ROOT / "bridge" / name, name)
-    z.write(ROOT / "LICENSE", "LICENSE")
 # icons: the SVG logo, and a PNG of it for browsers, the manifest and structured data
 shutil.copy(WEB / "icon.svg", PUB / "assets" / "favicon.svg")
 if (SITE / "pages" / "icon.png").exists(): shutil.copy(SITE / "pages" / "icon.png", PUB / "icon.png")
@@ -299,10 +292,10 @@ today = datetime.date.today().isoformat()
 # pictures and fonts made in the page, the microphone for voice-overs. It connects to no other site.
 SITE_CSP = ("default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; media-src 'self'; "
             "connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
-# AI studio: the page reaches only the AI providers the user sets up (with their own key), the
-# Quickcli.ps bridge on their own computer, and the files those providers return.
-AI_CONNECT = ("https://generativelanguage.googleapis.com https://api.openai.com https://api.anthropic.com https://queue.fal.run "
-              "https://rest.fal.ai https://*.fal.media https://*.fal.run http://127.0.0.1:* http://localhost:*")
+# AI studio: the page reaches only the AI providers the user connects (with their own keys) and the
+# files they return; Runway and Replicate, which refuse web pages, through the site's relay (same site).
+AI_CONNECT = ("https://*.amazonaws.com https://generativelanguage.googleapis.com https://api.openai.com https://api.anthropic.com "
+              "https://agents.lumalabs.ai https://queue.fal.run https://rest.fal.ai https://*.fal.media https://*.fal.run")
 APP_CSP = ("default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self'; img-src 'self' data: blob:; "
            f"media-src 'self' data: blob:; font-src 'self' data: blob:; connect-src 'self' data: blob: {AI_CONNECT}; object-src 'none'; base-uri 'none'; "
            "form-action 'none'; frame-ancestors 'none'")
@@ -311,7 +304,7 @@ common = ("  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-w
           "  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), interest-cohort=()\n"
           "  Cross-Origin-Opener-Policy: same-origin\n  Cross-Origin-Resource-Policy: same-origin\n  X-Permitted-Cross-Domain-Policies: none\n")
 rules = [f"/*\n  Content-Security-Policy: {SITE_CSP}\n{common}"]
-rules.append(f"/app/*\n  ! Content-Security-Policy\n  Content-Security-Policy: {APP_CSP}\n  ! Cross-Origin-Opener-Policy\n  Cross-Origin-Opener-Policy: same-origin-allow-popups\n  ! Permissions-Policy\n"
+rules.append(f"/app/*\n  ! Content-Security-Policy\n  Content-Security-Policy: {APP_CSP}\n  ! Permissions-Policy\n"
              "  Permissions-Policy: camera=(), microphone=(self), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), interest-cohort=()\n")
 rules.append("/app/vendor/*\n  Cache-Control: public, max-age=86400\n")
 rules.append("/app/fonts/*\n  Cache-Control: public, max-age=86400\n")

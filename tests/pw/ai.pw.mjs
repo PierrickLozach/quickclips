@@ -6,7 +6,8 @@
 //  - storyboard with continuity: shot 2 waits for shot 1 and starts from its last frame
 //  - change a clip: Google edits its own video (previous_interaction_id); fal edits an imported
 //    clip (uploaded to fal storage first)
-//  - Amazon Bedrock through the bridge (simulated): Luma Ray 2 with a start frame
+//  - Amazon Bedrock with AWS keys (simulated AWS, requests signed in the page): connect with a region,
+//    the video bucket set up through the relay, Luma Ray 2 with a start frame
 //  - the assistant (OpenAI Responses): its tool call edits the video; one Undo takes it back
 // Run: node ai.pw.mjs [chrome|firefox|webkit|all]
 import { chromium, firefox, webkit } from "playwright";
@@ -43,6 +44,7 @@ for (const [label, launch] of Object.entries(engines)) {
       G.posts.push({ id, body, key: req.headers()["x-goog-api-key"] });
       return route.fulfill({ status: 200, headers: cors, contentType: "application/json", body: JSON.stringify({ id, status: "in_progress" }) });
     }
+    if (/\/v1beta\/models/.test(url)) return route.fulfill({ status: req.headers()["x-goog-api-key"] === "test-google-key" ? 200 : 400, headers: cors, contentType: "application/json", body: JSON.stringify({ models: [{ name: "models/gemini" }] }) });
     const m = url.match(/interactions\/(v1_\d+)/);
     if (m) {
       G.gets++;
@@ -80,27 +82,46 @@ for (const [label, launch] of Object.entries(engines)) {
       : [{ type: "function_call", call_id: "call_1", name: "add_text", arguments: JSON.stringify({ text: "Made by the assistant", start: 0.5, duration: 2, color: "#ffffff" }) }];
     return route.fulfill({ status: 200, headers: cors, contentType: "application/json", body: JSON.stringify({ output: out }) });
   });
-  // the bridge on port 8999 (simulated): AWS answers as the bridge does
-  const B = { start: null, jobs: 0 };
-  await ctx.route("http://127.0.0.1:8999/**", async (route) => {
-    const req = route.request(), u = new URL(req.url());
-    if (req.method() === "OPTIONS") return route.fulfill({ status: 204, headers: cors });
-    const jr = (o) => route.fulfill({ status: 200, headers: cors, contentType: "application/json", body: JSON.stringify(o) });
-    if (req.headers()["x-qc-token"] !== "testtoken1234567890abcd") return route.fulfill({ status: 401, headers: cors, contentType: "application/json", body: JSON.stringify({ error: "Wrong pairing token", code: "token" }) });
-    if (u.pathname === "/v1/hello") return jr({ app: "quickclips-bridge", version: "1.0.0", keys: {}, aws: { ok: true, account: "123456789012", region: "us-west-2", profile: "default", buckets: { "us-west-2": "quickclips-123-us-west-2" } } });
-    if (u.pathname === "/v1/aws/profiles") return jr({ profiles: [{ id: "us.anthropic.claude-sonnet-5-5", name: "US Claude Sonnet 5.5" }] });
-    if (u.pathname === "/v1/aws/voices") return jr({ voices: [{ id: "Lea", name: "Léa", language: "fr-FR", languageName: "French", engines: ["generative"] }] });
-    if (u.pathname === "/v1/aws/start") { B.start = JSON.parse(req.postData()); return jr({ arn: "arn:aws:bedrock:us-west-2:123:async-invoke/abc123def456" }); }
-    if (u.pathname === "/v1/aws/job") { B.jobs++; return jr(B.jobs < 2 ? { status: "InProgress" } : { status: "Completed", output: "s3://quickclips-123-us-west-2/quickclips/abc123def456" }); }
-    if (u.pathname === "/v1/aws/output") { B.outArn = u.searchParams.get("arn"); return route.fulfill({ status: 200, headers: cors, contentType: "video/mp4", body: MP4 }); }
+  // Amazon Web Services (simulated): what the editor asks, signed with SigV4 in the page
+  const B = { start: null, jobs: 0, signed: 0, unsigned: 0, relayed: [], regions: new Set() };
+  const awsRoute = async (route) => {
+    const req = route.request(), u = new URL(req.url()), host = u.hostname;
+    if (req.method() === "OPTIONS") return route.fulfill({ status: 200, headers: cors });
+    const auth = req.headers().authorization || "";
+    if (/^AWS4-HMAC-SHA256 Credential=AKIATESTKEY\/\d{8}\/[a-z0-9-]+\/[a-z0-9-]+\/aws4_request, SignedHeaders=[\w;-]+, Signature=[0-9a-f]{64}$/.test(auth)) B.signed++; else B.unsigned++;
+    const jr = (o, status = 200) => route.fulfill({ status, headers: cors, contentType: "application/json", body: JSON.stringify(o) });
+    const region = (host.match(/\.([a-z]{2}-[a-z]+-\d)\.amazonaws\.com$/) || [])[1];
+    B.regions.add(region);
+    if (host.startsWith("sts.")) return jr({ GetCallerIdentityResponse: { GetCallerIdentityResult: { Account: "123456789012", Arn: "arn:aws:iam::123456789012:user/test" } } });
+    if (host.startsWith("bedrock.") && u.pathname === "/foundation-models") {
+      const models = region === "us-west-2" ? [{ modelId: "luma.ray-v2:0", outputModalities: ["VIDEO"] }, { modelId: "stability.stable-image-core-v1:1", outputModalities: ["IMAGE"], modelLifecycle: { status: "LEGACY" } }] : [{ modelId: "amazon.nova-2-lite-v1:0", outputModalities: ["TEXT"] }];
+      return jr({ modelSummaries: [...models, ...Array.from({ length: 6 }, (_, i) => ({ modelId: "x.m" + i, outputModalities: ["TEXT"] }))] });
+    }
+    if (host.startsWith("bedrock.") && u.pathname === "/inference-profiles") return jr({ inferenceProfileSummaries: region === "eu-west-3" ? [{ inferenceProfileId: "eu.anthropic.claude-sonnet-5-5", inferenceProfileName: "EU Claude Sonnet 5.5", status: "ACTIVE" }, { inferenceProfileId: "global.anthropic.claude-sonnet-5-5", inferenceProfileName: "Global Claude Sonnet 5.5", status: "ACTIVE" }, { inferenceProfileId: "us.anthropic.claude-sonnet-5-5", inferenceProfileName: "US Claude Sonnet 5.5", status: "ACTIVE" }] : [] });
+    if (host.startsWith("polly.")) return jr({ Voices: u.searchParams.get("Engine") === "neural" ? [{ Id: "Lea", Name: "Léa", LanguageCode: "fr-FR", LanguageName: "French" }] : [] });
+    if (host.startsWith("bedrock-runtime.") && u.pathname === "/async-invoke" && req.method() === "POST") { B.start = { ...JSON.parse(req.postData()), region }; return jr({ invocationArn: "arn:aws:bedrock:us-west-2:123456789012:async-invoke/abc123def456" }); }
+    if (host.startsWith("bedrock-runtime.") && u.pathname.startsWith("/async-invoke/")) { B.jobs++; B.getPath = u.pathname; return jr(B.jobs < 2 ? { status: "InProgress" } : { status: "Completed", outputDataConfig: { s3OutputDataConfig: { s3Uri: "s3://quickclips-123456789012-us-west-2/quickclips/" } } }); }
+    if (/^quickclips-123456789012-us-west-2\.s3\.us-west-2\.amazonaws\.com$/.test(host)) {
+      if (u.searchParams.get("list-type") === "2") { B.listPrefix = u.searchParams.get("prefix"); return route.fulfill({ status: 200, headers: cors, contentType: "application/xml", body: `<ListBucketResult><Contents><Key>${B.listPrefix}output.mp4</Key></Contents></ListBucketResult>` }); }
+      if (u.pathname.endsWith("/output.mp4")) return route.fulfill({ status: 200, headers: cors, contentType: "video/mp4", body: MP4 });
+    }
     return route.fulfill({ status: 404, headers: cors, body: "{}" });
+  };
+  await ctx.route("https://*.amazonaws.com/**", awsRoute);
+  // the site's relay (S3 set-up): requests arrive signed; the secret is never in them
+  await ctx.route("**/api/relay?**", async (route) => {
+    const req = route.request(), target = new URL(new URL(req.url()).searchParams.get("url"));
+    const auth = req.headers().authorization || "";
+    B.relayed.push({ method: req.method(), url: target.toString(), signed: /^AWS4-HMAC-SHA256 /.test(auth), secret: auth.includes("testsecret") || JSON.stringify(req.headers()).includes("testsecret") });
+    if (req.method() === "HEAD") return route.fulfill({ status: 404, body: "" });
+    return route.fulfill({ status: 200, body: "" });
   });
 
   const clips = () => S(() => window.QC.p.clips.map((c) => { const m = window.QC.p.media.find((x) => x.id === c.media); return { id: c.id, type: c.type, start: +c.start.toFixed(2), dur: +c.duration.toFixed(2), track: c.track, pending: !!(m && m.pending), failed: !!(m && m.failed), ai: m && m.ai && m.ai.provider, tr: c.tr && c.tr.type, text: c.text }; }));
   const clipEl = (id) => page.locator(`.clip[data-clip="${id}"]`);
   const waitFor = async (fn, ms = 20000, arg) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (await S(fn, arg)) return true; await page.waitForTimeout(100); } return false; };
   try {
-    await page.goto(APP + (APP.includes("?") ? "&" : "?") + "lang=en#bridge=8999.testtoken1234567890abcd");
+    await page.goto(APP + (APP.includes("?") ? "&" : "?") + "lang=en");
     await page.waitForSelector("#start:not([hidden]) .size");
     ok(await page.locator("#startAI").isVisible(), "the start screen offers the AI studio");
     await page.click(".size >> nth=0");
@@ -110,10 +131,24 @@ for (const [label, launch] of Object.entries(engines)) {
     // 1. setup: a Google key typed in Settings
     await page.click('.ai-tabs button:has-text("Settings")');
     const card = page.locator('.ai-card:has(.ai-card-h b:text-is("Google Gemini"))');
+    await card.locator('input[type="password"]').fill("wrong-key");
+    await card.locator('button:has-text("Connect")').click();
+    await page.waitForSelector('.ai-card:has(.ai-card-h b:text-is("Google Gemini")) .ai-err:not([hidden])', { timeout: 10000 });
+    ok(!(await page.evaluate(() => localStorage.getItem("qc.ai.keys") || "")).includes("wrong-key"), "a key the provider refuses is reported at Connect, and not kept");
     await card.locator('input[type="password"]').fill("test-google-key");
-    await card.locator('button:has-text("Save")').click();
+    await card.locator('button:has-text("Connect")').click();
     await page.waitForTimeout(600);
-    ok(await page.locator('.ai-card:has(.ai-card-h b:text-is("Amazon Bedrock"))').locator(".ai-state.ok").count() === 1, "the paired bridge shows the AWS account");
+    // Amazon Bedrock: access key, region Paris, Connect
+    const aws = page.locator(".ai-card.aws");
+    await aws.locator('.ai-field:has-text("Access key ID") input').fill("AKIATESTKEY");
+    await aws.locator('.ai-field:has-text("Secret access key") input').fill("testsecret0123456789testsecret0123456789");
+    await aws.locator('select[aria-label="Region"]').selectOption("eu-west-3");
+    await aws.locator('button:has-text("Connect")').click();
+    await page.waitForSelector(".ai-card.aws .ai-caps", { timeout: 15000 });
+    const capsText = (await page.locator(".ai-card.aws .ai-caps").innerText()).replace(/\n/g, " ");
+    ok(/1 models/.test(capsText) && /Luma Ray 2 \(us-west-2\)/.test(capsText) && /Stability Core \(us-west-2\)/.test(capsText) && /Polly \(neural\)/.test(capsText), `Bedrock connected in Paris: what it offers is listed (${capsText})`);
+    ok(B.signed > 3 && B.unsigned === 0, `every AWS request is signed in the page (${B.signed} signed)`);
+    ok((await page.evaluate(() => JSON.parse(localStorage.getItem("qc.ai.aws")))).region === "eu-west-3", "the region is kept");
     await page.click('.ai-tabs button:has-text("Create")');
     await page.waitForTimeout(300);
     const opts = await page.locator('.ai-body select[aria-label="Model"] option:not([disabled])').allTextContents();
@@ -208,7 +243,7 @@ for (const [label, launch] of Object.entries(engines)) {
     await page.click('.ai-tabs button:has-text("Settings")');
     const fcard = page.locator('.ai-card:has(.ai-card-h b:text-is("fal.ai"))');
     await fcard.locator('input[type="password"]').fill("test-fal-key");
-    await fcard.locator('button:has-text("Save")').click();
+    await fcard.locator('button:has-text("Connect")').click();
     await page.waitForTimeout(600);
     await S(() => { window.QC.t = 30; window.QC.ev.emit("time", 30); });
     await page.click('#tabs [data-tab="media"]');
@@ -236,7 +271,7 @@ for (const [label, launch] of Object.entries(engines)) {
       ok(F.auth === "Key test-fal-key", "fal's key is sent as 'Key …'");
     }
 
-    // 7. Amazon Bedrock through the bridge: Luma Ray 2 from the frame at the playhead
+    // 7. Amazon Bedrock: Luma Ray 2 from the frame at the playhead (made in us-west-2)
     await page.click('.ai-tabs button:has-text("Create")');
     await S(() => { window.QC.sel.clear(); window.QC.ev.emit("select"); });
     await page.waitForTimeout(300);
@@ -246,16 +281,19 @@ for (const [label, launch] of Object.entries(engines)) {
     await page.waitForTimeout(200);
     await page.fill(".ai-body textarea.ai-prompt", "The camera rises above the lake");
     await page.click(".ai-go");
-    ok(await waitFor(() => window.QC.p.media.some((m) => m.ai && m.ai.provider === "bedrock" && !m.pending), 30000), "the Bedrock video arrives through the bridge");
+    ok(await waitFor(() => window.QC.p.media.some((m) => m.ai && m.ai.provider === "bedrock" && !m.pending), 30000), "the Bedrock video arrives");
     const mi = B.start && B.start.modelInput;
     ok(B.start && B.start.modelId === "luma.ray-v2:0" && B.start.region === "us-west-2" && mi.duration === "5s" && mi.resolution === "720p" && mi.aspect_ratio === "16:9" && mi.keyframes.frame0.source.type === "base64" && mi.keyframes.frame0.source.media_type === "image/jpeg" && mi.keyframes.frame0.source.data.length > 1000, `Luma Ray 2 got the documented body (${JSON.stringify(mi && { ...mi, keyframes: mi.keyframes && Object.keys(mi.keyframes) })})`);
-    ok(B.outArn === "arn:aws:bedrock:us-west-2:123:async-invoke/abc123def456", "the video is read from the job's own output");
+    ok(B.start.outputDataConfig.s3OutputDataConfig.s3Uri === "s3://quickclips-123456789012-us-west-2/quickclips/", `written to the account's video bucket (${B.start.outputDataConfig.s3OutputDataConfig.s3Uri})`);
+    const setup = B.relayed.map((r) => r.method + " " + new URL(r.url).search);
+    ok(B.relayed.length >= 4 && B.relayed.every((r) => r.signed && !r.secret && /quickclips-123456789012-us-west-2\.s3\.us-west-2/.test(r.url)) && setup.some((x) => /cors/.test(x)) && setup.some((x) => /lifecycle/.test(x)), `the bucket was set up through the relay, signed, without the secret (${setup.join(", ")})`);
+    ok(B.getPath === "/async-invoke/" + encodeURIComponent("arn:aws:bedrock:us-west-2:123456789012:async-invoke/abc123def456") && B.listPrefix === "quickclips/abc123def456/", `the job is followed and its video read from its own folder (${B.listPrefix})`);
 
     // 8. the assistant (OpenAI Responses) edits the video; one Undo takes it back
     await page.click('.ai-tabs button:has-text("Settings")');
     const ocard = page.locator('.ai-card:has(.ai-card-h b:text-is("OpenAI"))');
     await ocard.locator('input[type="password"]').fill("test-openai-key");
-    await ocard.locator('button:has-text("Save")').click();
+    await ocard.locator('button:has-text("Connect")').click();
     await page.waitForTimeout(600);
     await page.click('.ai-tabs button:has-text("Assistant")');
     await page.waitForTimeout(300);

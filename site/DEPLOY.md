@@ -68,7 +68,8 @@ crawlers, so each language's pages are indexed as themselves.
 
 ## AI studio
 
-- The editor calls AI providers directly from the browser (Google Gemini, OpenAI, Anthropic, fal.ai) with the user's own key, or through the **bridge** (`bridge/`, a Node.js program the user runs; downloadable from `/bridge/quickclips-bridge.zip`, built by `tools/build_site.py`). The site itself has no server code.
-- The editor's Content-Security-Policy lists the providers' API hosts and `http://127.0.0.1:*` (`AI_CONNECT` in `tools/build_site.py`). A new provider called from the browser needs its host added there.
-- The bridge accepts the origins in `~/.quickclips/bridge.json` (`origins`, default: this site and quickcli.ps). After a domain change, add it there or start the bridge with `--origin https://new-domain`.
-- Tests: `node tests/pw/ai.pw.mjs all` (providers simulated, 3 browsers), `node tests/bridge.test.mjs`.
+- The editor calls AI providers straight from the browser with the user's own keys (Amazon Bedrock, Polly and STS with requests signed in the page: `web/js/ai/aws.js`; Google Gemini, OpenAI, Anthropic, Luma, fal.ai).
+- **The relay** (`site/worker.js`, route `/api/relay`, the only Worker code) forwards what refuses web pages: Runway and Replicate (with the user's key, passed through), their result files, and the S3 requests that set up the video bucket `quickclips-<account>-<region>` (already signed in the browser: the secret key never reaches it). It answers only the editor's pages and only these hosts; it keeps and logs nothing. Free plan: 100,000 requests a day, 100 MB per request.
+- The editor's Content-Security-Policy lists the providers' hosts (`AI_CONNECT` in `tools/build_site.py`). A new provider called from the browser needs its host there; one that refuses web pages needs it in the relay (`site/worker.js`).
+- After a domain change, add it to `SITES` in `site/worker.js` and `SITE_ORIGINS` in `web/js/ai/aws.js` (the S3 bucket's CORS rule).
+- Tests: `node tests/pw/ai.pw.mjs all` (providers simulated, 3 browsers), `node tests/relay.test.mjs` (with `wrangler dev`), `node tests/aws-sign.test.mjs` (SigV4; real AWS calls when AWS keys are in the environment), `node tests/pw/aws-live.pw.mjs` (real Bedrock from a browser, free calls only).

@@ -8,32 +8,32 @@ import { end, clipById, mediaOf, clipsOn, newTrack, placeClip } from "../model.j
 import { PROVIDERS, MODELS, modelOf, priceOf, snapDuration, discover } from "./providers.js";
 import * as jobs from "./jobs.js";
 import { frameAt, firstFrame, lastFrame, clipVideo, normalizeImage } from "./frames.js";
-import { aiError, prefs, setPref, key, bridgeHello, nearestRatio, bridgeConf, autoPair } from "./net.js";
+import { aiError, prefs, setPref, key, nearestRatio } from "./net.js";
+import * as AWS from "./aws.js";
 import { pickColor, applyColor } from "../autocolor.js";
 
 /* ------------------------------------------------------------------ which models are ready */
-let ready = new Set(), helloCache = null;
-/** Look again at which providers have a key (in the browser or the bridge) or the bridge. */
-let triedAuto = false;
-export async function refresh() {
-  if (!triedAuto) { triedAuto = true; if (!bridgeConf() || !(await bridgeHello(true))) await autoPair().catch(() => false); }
-  helloCache = await bridgeHello(true);
-  const r = new Set();
-  for (const def of Object.values(PROVIDERS)) {
-    if (def.only === "bridge") { if (helloCache && (!def.needsAws || helloCache.aws.ok)) r.add(def.id); continue; }
-    if (key(def.id) && (def.cors !== false || helloCache)) r.add(def.id);
-    else if (helloCache && helloCache.keys[def.keyName || def.id]) r.add(def.id);
-  }
-  ready = r;
-  await discover(r, helloCache).catch((e) => console.warn(e));
-  ev.emit("ai-setup");
-  return r;
+let ready = new Set(), busy = null;
+/** Look again at which providers are connected, and what they offer. */
+export function refresh() {
+  if (busy) return busy;
+  busy = (async () => {
+    const r = new Set();
+    for (const def of Object.values(PROVIDERS)) {
+      if (def.aws) { if (AWS.connection()) r.add(def.id); continue; }
+      if (key(def.id)) r.add(def.id);
+    }
+    ready = r;
+    await discover(r).catch((e) => console.warn(e));
+    ev.emit("ai-setup");
+    return r;
+  })().finally(() => { busy = null; });
+  return busy;
 }
 export const isReady = (provider) => ready.has(provider);
-export const bridgeState = () => helloCache;
 /** Models of a kind ("video", "image", "speech", "chat") whose provider is set up, best first. */
 export function available(kind, need = {}) {
-  return MODELS.filter((m) => m.kind === kind && ready.has(m.provider) && Object.entries(need).every(([k, v]) => !v || (m.caps && m.caps[k])));
+  return MODELS.filter((m) => m.kind === kind && !m.hidden && ready.has(m.provider) && Object.entries(need).every(([k, v]) => !v || (m.caps && m.caps[k])));
 }
 /** The model to use: the one asked for, else the user's last choice, else the first that can. */
 export function choose(kind, wanted, need = {}) {
@@ -51,7 +51,7 @@ export const remember = (kind, ref) => setPref("model." + kind, ref);
 /** For the assistant: what is set up, and what each model can do. */
 export function catalogue() {
   const can = (m) => Object.entries({ text: "text to " + m.kind, image: "start frame", endImage: "end frame", video: "video to video", extend: "extend", refs: "reference pictures", audio: "makes sound" }).filter(([k]) => m.caps && m.caps[k]).map(([, v]) => v);
-  const models = MODELS.filter((m) => ready.has(m.provider) && m.kind !== "chat").map((m) => ({ id: m.ref, label: `${PROVIDERS[m.provider].name} ${m.label}`, kind: m.kind, can: m.kind === "video" ? can(m) : [m.kind], durations: m.durations, ratios: m.ratios, price: m.priceText || null }));
+  const models = MODELS.filter((m) => ready.has(m.provider) && !m.hidden && m.kind !== "chat").map((m) => ({ id: m.ref, label: `${PROVIDERS[m.provider].name} ${m.label}`, kind: m.kind, can: m.kind === "video" ? can(m) : [m.kind], durations: m.durations, ratios: m.ratios, price: m.priceText || null }));
   const def = (k) => { try { return choose(k).ref; } catch (e) { return null; } };
   return { models, default_video: def("video"), default_image: def("image"), default_speech: def("speech") };
 }
