@@ -4,7 +4,7 @@ every translation (web/i18n/<lang>.json) must cover. Run it after changing texts
     python3 tools/extract_strings.py          # writes web/i18n/strings.json
     python3 tools/check_i18n.py               # then checks every language against it
 
-Texts come from web/index.html (text, title, aria-label, placeholder, alt) and from web/js/*.js:
+Texts come from web/index.html (text, title, aria-label, placeholder, alt) and from web/js/**/*.js:
 tr("…"), tf("…") (texts with {placeholders} become patterns), label: "…", Error("…"), and the
 label of [value, "Label"] pairs. User content (data-noi18n) is skipped."""
 import html.parser, json, pathlib, re
@@ -38,7 +38,7 @@ def js_strings(src):
     out = []
     lit = r'"((?:[^"\\\n]|\\.)*)"'
     for m in re.finditer(r'\b(?:tr|tf|t)\(\s*' + lit, src): out.append(m.group(1))
-    for m in re.finditer(r'\blabel:\s*' + lit, src): out.append(m.group(1))
+    for m in re.finditer(r'\b(?:label|blurb|priceNote):\s*' + lit, src): out.append(m.group(1))
     for m in re.finditer(r'\bError\(\s*' + lit, src): out.append(m.group(1))
     for m in re.finditer(r'\[\s*(?:"[^"\n]*"|\d+(?:\.\d+)?)\s*,\s*' + lit + r'\s*(?:,\s*' + lit + r'\s*)?\]', src):
         for g in (m.group(1), m.group(2)):
@@ -57,7 +57,7 @@ def js_strings(src):
 FONTS = {"Inter", "Montserrat", "Poppins", "Bebas Neue", "Anton", "Oswald", "Playfair Display", "Lora", "Roboto Mono", "Permanent Marker", "Caveat", "Lobster", "System"}
 texts = []
 p = Texts(); p.feed((WEB / "index.html").read_text()); texts += p.out
-for f in sorted((WEB / "js").glob("*.js")): texts += js_strings(f.read_text())
+for f in sorted((WEB / "js").rglob("*.js")): texts += js_strings(f.read_text())
 seen, strings, patterns = set(), [], []
 for s in texts:
     s = s.strip()

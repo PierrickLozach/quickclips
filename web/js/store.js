@@ -1,6 +1,6 @@
 /* Quickcli.ps - projects and their media kept in this browser (IndexedDB), so that work survives a
  * reload. Nothing is sent anywhere. */
-const DB = "quickclips", VER = 1;
+const DB = "quickclips", VER = 2;
 let dbp = null;
 function db() {
   if (!dbp) dbp = new Promise((res, rej) => {
@@ -9,6 +9,8 @@ function db() {
       const d = r.result;
       if (!d.objectStoreNames.contains("projects")) d.createObjectStore("projects", { keyPath: "id" });
       if (!d.objectStoreNames.contains("media")) d.createObjectStore("media", { keyPath: "id" });
+      // AI studio: generation jobs (prompt, inputs, the provider's job id, state)
+      if (!d.objectStoreNames.contains("jobs")) { const j = d.createObjectStore("jobs", { keyPath: "id" }); j.createIndex("project", "projectId"); }
     };
     r.onsuccess = () => res(r.result);
     r.onerror = () => rej(r.error);
@@ -48,6 +50,7 @@ export async function loadProject(id) {
 export async function deleteProject(id) {
   const p = await loadProject(id);
   await tx("projects", "readwrite", (s) => { s.delete(id); });
+  try { for (const j of await jobsOf(id)) await deleteJob(j.id); } catch (e) {}
   if (!p) return;
   const others = await tx("projects", "readonly", (s) => req(s.getAll()));
   const used = new Set(others.flatMap((o) => JSON.parse(o.json).media.map((m) => m.id)));
@@ -75,6 +78,11 @@ export const setThumbs = async (id, thumbs) => {
   const r = await tx("media", "readonly", (s) => req(s.get(id)));
   if (r) await tx("media", "readwrite", (s) => { s.put({ ...r, thumbs, thumbsV: 2 }); }).catch(() => {});
 };
+/* AI jobs */
+export const putJob = (job) => tx("jobs", "readwrite", (s) => { s.put(job); });
+export const getJob = (id) => tx("jobs", "readonly", (s) => req(s.get(id)));
+export const jobsOf = (projectId) => tx("jobs", "readonly", (s) => req(s.index("project").getAll(projectId)));
+export const deleteJob = (id) => tx("jobs", "readwrite", (s) => { s.delete(id); });
 export const deleteMedia = (id) => tx("media", "readwrite", (s) => { s.delete(id); });
 /** Media not used by any project (left by deleted clips). */
 export async function collect() {

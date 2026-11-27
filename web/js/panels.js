@@ -12,6 +12,7 @@ import { scriptToCues } from "./captions.js";
 import { icon, ICONS, toast, confirmBox } from "./ui.js";
 import { ensure } from "./fonts.js";
 import { pickColor, applyColor } from "./autocolor.js";
+import { draw as drawAI, initAI } from "./ai/panel.js";
 
 const $ = (s) => document.querySelector(s);
 let panel, tab = "media";
@@ -34,13 +35,14 @@ export function initPanels() {
   panel.addEventListener("dragleave", (e) => { if (!panel.contains(e.relatedTarget)) panel.classList.remove("over"); });
   panel.addEventListener("drop", (e) => { if (!e.dataTransfer.files.length) return; e.preventDefault(); panel.classList.remove("over"); S.actions.importFiles([...e.dataTransfer.files], { library: true }); });
   registerDrops();
+  initAI();
   draw();
 }
 export function showTab(name) { const b = document.querySelector(`#tabs button[data-tab="${name}"]`); if (b && tab !== name) b.click(); }
 
 function draw() {
   panel.replaceChildren();
-  ({ media, text, captions, elements, transitions, effects })[tab]();
+  ({ media, text, captions, elements, transitions, effects, ai: () => drawAI(panel) })[tab]();
 }
 
 /* ---------------------------------------------------------------- media */

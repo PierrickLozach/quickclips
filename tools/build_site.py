@@ -131,6 +131,13 @@ shutil.copytree(WEB, PUB / "app", ignore=shutil.ignore_patterns("package.json", 
 shutil.copytree(PAGES / "assets", PUB / "assets", ignore=shutil.ignore_patterns(".DS_Store"))
 shutil.copy(ROOT / "LICENSE", PUB / "app" / "LICENSE.txt")
 shutil.copy(ROOT / "NOTICE", PUB / "app" / "NOTICE.txt")
+# the AI bridge, to download (its code, without its dependencies: npm install gets them)
+import zipfile
+(PUB / "bridge").mkdir(exist_ok=True)
+with zipfile.ZipFile(PUB / "bridge" / "quickclips-bridge.zip", "w", zipfile.ZIP_DEFLATED) as z:
+    for name in ["bridge.mjs", "package.json", "package-lock.json", "README.md"]:
+        z.write(ROOT / "bridge" / name, name)
+    z.write(ROOT / "LICENSE", "LICENSE")
 # icons: the SVG logo, and a PNG of it for browsers, the manifest and structured data
 shutil.copy(WEB / "icon.svg", PUB / "assets" / "favicon.svg")
 if (SITE / "pages" / "icon.png").exists(): shutil.copy(SITE / "pages" / "icon.png", PUB / "icon.png")
@@ -292,8 +299,12 @@ today = datetime.date.today().isoformat()
 # pictures and fonts made in the page, the microphone for voice-overs. It connects to no other site.
 SITE_CSP = ("default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; media-src 'self'; "
             "connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
+# AI studio: the page reaches only the AI providers the user sets up (with their own key), the
+# Quickcli.ps bridge on their own computer, and the files those providers return.
+AI_CONNECT = ("https://generativelanguage.googleapis.com https://api.openai.com https://api.anthropic.com https://queue.fal.run "
+              "https://rest.fal.ai https://*.fal.media https://*.fal.run http://127.0.0.1:* http://localhost:*")
 APP_CSP = ("default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self'; img-src 'self' data: blob:; "
-           "media-src 'self' data: blob:; font-src 'self' data: blob:; connect-src 'self' data: blob:; object-src 'none'; base-uri 'none'; "
+           f"media-src 'self' data: blob:; font-src 'self' data: blob:; connect-src 'self' data: blob: {AI_CONNECT}; object-src 'none'; base-uri 'none'; "
            "form-action 'none'; frame-ancestors 'none'")
 common = ("  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: DENY\n"
           "  Strict-Transport-Security: max-age=63072000; includeSubDomains\n"

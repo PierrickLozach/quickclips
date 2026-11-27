@@ -117,6 +117,7 @@ async function openStored(id) {
   const missing = [];
   await Promise.all(p.media.map(async (m) => {
     const rec = await store.getMedia(m.id);
+    if (!rec && m.pending) return;                       // an AI result still being made
     if (!rec) { missing.push(m.name); S.missing.add(m.id); return; }
     if (rec.peaks) m.peaks = null;
     const e = await S.pool.add(m, rec.blob).catch(() => null);
@@ -126,6 +127,7 @@ async function openStored(id) {
     prepare(m, e, !rec.peaks);
   }));
   ev.emit("media"); S.requestRender();
+  if (S.ai) S.ai.opened();
   if (missing.length) toast(tf("Some files of this video are missing in this browser: {list}", { list: missing.join(", ") }), { err: true });
   return true;
 }
@@ -258,6 +260,15 @@ async function openProjectFiles(files) {
 /* ---------------------------------------------------------------- editing actions */
 let clipboard = null;
 const actions = {
+  /** A media file made elsewhere (AI result): kept, put in the pool, film strip and waveform made. */
+  async adoptMedia(info, blob) {
+    try { await store.putMedia(info.id, blob); } catch (e) { toast(tr("This browser has no room left to keep this file: it is used now but will be missing after a reload."), { err: true }); }
+    S.missing.delete(info.id);
+    const e = await S.pool.add(info, blob);
+    prepare(info, e);
+    return e;
+  },
+  probe,
   importFiles, play, pause,
   importSubtitles(into) { const i = $("#fileSubs"); i.onchange = () => { const f = i.files[0]; i.value = ""; if (f) importSubtitleFile(f, into); }; i.click(); },
   split() {
@@ -558,6 +569,7 @@ function bindStart() {
     importFiles(f, o);
   };
   $("#openProject").onclick = () => $("#fileProject").click();
+  $("#startAI").onclick = async () => { await newVideo(SIZES[0]); S.openAI && S.openAI("none"); };
   const drop = $("#drop");
   drop.addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.add("over"); });
   drop.addEventListener("dragleave", () => drop.classList.remove("over"));
@@ -599,6 +611,8 @@ async function saveFile() {
 
 const RES = [[0, "Same as the video"], [2160, "4K (2160p)"], [1440, "1440p"], [1080, "Full HD (1080p)"], [720, "HD (720p)"], [480, "480p"], [360, "360p"]];
 async function openExport() {
+  const waiting = S.p.media.filter((m) => m.pending && !m.failed);
+  if (waiting.length && !(await confirmBox(tr("AI clips are still being made"), tf("{n} AI clips are not ready yet: they would be black in the export. Export anyway?", { n: waiting.length }), tr("Export anyway")))) return;
   if (!S.p.clips.length) return;
   if (S.playing) pause();
   const caps = await capabilities(S.p.width, S.p.height);

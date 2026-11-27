@@ -216,6 +216,8 @@ export function loadState(c) {
   const p = S.p, m = mediaOf(p, c);
   if (c.type === "video" || c.type === "image" || c.type === "audio") {
     if (!m) return null;
+    if (m.failed) return "failed";
+    if (m.pending) return "loading";
     if (S.missing.has(m.id)) return "missing";
     const e = S.pool.get(m.id);
     if (!e) return "loading";
@@ -233,7 +235,9 @@ export function markLoading() {
     const st = c ? loadState(c) : null;
     if (st === "loading" && (c.type === "text" || c.type === "captions")) ensureFont(c.font, c.weight);
     el.classList.toggle("loading", st === "loading");
-    el.classList.toggle("missing", st === "missing");
+    el.classList.toggle("missing", st === "missing" || st === "failed");
+    const m = c && mediaOf(S.p, c);
+    el.classList.toggle("ai-wait", !!(m && m.pending && !m.failed));
     let sp = el.querySelector(".spin");
     if (st && !sp) {
       sp = h("span.spin", { role: "status" });
@@ -241,7 +245,10 @@ export function markLoading() {
     }
     if (sp) {
       if (!st) sp.remove();
-      else { const t = st === "missing" ? tr("This file is missing in this browser: add it again") : tr("Loading…"); sp.title = t; sp.setAttribute("aria-label", t); }
+      else {
+        const t = st === "failed" ? m.failed : st === "missing" ? tr("This file is missing in this browser: add it again") : m && m.pending ? tr("AI is making this clip…") : tr("Loading…");
+        sp.title = t; sp.setAttribute("aria-label", t);
+      }
     }
   }
 }
@@ -501,6 +508,10 @@ function onContext(e) {
   if (!S.sel.has(el.dataset.clip)) select(el.dataset.clip);
   const A = S.actions;
   menu(null, [
+    ...(S.openAI && selected().length === 1 && ["video", "image"].includes(selected()[0].type) ? [
+      { label: tr("Change with AI…"), onclick: () => S.openAI("change") },
+      { label: tr("Continue with AI…"), onclick: () => S.openAI("continue") },
+      "-"] : []),
     { label: tr("Split at the playhead"), onclick: A.split },
     { label: tr("Duplicate"), onclick: A.duplicate },
     { label: tr("Copy"), onclick: A.copy },

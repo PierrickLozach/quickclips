@@ -9,9 +9,9 @@ export function audible(p, c, pool) {
   if (c.muted) return false;
   const tr = trackOf(p, c);
   if (!tr || tr.muted) return false;
-  if (c.type === "audio") return true;
-  if (c.type !== "video") return false;
+  if (c.type !== "audio" && c.type !== "video") return false;
   const m = mediaOf(p, c);
+  if (c.type === "audio") return !!(m && (!pool || (pool.get(m.id) && pool.get(m.id).at)));     // an AI sound still being made has no file yet
   return !!(m && m.hasAudio && (!pool || (pool.get(m.id) && pool.get(m.id).at)));
 }
 

@@ -462,7 +462,21 @@
   "This colour already reads well here.": "הצבע הזה כבר קריא היטב כאן.",
   "Drag to move through the video": "יש לגרור כדי לנוע לאורך הסרטון",
   "Loading…": "טוען…",
-  "This file is missing in this browser: add it again": "הקובץ הזה חסר בדפדפן הזה: יש להוסיף אותו שוב"
+  "This file is missing in this browser: add it again": "הקובץ הזה חסר בדפדפן הזה: יש להוסיף אותו שוב",
+  "Gemini 3 Pro Image": "Gemini 3 Pro Image",
+  "Gemini 3.8 Flash TTS": "Gemini 3.8 Flash TTS",
+  "Gemini Omni Flash": "Gemini Omni Flash",
+  "Gen-4.5": "Gen-4.5",
+  "GPT Image 2.6 Flare": "GPT Image 2.6 Flare",
+  "GPT Image 2.6 Sunburst": "GPT Image 2.6 Sunburst",
+  "GPT-6.2 Astra": "GPT-6.2 Astra",
+  "Luma Ray 2": "Luma Ray 2",
+  "Nano Banana 2.1": "Nano Banana 2.1",
+  "Ray 3.2": "Ray 3.2",
+  "Seedance 2.5": "Seedance 2.5",
+  "Stable Diffusion 3.5 Large": "Stable Diffusion 3.5 Large",
+  "Stable Image Core": "Stable Image Core",
+  "Stable Image Ultra": "Stable Image Ultra"
  },
  "patterns": [
   [
