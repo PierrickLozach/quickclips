@@ -13,6 +13,21 @@ import datetime, hashlib, html, json, pathlib, re, shutil, subprocess, sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+# Amazon: only the Bedrock, Polly and STS hosts of the regions the editor offers (web/js/ai/aws.js REGIONS), never
+# "*.amazonaws.com", which would also let a script send data to anyone's S3 bucket or API (OWASP A02). The video
+# bucket (S3) is reached through the relay, which only reaches the editor's own quickclips-… buckets.
+def _aws_hosts():
+    src = (ROOT / "web" / "js" / "ai" / "aws.js").read_text(encoding="utf-8")
+    block = src[src.index("export const REGIONS"):]
+    block = block[:block.index("];")]
+    regions = re.findall(r'\["([a-z]{2}(?:-[a-z]+)+-\d)"', block)
+    if len(regions) < 10:
+        raise SystemExit("build: the AWS regions could not be read from web/js/ai/aws.js")
+    return " ".join(f"https://{svc}.{r}.amazonaws.com" for r in regions for svc in ("bedrock", "bedrock-runtime", "polly", "sts"))
+AI_HOSTS = (" https://generativelanguage.googleapis.com https://api.openai.com https://api.anthropic.com "
+            "https://agents.lumalabs.ai https://queue.fal.run https://rest.fal.ai https://*.fal.media")
+def _csp_meta():
+    return "connect-src 'self' data: blob: " + _aws_hosts() + AI_HOSTS
 WEB, SITE = ROOT / "web", ROOT / "site"
 PUB, PAGES, I18N = SITE / "public", SITE / "pages", SITE / "i18n"
 
@@ -249,6 +264,10 @@ _ld = {"@context": "https://schema.org", "@type": "WebApplication", "@id": cfg["
        "screenshot": cfg["url"] + "/assets/editor.webp", "license": cfg["url"] + "/app/LICENSE.txt"}
 assert "</head>" in _h and "application/ld+json" not in _h
 _h = _h.replace("</head>", f'<link rel="canonical" href="{cfg["url"]}/app/">\n' + ld(_ld) + "</head>", 1)
+# a second policy, in the page itself: the browser applies both, so what the editor may reach is the exact list
+# below (the header line cannot hold it: Cloudflare ignores _headers lines over 2000 characters)
+assert '<meta charset="utf-8">' in _h
+_h = _h.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="' + html.escape(_csp_meta()) + '">', 1)
 _app.write_text(_h)
 
 # ---------------------------------------------------------------- site files
@@ -295,8 +314,8 @@ SITE_CSP = ("default-src 'self'; script-src 'self'; style-src 'self'; img-src 's
             "connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
 # AI studio: the page reaches only the AI providers the user connects (with their own keys) and the
 # files they return; Runway and Replicate, which refuse web pages, through the site's relay (same site).
-AI_CONNECT = ("https://*.amazonaws.com https://generativelanguage.googleapis.com https://api.openai.com https://api.anthropic.com "
-              "https://agents.lumalabs.ai https://queue.fal.run https://rest.fal.ai https://*.fal.media https://*.fal.run")
+# the header: short (one Cloudflare _headers line); the page's own <meta> policy narrows Amazon to the exact hosts
+AI_CONNECT = "https://*.amazonaws.com" + AI_HOSTS
 APP_CSP = ("default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self'; img-src 'self' data: blob:; "
            f"media-src 'self' data: blob:; font-src 'self' data: blob:; connect-src 'self' data: blob: {AI_CONNECT}; object-src 'none'; base-uri 'none'; "
            "form-action 'none'; frame-ancestors 'none'")

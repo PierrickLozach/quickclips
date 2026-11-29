@@ -6,7 +6,7 @@
  * Models say what they can do (caps), their options and prices, as documented by each provider
  * in late 2026. Notes on what is not confirmed are next to the code. */
 import { S } from "../state.js";
-import { aiError, key, call, callJSON, readJSON, download, toBase64, toDataURL, fromBase64, prefs, setPref } from "./net.js";
+import { aiError, key, call, callJSON, readJSON, download, toBase64, toDataURL, fromBase64, prefs, setPref, ownPath } from "./net.js";
 import * as AWS from "./aws.js";
 
 const j = (r) => readJSON(r);
@@ -112,7 +112,7 @@ const bedrockVideo = {
     }
     if (p.extra) Object.assign(modelInput, p.extra);
     const bucket = await AWS.videoBucket(region);
-    const r = await AWS.aws("bedrock-runtime", "/async-invoke", { method: "POST", region, ...AWS.json({ modelId: m.id, modelInput, clientRequestToken: crypto.randomUUID(), outputDataConfig: { s3OutputDataConfig: { s3Uri: `s3://${bucket}/quickclips/` } } }) });
+    const r = await AWS.aws("bedrock-runtime", "/async-invoke", { method: "POST", region, ...AWS.json({ modelId: m.id, modelInput, clientRequestToken: crypto.randomUUID(), outputDataConfig: { s3OutputDataConfig: { s3Uri: `s3://${bucket}/quickclips/`, bucketOwner: AWS.account() } } }) });
     return { id: r.invocationArn, region };
   },
   async check(job) {
@@ -338,7 +338,7 @@ const falRun = {
     return { id: r.request_id, status: r.status_url, response: r.response_url, cancelUrl: r.cancel_url };
   },
   async check(job) {
-    const def = PROVIDERS.fal, path = (u) => u.replace(def.base, "");
+    const def = PROVIDERS.fal, path = (u) => ownPath(def, u);
     const st = await callJSON(def, path(job.remote.status) + "?logs=0");
     if (st.status !== "COMPLETED") return { state: "running" };
     const r = await call(def, path(job.remote.response));
@@ -348,7 +348,7 @@ const falRun = {
     return url ? { state: "done", result: { url } } : { state: "failed", error: "fal answered without a file." };
   },
   fetch: (job, m, result) => download(result.url, PROVIDERS.fal),
-  cancel: (job) => job.remote.cancelUrl && call(PROVIDERS.fal, job.remote.cancelUrl.replace(PROVIDERS.fal.base, ""), { method: "PUT" }),
+  cancel: (job) => job.remote.cancelUrl && call(PROVIDERS.fal, ownPath(PROVIDERS.fal, job.remote.cancelUrl), { method: "PUT" }),
 };
 
 /* ------------------------------------------------------------------ Replicate (predictions API, through the relay) */

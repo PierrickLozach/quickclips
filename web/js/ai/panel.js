@@ -369,7 +369,7 @@ function awsCard() {
   const apiBox = h("div.ai-fields", { hidden: true }, field(tr("Bedrock API key"), apikey), help(tr("A Bedrock API key runs the assistant and pictures. Videos and voice-overs need an access key.")));
   let region = prefs()["aws.region"] || AWS.guessRegion();
   const reg = regionSelect(region, (v) => { region = v; setPref("aws.region", v); });
-  const rem = h("input", { type: "checkbox", checked: true });
+  const rem = h("input", { type: "checkbox", checked: false });
   const err = h("p.ai-err", { hidden: true, "data-noi18n": "" });
   const go = h("button.primary", { onclick: async () => {
     err.hidden = true;
@@ -421,7 +421,7 @@ function keyCard(def) {
     return card;
   }
   const inp = h("input", { type: "password", autocomplete: "off", placeholder: tr("API key"), "data-noi18n": "", "aria-label": tf("{name} API key", { name: def.name }) });
-  const rem = h("input", { type: "checkbox", checked: true });
+  const rem = h("input", { type: "checkbox", checked: false });
   const err = h("p.ai-err", { hidden: true, "data-noi18n": "" });
   const go = h("button.primary", { onclick: async () => {
     const v = inp.value.trim();
@@ -451,10 +451,6 @@ function customBox(def) {
     addCustomModel(def.id, { id: id.value.trim(), kind: kind.value, caps: { text: true, image: /image/.test(c.replace(/end image/, "")), endImage: /end/.test(c), video: /video/.test(c) } });
     studio.refresh(); toast(tr("Added."));
   } }, tr("Add"))), caps);
-  if (def.custom.base) {
-    const base = h("input", { value: prefs()["base." + def.id] || def.custom.base, "data-noi18n": "", "aria-label": tr("Server address") });
-    base.addEventListener("change", () => { setPref("base." + def.id, base.value.trim()); studio.refresh(); });
-    box.append(fieldRow(tr("Server address"), base));
-  }
+  // (no "server address" field: a key only ever goes to its provider's own address)
   return box;
 }

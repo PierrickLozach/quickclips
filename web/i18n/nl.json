@@ -691,7 +691,16 @@
   "South America (São Paulo)": "Zuid-Amerika (São Paulo)",
   "US East (N. Virginia)": "VS-Oost (Noord-Virginia)",
   "US East (Ohio)": "VS-Oost (Ohio)",
-  "US West (Oregon)": "VS-West (Oregon)"
+  "US West (Oregon)": "VS-West (Oregon)",
+  "The assistant wants to start a paid AI generation with your account:": "De assistent wil een betaalde AI-generatie met je account starten:",
+  "Start this AI generation?": "Deze AI-generatie starten?",
+  "Start all of this reply": "Alles in dit antwoord starten",
+  "Start it": "Starten",
+  "price not known": "prijs onbekend",
+  "This ZIP file is damaged.": "Dit ZIP-bestand is beschadigd.",
+  "This ZIP file is too large to open.": "Dit ZIP-bestand is te groot om te openen.",
+  "This ZIP file unpacks to far more than it holds: it was not opened.": "Dit ZIP-bestand pakt uit tot veel meer dan het bevat: het is niet geopend.",
+  "This project file is too large (20 MB at most).": "Dit projectbestand is te groot (maximaal 20 MB)."
  },
  "patterns": [
   [

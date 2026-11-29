@@ -21,6 +21,13 @@ r = await relay("https://quickclips-123456789012-us-west-2.s3.us-west-2.amazonaw
 ok(r.status === 403, `S3 DELETE is refused (${r.status})`);
 r = await relay("https://quickclips-123456789012-us-west-2.s3.us-west-2.amazonaws.com/x", { headers: { authorization: SIG, "x-amz-date": "20261127T000000Z", "x-amz-content-sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855" } });
 ok(r.status === 403 && /xml/.test(r.headers.get("content-type") || "") || r.status === 404 || r.status === 301, `a signed S3 request is forwarded to S3, which answers itself (${r.status} ${r.headers.get("content-type")})`);
+// only the S3 calls the editor makes (no bucket policy, ACL, deleting, other settings)
+for (const [m, q] of [["PUT", "?policy="], ["GET", "?acl="], ["PUT", "?acl="], ["DELETE", ""], ["GET", "?policy="], ["PUT", "?versioning="], ["POST", "?delete="]]) {
+  r = await relay("https://quickclips-123456789012-us-west-2.s3.us-west-2.amazonaws.com/" + q, { method: m, headers: { authorization: SIG } });
+  ok(r.status === 403, `S3 ${m} /${q} is refused (${r.status})`);
+}
+r = await relay("https://user:pw@api.replicate.com/v1/account");
+ok(r.status === 403, `an address with a user name is refused (${r.status})`);
 r = await relay("https://api.replicate.com/v1/account", { headers: { authorization: "Bearer r8_not_a_real_key" } });
 ok(r.status === 401, `Replicate requests are forwarded with the key (Replicate answers ${r.status} to a fake key)`);
 r = await relay("https://api.dev.runwayml.com/v1/organization", { headers: { authorization: "Bearer not_a_real_key", "x-runway-version": "2024-11-06" } });

@@ -691,7 +691,16 @@
   "South America (São Paulo)": "南美洲（圣保罗）",
   "US East (N. Virginia)": "美国东部（弗吉尼亚北部）",
   "US East (Ohio)": "美国东部（俄亥俄）",
-  "US West (Oregon)": "美国西部（俄勒冈）"
+  "US West (Oregon)": "美国西部（俄勒冈）",
+  "The assistant wants to start a paid AI generation with your account:": "助手想用您的账户启动一项付费 AI 生成：",
+  "Start this AI generation?": "要启动这项 AI 生成吗？",
+  "Start all of this reply": "启动本次回复中的全部",
+  "Start it": "启动",
+  "price not known": "价格未知",
+  "This ZIP file is damaged.": "此 ZIP 文件已损坏。",
+  "This ZIP file is too large to open.": "此 ZIP 文件太大，无法打开。",
+  "This ZIP file unpacks to far more than it holds: it was not opened.": "此 ZIP 文件解压后远大于其本身：未打开。",
+  "This project file is too large (20 MB at most).": "此项目文件太大（最多 20 MB）。"
  },
  "patterns": [
   [

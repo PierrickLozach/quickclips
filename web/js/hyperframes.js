@@ -11,12 +11,15 @@
  * <video>, <audio>, <img> and text elements become clips; their place and look are read from the
  * page's own CSS. Animations written in JavaScript are not run (they are listed as not imported). */
 import { newProject, newClip, placeClip, newTrack, end, duration as projectDuration, mediaOf } from "./model.js";
-import { ANIMS } from "./frame.js";
+import { ANIMS, TRANSITIONS } from "./frame.js";
+import { cleanProject } from "./sanitize.js";
 import { escapeHtml, GSAP_EASE, safeName, uid } from "./util.js";
 import { makeZip, readZip } from "./zip.js";
 import { families, SYSTEM } from "./fonts.js";
 
 const GSAP = "https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js";
+// the exported page runs GSAP from the CDN only if it is exactly this file (Subresource Integrity, OWASP A08)
+const GSAP_SRI = "sha384-XmJ9SoHtVOHoQUcKvFAzVXwdkKo1Ie3bhmSoIAkcdsHGaIrVJIkmozyq0FJeb/Ly";
 const r3 = (n) => Math.round(n * 1000) / 1000;
 const px = (n) => `${Math.round(n * 100) / 100}px`;
 
@@ -65,7 +68,9 @@ const SHAPE_CLIP = {
 };
 
 /** The composition's HTML and the files it needs: {html, files: [{name, media}], fonts: [family]} */
-export function toComposition(p) {
+export function toComposition(p0) {
+  // written into HTML, CSS and a script: only safe values (a project may come from an imported file or the AI)
+  const p = cleanProject(p0, { TRANSITIONS, ANIMS });
   const W = p.width, H = p.height, D = r3(Math.max(0.04, projectDuration(p)));
   const tracks = p.tracks;
   const els = [], tl = [], setup = [], fonts = new Set(), files = new Map(), notes = [];
@@ -158,7 +163,7 @@ export function toComposition(p) {
     } else if (/^(slide|push)-/.test(t)) {
       const dir = { left: [W, 0], right: [-W, 0], up: [0, H], down: [0, -H] }[t.split("-")[1]];
       tl.push(`tl.from(${JSON.stringify(sel)}, { x: ${dir[0]}, y: ${dir[1]}, duration: ${d}, ease: "power2.inOut", immediateRender: false }, ${at});`);
-    } else tl.push(`tl.fromTo(${JSON.stringify(sel)}, { opacity: 0 }, { opacity: ${r3(c.opacity)}, duration: ${d}, ease: "power2.inOut", immediateRender: false }, ${at}); // ${t}`);
+    } else tl.push(`tl.fromTo(${JSON.stringify(sel)}, { opacity: 0 }, { opacity: ${r3(c.opacity)}, duration: ${d}, ease: "power2.inOut", immediateRender: false }, ${at}); // ${String(t).replace(/[^\w-]/g, "")}`);
   }
   const fontFaces = [...fonts].filter((f) => !SYSTEM[f] && families().includes(f));
   const html = `<!doctype html>
@@ -169,7 +174,7 @@ export function toComposition(p) {
 <!-- Made with Quickcli.ps, a video editor that runs in the browser. This is a HyperFrames composition:
      preview it with "npx hyperframes preview" and render it with "npx hyperframes render"
      (https://github.com/heygen-com/hyperframes). -->
-<script src="${GSAP}"></script>
+<script src="${GSAP}" integrity="${GSAP_SRI}" crossorigin="anonymous"></script>
 <style>
 * { margin: 0; padding: 0; box-sizing: border-box; }
 html, body { width: ${W}px; height: ${H}px; overflow: hidden; background: ${p.background}; }
@@ -306,8 +311,11 @@ export async function importFiles(files) {
       entries.find((e) => e.name.split("/").pop() === clean.split("/").pop()) || null;
   };
   if (/quickclips\.json$/i.test(main.name)) {
-    const p = JSON.parse(await main.blob.text());
-    if (p.format !== "quickclips") throw new Error("This file is not a Quickcli.ps project.");
+    if (main.blob.size > 20 * 1024 * 1024) throw new Error("This project file is too large (20 MB at most).");
+    const raw = JSON.parse(await main.blob.text());
+    if (!raw || raw.format !== "quickclips") throw new Error("This file is not a Quickcli.ps project.");
+    // a project made somewhere else: its values are checked before they are used (OWASP A08, ASI05)
+    const p = cleanProject(raw, { TRANSITIONS, ANIMS });
     const blobs = new Map(), skipped = [];
     for (const m of p.media) {
       const e = find(m.file) || find(m.name);
@@ -358,18 +366,26 @@ export async function importComposition(html, find) {
   const shadow = host.attachShadow({ mode: "open" });
   try {
     const sheet = new CSSStyleSheet();
-    sheet.replaceSync(css.replace(/@import[^;]+;/g, "").replace(/\bhtml\b|\bbody\b/g, ":host"));
+    // the page's html/body rules apply to a box of its own inside the shadow tree, never to the hidden host
+    // (a :host rule with !important would win over the host's own style and could show it over the editor)
+    sheet.replaceSync(css.replace(/@import[^;]+;/g, "").replace(/:host(-context)?(\([^)]*\))?/g, ".qc-page").replace(/\bhtml\b|\bbody\b/g, ".qc-page"));
     shadow.adoptedStyleSheets = [sheet];
   } catch (e) { skipped.push("the page's styles could not be read"); }
   const copy = root.cloneNode(true);
-  copy.querySelectorAll("script, link, iframe, object, embed").forEach((x) => x.remove());
+  // nothing that can act: scripts, frames, plug-ins, page refreshes, a base address, forms, SVG animation
+  copy.querySelectorAll("script, link, iframe, frame, object, embed, meta, base, form, input, button, textarea, select, portal, animate, set, animateMotion, animateTransform, foreignObject").forEach((x) => x.remove());
+  for (const el of copy.querySelectorAll("*")) for (const a of [...el.attributes]) if (/^(href|xlink:href|srcset|poster|action|formaction|background|ping)$/i.test(a.name)) el.removeAttribute(a.name);
   // inline styles through the CSSOM (allowed by the editor's security policy, unlike style="" in HTML)
   const styled = [];
   for (const el of [copy, ...copy.querySelectorAll("[style]")]) { if (el.hasAttribute("style")) { styled.push([el, el.getAttribute("style")]); el.removeAttribute("style"); } }
   for (const el of copy.querySelectorAll("[src]")) { el.setAttribute("data-qc-src", el.getAttribute("src")); el.removeAttribute("src"); }
   for (const el of copy.querySelectorAll("*")) for (const a of [...el.attributes]) if (/^on/i.test(a.name)) el.removeAttribute(a.name);
   const live = document.importNode(copy, true);
-  shadow.append(live);
+  const page = document.createElement("div");
+  page.className = "qc-page";
+  page.style.cssText = `position:relative;width:${W}px;height:${H}px;overflow:hidden`;
+  page.append(live);
+  shadow.append(page);
   // map copies to live nodes by order (the same tree)
   const flat = (n) => [n, ...n.querySelectorAll("*")];
   const lc = flat(copy), ll = flat(live);

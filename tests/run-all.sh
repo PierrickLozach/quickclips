@@ -21,8 +21,9 @@ echo "== text visibility, auto colour, sliders (3 browsers)"; QC_APP=http://127.
 echo "== scrubbing: frames and sound follow the playhead (3 browsers)"; QC_APP=http://127.0.0.1:8787/app/ node scrub.pw.mjs all > /tmp/qc-scrub.log 2>&1 || { cat /tmp/qc-scrub.log; exit 1; }
 echo "== loading spinners (3 browsers)"; QC_APP=http://127.0.0.1:8787/app/ node loading.pw.mjs all > /tmp/qc-load.log 2>&1 || { cat /tmp/qc-load.log; exit 1; }
 echo "== AI studio, simulated providers (3 browsers)"; QC_APP=http://127.0.0.1:8787/app/ node ai.pw.mjs all > /tmp/qc-ai.log 2>&1 || { cat /tmp/qc-ai.log; exit 1; }
-echo "== relay"; (cd .. && node tests/relay.test.mjs | tail -1)
-echo "== AWS signing"; (cd .. && node tests/aws-sign.test.mjs | tail -1)
+echo "== relay"; (cd ../.. && node tests/relay.test.mjs | tail -1)
+echo "== imported projects made safe"; (cd ../.. && node tests/sanitize.test.mjs | tail -1)
+echo "== AWS signing"; (cd ../.. && node tests/aws-sign.test.mjs | tail -1)
 echo "== phone layout"; node phone.pw.mjs all | grep -E "==|FAIL" || true; node phone.pw.mjs all > /dev/null
 echo "== website (3 browsers)"; node site.pw.mjs all | tail -3
 echo "== offline: network cut after one visit (3 browsers)"

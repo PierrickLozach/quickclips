@@ -691,7 +691,16 @@
   "South America (São Paulo)": "أمريكا الجنوبية (ساو باولو)",
   "US East (N. Virginia)": "شرق الولايات المتحدة (شمال فرجينيا)",
   "US East (Ohio)": "شرق الولايات المتحدة (أوهايو)",
-  "US West (Oregon)": "غرب الولايات المتحدة (أوريغون)"
+  "US West (Oregon)": "غرب الولايات المتحدة (أوريغون)",
+  "The assistant wants to start a paid AI generation with your account:": "يريد المساعد بدء توليد مدفوع بالذكاء الاصطناعي بحسابك:",
+  "Start this AI generation?": "هل تبدأ هذا التوليد بالذكاء الاصطناعي؟",
+  "Start all of this reply": "ابدأ كل ما في هذا الرد",
+  "Start it": "ابدأ",
+  "price not known": "السعر غير معروف",
+  "This ZIP file is damaged.": "ملف ZIP هذا تالف.",
+  "This ZIP file is too large to open.": "ملف ZIP هذا أكبر من أن يُفتح.",
+  "This ZIP file unpacks to far more than it holds: it was not opened.": "يُفك ضغط ملف ZIP هذا إلى أكثر بكثير مما يحتويه: لم يُفتح.",
+  "This project file is too large (20 MB at most).": "ملف المشروع هذا كبير جدًا (20 ميغابايت على الأكثر)."
  },
  "patterns": [
   [

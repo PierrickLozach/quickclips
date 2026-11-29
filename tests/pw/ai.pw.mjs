@@ -76,10 +76,14 @@ for (const [label, launch] of Object.entries(engines)) {
     const req = route.request();
     if (req.method() === "OPTIONS") return route.fulfill({ status: 204, headers: cors });
     if (/\/v1\/models/.test(req.url())) return route.fulfill({ status: 200, headers: cors, contentType: "application/json", body: JSON.stringify({ data: [] }) });
-    const body = JSON.parse(req.postData()); O.calls++; O.last = body;
-    const hasOutput = body.input.some((i) => i.type === "function_call_output");
-    const out = hasOutput ? [{ type: "message", role: "assistant", content: [{ type: "output_text", text: "Added the title." }] }]
-      : [{ type: "function_call", call_id: "call_1", name: "add_text", arguments: JSON.stringify({ text: "Made by the assistant", start: 0.5, duration: 2, color: "#ffffff" }) }];
+    const body = JSON.parse(req.postData()); O.calls++; O.last = body; O.sys = String(body.instructions || "");
+    const hasOutput = body.input.some((i) => i.type === "function_call_output" && i.call_id === (O.mode ? "call_" + O.mode : "call_1"));
+    const call = O.mode === "paid" ? { name: "generate_video", arguments: { prompt: "A drone shot over the sea", duration: 5 } }
+      : O.mode === "bad" ? { name: "update_clip", arguments: { clip_id: O.clipId, changes: { scale: 1e9, color: "red;background:url(x)", opacity: "lots", fx: { blur: 1e9, evil: 5 } } } }
+      : { name: "add_text", arguments: { text: "Made by the assistant", start: 0.5, duration: 2, color: "#ffffff" } };
+    if (hasOutput) O.result = body.input.filter((i) => i.type === "function_call_output").pop();
+    const out = hasOutput ? [{ type: "message", role: "assistant", content: [{ type: "output_text", text: O.mode ? "Done (" + O.mode + ")." : "Added the title." }] }]
+      : [{ type: "function_call", call_id: O.mode ? "call_" + O.mode : "call_1", name: call.name, arguments: JSON.stringify(call.arguments) }];
     return route.fulfill({ status: 200, headers: cors, contentType: "application/json", body: JSON.stringify({ output: out }) });
   });
   // Amazon Web Services (simulated): what the editor asks, signed with SigV4 in the page
@@ -112,8 +116,13 @@ for (const [label, launch] of Object.entries(engines)) {
   await ctx.route("**/api/relay?**", async (route) => {
     const req = route.request(), target = new URL(new URL(req.url()).searchParams.get("url"));
     const auth = req.headers().authorization || "";
-    B.relayed.push({ method: req.method(), url: target.toString(), signed: /^AWS4-HMAC-SHA256 /.test(auth), secret: auth.includes("testsecret") || JSON.stringify(req.headers()).includes("testsecret") });
+    const owner = req.headers()["x-amz-expected-bucket-owner"];
+    B.relayed.push({ method: req.method(), url: target.toString(), signed: /^AWS4-HMAC-SHA256 /.test(auth), secret: auth.includes("testsecret") || JSON.stringify(req.headers()).includes("testsecret"), owner,
+      create: req.method() === "PUT" && target.pathname === "/" && !target.search });
     if (req.method() === "HEAD") return route.fulfill({ status: 404, body: "" });
+    // the video's folder and file: S3 is reached through the relay only (the editor's policy allows no S3 host)
+    if (target.searchParams.get("list-type") === "2") { B.listPrefix = target.searchParams.get("prefix"); return route.fulfill({ status: 200, contentType: "application/xml", body: `<ListBucketResult><Contents><Key>${B.listPrefix}output.mp4</Key></Contents></ListBucketResult>` }); }
+    if (target.pathname.endsWith("/output.mp4")) return route.fulfill({ status: 200, contentType: "video/mp4", body: MP4 });
     return route.fulfill({ status: 200, body: "" });
   });
 
@@ -138,11 +147,14 @@ for (const [label, launch] of Object.entries(engines)) {
     await card.locator('input[type="password"]').fill("test-google-key");
     await card.locator('button:has-text("Connect")').click();
     await page.waitForTimeout(600);
+    // by default a key is kept for this tab only, never on the device (OWASP A04)
+    ok(!(await page.evaluate(() => localStorage.getItem("qc.ai.keys") || "")).includes("test-google-key") && (await page.evaluate(() => sessionStorage.getItem("qc.ai.keys") || "")).includes("test-google-key"), "a key is kept for this tab only unless the user asks to keep it on the device");
     // Amazon Bedrock: access key, region Paris, Connect
     const aws = page.locator(".ai-card.aws");
     await aws.locator('.ai-field:has-text("Access key ID") input').fill("AKIATESTKEY");
     await aws.locator('.ai-field:has-text("Secret access key") input').fill("testsecret0123456789testsecret0123456789");
     await aws.locator('select[aria-label="Region"]').selectOption("eu-west-3");
+    await aws.locator('label.check input[type="checkbox"]').check();          // keep it on this device (the job must survive a reload)
     await aws.locator('button:has-text("Connect")').click();
     await page.waitForSelector(".ai-card.aws .ai-caps", { timeout: 15000 });
     const capsText = (await page.locator(".ai-card.aws .ai-caps").innerText()).replace(/\n/g, " ");
@@ -287,6 +299,7 @@ for (const [label, launch] of Object.entries(engines)) {
     ok(B.start.outputDataConfig.s3OutputDataConfig.s3Uri === "s3://quickclips-123456789012-us-west-2/quickclips/", `written to the account's video bucket (${B.start.outputDataConfig.s3OutputDataConfig.s3Uri})`);
     const setup = B.relayed.map((r) => r.method + " " + new URL(r.url).search);
     ok(B.relayed.length >= 4 && B.relayed.every((r) => r.signed && !r.secret && /quickclips-123456789012-us-west-2\.s3\.us-west-2/.test(r.url)) && setup.some((x) => /cors/.test(x)) && setup.some((x) => /lifecycle/.test(x)), `the bucket was set up through the relay, signed, without the secret (${setup.join(", ")})`);
+    ok(B.relayed.filter((r) => !r.create).every((r) => r.owner === "123456789012") && B.start.outputDataConfig.s3OutputDataConfig.bucketOwner === "123456789012", `every S3 call names the bucket's owner, and so does Bedrock's output (${B.relayed.map((r) => r.owner || "-").join(",")})`);
     ok(B.getPath === "/async-invoke/" + encodeURIComponent("arn:aws:bedrock:us-west-2:123456789012:async-invoke/abc123def456") && B.listPrefix === "quickclips/abc123def456/", `the job is followed and its video read from its own folder (${B.listPrefix})`);
 
     // 8. the assistant (OpenAI Responses) edits the video; one Undo takes it back
@@ -310,6 +323,26 @@ for (const [label, launch] of Object.entries(engines)) {
     await page.click("#btnUndo");
     await page.waitForTimeout(400);
     ok((await clips()).filter((c) => c.type === "text").length === nText, "one Undo takes back the assistant's reply");
+
+    // 9. the project's texts never go into the system prompt (they are data, returned by get_timeline)
+    const named = await S(() => window.QC.p.clips.map((c) => ({ name: c.name })).find((c) => c.name && c.name.length > 4));
+    ok(named && O.sys.length > 100 && !O.sys.includes(named.name), `clip names are not in the system prompt (${named && named.name})`);
+    // 10. a paid generation asked by the assistant waits for the user; Cancel starts nothing (OWASP LLM10, ASI09)
+    O.mode = "paid";
+    const jobs0 = F.submit.length;
+    await page.fill(".ai-body textarea.ai-prompt", "Make a video of the sea");
+    await page.keyboard.press("Enter");
+    ok(await waitFor(() => [...document.querySelectorAll("dialog[open]")].some((d) => /Start this AI generation/.test(d.textContent) && /drone shot over the sea/.test(d.textContent)), 15000), "the assistant's paid generation asks the user first, showing the prompt");
+    await page.click('dialog[open] button:has-text("Cancel")');
+    ok(await waitFor(() => [...document.querySelectorAll(".ai-chat .msg.a")].some((e) => /Done \(paid\)/.test(e.textContent)), 15000), "after Cancel the assistant answers");
+    ok(F.submit.length === jobs0 && /did not start/.test(JSON.stringify(O.result || {})), `Cancel: nothing was sent to the provider (${F.submit.length - jobs0} jobs)`);
+    // 11. values from the model are checked: a huge scale is bounded, a colour that is not one is refused, unknown effects dropped
+    O.mode = "bad"; O.clipId = (await clips()).find((c) => c.type === "video" || c.type === "image").id;
+    await page.fill(".ai-body textarea.ai-prompt", "Make it bigger");
+    await page.keyboard.press("Enter");
+    ok(await waitFor(() => [...document.querySelectorAll(".ai-chat .msg.a")].some((e) => /Done \(bad\)/.test(e.textContent)), 15000), "the assistant answers");
+    const cb = await S((id) => { const c = window.QC.p.clips.find((x) => x.id === id); return { scale: c.scale, color: c.color, fx: c.fx, opacity: c.opacity }; }, O.clipId);
+    ok(cb.scale === 20 && cb.color !== "red;background:url(x)" && !(cb.fx && "evil" in cb.fx) && (!cb.fx || cb.fx.blur <= 1000) && cb.opacity !== "lots", `tool values are checked (scale ${cb.scale}, fx ${JSON.stringify(cb.fx)})`);
     ok(errors.length === 0, `no page errors (${errors.join(" | ")})`);
   } catch (e) { ok(false, "exception: " + e.message.split("\n")[0]); }
   console.log(`== ${label}\n` + log.join("\n"));

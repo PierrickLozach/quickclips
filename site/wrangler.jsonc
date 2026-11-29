@@ -18,5 +18,7 @@
     "not_found_handling": "404-page",
     "html_handling": "auto-trailing-slash"
   },
+  // per visitor (IP): at most 120 relay requests a minute (OWASP A06; a job is polled every few seconds)
+  "ratelimits": [ { "name": "RL_RELAY", "namespace_id": "2001", "simple": { "limit": 120, "period": 60 } } ],
   "observability": { "enabled": false }
 }

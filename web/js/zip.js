@@ -48,6 +48,14 @@ export async function makeZip(files) {
   return new Blob([...parts, ...central, e.buffer], { type: "application/zip" });
 }
 
+// a ZIP from someone else is read with limits (OWASP A04/A10): a small file cannot unpack to gigabytes
+export const ZIP_LIMITS = { entries: 5000, total: 8 * 1024 ** 3, ratio: 200 };
+/** Unpacks a deflated entry, stopping once it is far bigger than it should be (a ZIP bomb). */
+async function inflate(data, limit) {
+  let n = 0;
+  const count = new TransformStream({ transform(chunk, ctl) { n += chunk.byteLength; if (n > limit) ctl.error(new Error("This ZIP file unpacks to far more than it holds: it was not opened.")); else ctl.enqueue(chunk); } });
+  return new Response(data.stream().pipeThrough(new DecompressionStream("deflate-raw")).pipeThrough(count)).blob();
+}
 /** Blob -> [{name, blob}] (stored or deflated entries). */
 export async function readZip(blob) {
   const tail = new DataView(await blob.slice(Math.max(0, blob.size - 65557)).arrayBuffer());
@@ -55,20 +63,27 @@ export async function readZip(blob) {
   for (let i = tail.byteLength - 22; i >= 0; i--) if (tail.getUint32(i, true) === 0x06054b50) { eo = i; break; }
   if (eo < 0) throw new Error("This is not a ZIP file.");
   const n = tail.getUint16(eo + 10, true), csize = tail.getUint32(eo + 12, true), coff = tail.getUint32(eo + 16, true);
+  if (n > ZIP_LIMITS.entries) throw new Error(`This ZIP file holds more than ${ZIP_LIMITS.entries} files: it was not opened.`);
+  if (coff + csize > blob.size) throw new Error("This ZIP file is damaged.");
+  let total = 0;
   const cd = new DataView(await blob.slice(coff, coff + csize).arrayBuffer());
   const out = [];
   let p = 0;
   for (let i = 0; i < n; i++) {
     if (cd.getUint32(p, true) !== 0x02014b50) break;
-    const method = cd.getUint16(p + 10, true), comp = cd.getUint32(p + 20, true);
+    const method = cd.getUint16(p + 10, true), comp = cd.getUint32(p + 20, true), size = cd.getUint32(p + 24, true);
     const nl = cd.getUint16(p + 28, true), xl = cd.getUint16(p + 30, true), cl = cd.getUint16(p + 32, true), lo = cd.getUint32(p + 42, true);
     const name = new TextDecoder().decode(new Uint8Array(cd.buffer, cd.byteOffset + p + 46, nl));
     p += 46 + nl + xl + cl;
     if (name.endsWith("/")) continue;
     const lh = new DataView(await blob.slice(lo, lo + 30).arrayBuffer());
     const start = lo + 30 + lh.getUint16(26, true) + lh.getUint16(28, true);
+    if (start + comp > blob.size) throw new Error("This ZIP file is damaged.");
     let data = blob.slice(start, start + comp);
-    if (method === 8) data = await new Response(data.stream().pipeThrough(new DecompressionStream("deflate-raw"))).blob();
+    // what it says it unpacks to, and at most 200 times what it takes (plus 1 MB), whatever it says
+    total += method === 8 ? size : comp;
+    if (total > ZIP_LIMITS.total) throw new Error("This ZIP file is too large to open.");
+    if (method === 8) data = await inflate(data, Math.min(size, comp * ZIP_LIMITS.ratio + (1 << 20)));
     else if (method !== 0) throw new Error("This ZIP file uses a compression this editor cannot read.");
     out.push({ name, blob: data });
   }

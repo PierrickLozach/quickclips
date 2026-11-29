@@ -84,6 +84,8 @@ const STORE = "qc.ai.aws";
 let conn = null;
 try { conn = JSON.parse(sessionStorage.getItem(STORE) || localStorage.getItem(STORE) || "null"); } catch (e) { conn = null; }
 export function setConnection(c) { conn = c; }
+/** The AWS account of the keys, once known (the video bucket's owner). */
+export const account = () => (conn && conn.account) || undefined;
 /** Keep the connection on this device (localStorage) or for this tab only (sessionStorage). */
 export function saveConnection(c, remember = true) {
   conn = c;
@@ -145,6 +147,13 @@ async function s3(bucket, region, { method = "GET", path = "/", query = "", body
   if (!hasKeys()) throw new AwsError("Videos from Bedrock need an AWS access key (Bedrock writes them to S3).", 0, "needs_keys");
   const base = bucket ? `https://${bucket}.s3.${region}.amazonaws.com` : `https://s3.${region}.amazonaws.com`;
   const url = base + path + (query ? "?" + query : "");
+  // the bucket must belong to these keys' account: a bucket of the same name made first by someone else is refused
+  // by S3 itself (bucket sniping). Not on CreateBucket, which takes no owner.
+  const creating = method === "PUT" && path === "/" && !query;
+  if (bucket && !creating) {
+    const acct = conn.account || (conn.account = (await whoAmI()).account);
+    headers = { ...headers, "x-amz-expected-bucket-owner": acct };
+  }
   const s = await sign({ method, url, headers, body, service: "s3", region, creds: conn });
   const r = relay
     ? await fetch(`${RELAY}?url=${encodeURIComponent(url)}`, { method, headers: s.headers, body: s.body })
@@ -258,7 +267,8 @@ export const POLICY = {
   Version: "2012-10-17",
   Statement: [
     { Sid: "Bedrock", Effect: "Allow", Action: ["bedrock:InvokeModel", "bedrock:InvokeModelWithResponseStream", "bedrock:GetAsyncInvoke", "bedrock:ListFoundationModels", "bedrock:ListInferenceProfiles", "bedrock:GetInferenceProfile"], Resource: "*" },
-    { Sid: "Marketplace", Effect: "Allow", Action: ["aws-marketplace:ViewSubscriptions", "aws-marketplace:Subscribe"], Resource: "*" },
+    // needed once, to switch on a model sold through AWS Marketplace (Luma, Stability); it can be removed afterwards
+    { Sid: "MarketplaceFirstUseOnlyThenRemove", Effect: "Allow", Action: ["aws-marketplace:ViewSubscriptions", "aws-marketplace:Subscribe"], Resource: "*" },
     { Sid: "VideoBucket", Effect: "Allow", Action: ["s3:CreateBucket", "s3:PutBucketCORS", "s3:PutLifecycleConfiguration", "s3:PutBucketPublicAccessBlock", "s3:ListBucket", "s3:GetObject", "s3:PutObject"], Resource: ["arn:aws:s3:::quickclips-*", "arn:aws:s3:::quickclips-*/*"] },
     { Sid: "Voice", Effect: "Allow", Action: ["polly:SynthesizeSpeech", "polly:DescribeVoices"], Resource: "*" },
   ],

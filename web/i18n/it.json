@@ -691,7 +691,16 @@
   "South America (São Paulo)": "Sud America (San Paolo)",
   "US East (N. Virginia)": "Stati Uniti orientali (Virginia del Nord)",
   "US East (Ohio)": "Stati Uniti orientali (Ohio)",
-  "US West (Oregon)": "Stati Uniti occidentali (Oregon)"
+  "US West (Oregon)": "Stati Uniti occidentali (Oregon)",
+  "The assistant wants to start a paid AI generation with your account:": "L'assistente vuole avviare una generazione IA a pagamento con il tuo account:",
+  "Start this AI generation?": "Avviare questa generazione IA?",
+  "Start all of this reply": "Avvia tutto in questa risposta",
+  "Start it": "Avvia",
+  "price not known": "prezzo sconosciuto",
+  "This ZIP file is damaged.": "Questo file ZIP è danneggiato.",
+  "This ZIP file is too large to open.": "Questo file ZIP è troppo grande per essere aperto.",
+  "This ZIP file unpacks to far more than it holds: it was not opened.": "Questo file ZIP si decomprime in molto più di quanto contiene: non è stato aperto.",
+  "This project file is too large (20 MB at most).": "Questo file di progetto è troppo grande (al massimo 20 MB)."
  },
  "patterns": [
   [

@@ -40,7 +40,9 @@ export async function call(def, path, init = {}) {
   const k = key(def.id);
   if (!k) throw aiError(`${def.name} is not connected: add its API key in AI › Settings.`, "not_setup");
   const headers = { ...(init.headers || {}), ...def.auth(k) };
-  const url = (prefs()["base." + def.id] || def.base) + path;
+  // always the provider's own address: a key is never sent anywhere else (no address set in the browser)
+  const url = def.base + path;
+  if (!sameOrigin(url, def.base)) throw aiError(`${def.name}: refused an address outside ${new URL(def.base).host}.`, "bad_url");
   try {
     if (def.cors === false) return await fetch(`/api/relay?url=${encodeURIComponent(url)}`, { ...init, headers });
     return await fetch(url, { ...init, headers });
@@ -55,10 +57,19 @@ export async function checkKey(def) {
 }
 export const callJSON = async (def, path, body, init = {}) => readJSON(await call(def, path, body === undefined ? init : { method: "POST", ...init, headers: { "content-type": "application/json", ...(init.headers || {}) }, body: JSON.stringify(body) }));
 
+/** Same scheme, host and port: a prefix test would also accept https://queue.fal.run.evil.example (OWASP A07). */
+export function sameOrigin(url, base) { try { return new URL(url).origin === new URL(base).origin; } catch (e) { return false; } }
+/** A path on the provider's own address, from a full address the provider sent back (status, result, cancel). */
+export function ownPath(def, url) {
+  if (!sameOrigin(url, def.base)) throw aiError(`${def.name} sent an address outside ${new URL(def.base).host}: not followed.`, "bad_url");
+  const u = new URL(url), b = new URL(def.base);
+  return (u.pathname.startsWith(b.pathname) ? u.pathname.slice(b.pathname.replace(/\/$/, "").length) : u.pathname) + u.search;
+}
 /** Download a result file: directly when its server allows it, else through the relay. */
 export async function download(url, def = null) {
   if (url.startsWith("data:") || url.startsWith("blob:")) return (await fetch(url)).blob();
-  const sameApi = def && url.startsWith(def.base);
+  if (!/^https:\/\//i.test(url)) throw aiError("The result is not at a secure (https) address.", "bad_url");
+  const sameApi = def && sameOrigin(url, def.base);
   const headers = sameApi && key(def.id) ? def.auth(key(def.id)) : {};
   if (!(def && def.cors === false && sameApi)) {
     try { const r = await fetch(url, { headers, mode: "cors", credentials: "omit" }); if (r.ok) return await r.blob(); } catch (e) { /* refused: try the relay */ }

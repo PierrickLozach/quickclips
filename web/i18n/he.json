@@ -691,7 +691,16 @@
   "South America (São Paulo)": "דרום אמריקה (סאו פאולו)",
   "US East (N. Virginia)": "מזרח ארה״ב (צפון וירג׳יניה)",
   "US East (Ohio)": "מזרח ארה״ב (אוהיו)",
-  "US West (Oregon)": "מערב ארה״ב (אורגון)"
+  "US West (Oregon)": "מערב ארה״ב (אורגון)",
+  "The assistant wants to start a paid AI generation with your account:": "העוזר רוצה להתחיל יצירה בתשלום בבינה מלאכותית עם החשבון שלך:",
+  "Start this AI generation?": "להתחיל את היצירה הזו בבינה מלאכותית?",
+  "Start all of this reply": "להתחיל את הכול בתשובה הזו",
+  "Start it": "להתחיל",
+  "price not known": "המחיר לא ידוע",
+  "This ZIP file is damaged.": "קובץ ה-ZIP הזה פגום.",
+  "This ZIP file is too large to open.": "קובץ ה-ZIP הזה גדול מכדי לפתוח אותו.",
+  "This ZIP file unpacks to far more than it holds: it was not opened.": "קובץ ה-ZIP הזה נפרס להרבה יותר ממה שהוא מכיל: הוא לא נפתח.",
+  "This project file is too large (20 MB at most).": "קובץ הפרויקט הזה גדול מדי (20 MB לכל היותר)."
  },
  "patterns": [
   [

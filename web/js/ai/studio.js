@@ -165,6 +165,21 @@ export async function storyboard({ shots, style = "", continuity = false, transi
 }
 
 /* ------------------------------------------------------------------ assistant tools */
+/** What an assistant request would start, before it starts: the model, how many jobs and the price (OWASP LLM10). */
+export function estimate(kind, a) {
+  const k = kind === "edit" || kind === "storyboard" ? "video" : kind;
+  let m = null;
+  try { m = choose(k, a.model, {}); } catch (e) { return { model: a.model || "", jobs: kind === "storyboard" ? (a.shots || []).length : 1, cost: "" }; }
+  const shots = kind === "storyboard" ? (a.shots || []) : [a];
+  let usd = 0, known = true;
+  for (const s of shots) {
+    const params = paramsFor(m, { duration: s.duration || a.duration });
+    const txt = priceOf(m, params, kind === "speech" ? String(a.text || "").length : 0);
+    if (!txt) { known = false; continue; }
+    usd += parseFloat(txt.replace("$", "")) || 0;
+  }
+  return { model: `${PROVIDERS[m.provider].name} ${m.label}`, jobs: shots.length, cost: known ? "$" + (usd < 0.1 ? usd.toFixed(3) : usd.toFixed(2)) : "" };
+}
 export async function fromAssistant(kind, a) {
   let made;
   const mapStart = () => a.start_frame === "playhead" ? "playhead" : a.start_frame === "last_frame_of_clip" && a.frame_clip_id ? { clip: a.frame_clip_id, which: "last" } : a.start_frame === "first_frame_of_clip" && a.frame_clip_id ? { clip: a.frame_clip_id, which: "first" } : "none";
