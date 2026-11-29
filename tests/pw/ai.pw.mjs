@@ -25,7 +25,7 @@ const cors = { "access-control-allow-origin": "*", "access-control-allow-headers
 for (const [label, launch] of Object.entries(engines)) {
   if (which !== "all" && which !== label) continue;
   const browser = await launch();
-  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: "block" }); // simulated providers: Playwright cannot route requests of a page a service worker controls (WebKit); offline.mjs tests the worker
   const page = await ctx.newPage();
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));

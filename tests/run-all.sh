@@ -25,4 +25,6 @@ echo "== relay"; (cd .. && node tests/relay.test.mjs | tail -1)
 echo "== AWS signing"; (cd .. && node tests/aws-sign.test.mjs | tail -1)
 echo "== phone layout"; node phone.pw.mjs all | grep -E "==|FAIL" || true; node phone.pw.mjs all > /dev/null
 echo "== website (3 browsers)"; node site.pw.mjs all | tail -3
+echo "== offline: network cut after one visit (3 browsers)"
+for b in chrome firefox webkit; do QP_SITE=http://127.0.0.1:8787 QP_CHECK=video QP_LANGKEY=qclp.lang QP_FIXTURE="$PWD/../fixtures/count.mp4" QP_PAGES="/,/fr/,/about,/ja/privacy,/guides" node offline.mjs $b > /tmp/qc-off.log 2>&1 || { cat /tmp/qc-off.log; exit 1; }; tail -1 /tmp/qc-off.log; done
 echo "all tests passed"
