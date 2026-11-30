@@ -150,6 +150,8 @@ shutil.copy(ROOT / "NOTICE", PUB / "app" / "NOTICE.txt")
 # icons: the SVG logo, and a PNG of it for browsers, the manifest and structured data
 shutil.copy(WEB / "icon.svg", PUB / "assets" / "favicon.svg")
 if (SITE / "pages" / "icon.png").exists(): shutil.copy(SITE / "pages" / "icon.png", PUB / "icon.png")
+# pages that moved: site/_redirects (relative paths, "301" each, kept for good) is served as is
+if (SITE / "_redirects").exists(): shutil.copy(SITE / "_redirects", PUB / "_redirects")
 ver = hashlib.sha256(b"".join(p.read_bytes() for p in sorted((PAGES / "assets").rglob("*")) if p.is_file())).hexdigest()[:10]
 appver = hashlib.sha256(b"".join(p.read_bytes() for p in sorted(WEB.rglob("*")) if p.is_file() and "vendor" not in p.parts)).hexdigest()[:10]
 # the editor's own files get a version, so a new deployment is never mixed with old cached files
@@ -329,7 +331,15 @@ rules.append(f"/app/*\n  ! Content-Security-Policy\n  Content-Security-Policy: {
 rules.append("/app/vendor/*\n  Cache-Control: public, max-age=86400\n")
 rules.append("/app/fonts/*\n  Cache-Control: public, max-age=86400\n")
 rules.append("/assets/*\n  Cache-Control: public, max-age=86400\n")
-rules.append("/.well-known/*\n  Content-Type: text/plain; charset=utf-8\n")
+rules.append("/.well-known/*\n  Content-Type: text/plain; charset=utf-8\n  X-Robots-Tag: noindex\n")
+# Search engines (lessons from Quicktou.ch's Search Console, 11/2026):
+# - the workers.dev address is never indexed, before or after a domain is attached: Google only ever
+#   knows one address per page (the domain's), so attaching the domain leaves no "Page with redirect"
+#   or duplicate pages to clean up. The rule matches the host only, so the domain stays indexable.
+# - plain-text files (licences, security.txt) can be opened from the footer but are not search results.
+rules.append("https://:worker.:account.workers.dev/*\n  X-Robots-Tag: noindex\n")
+rules.append("/app/LICENSE.txt\n  X-Robots-Tag: noindex\n")
+rules.append("/app/NOTICE.txt\n  X-Robots-Tag: noindex\n")
 wk = PUB / ".well-known"; wk.mkdir(exist_ok=True)
 expires = (datetime.date.today() + datetime.timedelta(days=330)).isoformat() + "T00:00:00Z"
 (wk / "security.txt").write_text(f"Contact: mailto:{cfg['publisher']['email']}\n" + (f"Contact: {SOURCE}/security/advisories/new\n" if SOURCE else "") +

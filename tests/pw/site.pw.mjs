@@ -28,6 +28,11 @@ const app = await fetch(SITE + "/app/");
 ok(/wasm-unsafe-eval/.test(app.headers.get("content-security-policy") || "") && /microphone=\(self\)/.test(app.headers.get("permissions-policy") || ""), "the editor's own policy (WebAssembly, microphone)");
 const robots = await (await fetch(SITE + "/robots.txt")).text();
 ok(/Sitemap: https?:\/\//.test(robots) && /GPTBot/.test(robots) && /ai-train=no/.test(robots), "robots.txt: sitemap, AI training refused");
+// search engines: the workers.dev address is never indexed (the domain is); licence and security.txt files never
+const xr = (r) => r.headers.get("x-robots-tag") || "";
+const workersDev = /\.workers\.dev$/.test(new URL(SITE).hostname);
+ok(workersDev ? /noindex/.test(xr(head)) : !/noindex/.test(xr(head)), workersDev ? "workers.dev address: X-Robots-Tag noindex" : "home page indexable (no noindex header)");
+for (const f of ["/app/LICENSE.txt", "/app/NOTICE.txt", "/.well-known/security.txt"]) ok(/noindex/.test(xr(await fetch(SITE + f))), `${f}: X-Robots-Tag noindex`);
 const sm = await (await fetch(SITE + "/sitemap.xml")).text();
 const locs = [...sm.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
 const indexable = pages.filter((s) => s !== "404" && !/noindex/.test(fs.readFileSync(ROOT + `site/pages/en/${s}.html`, "utf8").slice(0, 400)));
