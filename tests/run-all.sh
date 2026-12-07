@@ -5,6 +5,7 @@ set -e
 cd "$(dirname "$0")/.."
 echo "== translations"; python3 tools/extract_strings.py >/dev/null; python3 tools/check_i18n.py | tail -1
 echo "== build"; python3 tools/build_site.py | tail -1
+echo "== what's new (dates, languages, footer link)"; node tests/whatsnew.test.mjs | tail -1
 pkill -f "tools/serve.py 8790" 2>/dev/null || true
 pkill -f "wrangler dev --local --port 8787" 2>/dev/null || true
 python3 tools/serve.py 8790 > /dev/null 2>&1 &

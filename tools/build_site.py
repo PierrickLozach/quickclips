@@ -78,10 +78,10 @@ def _meta_of(l, slug):
 
 def fill(text, l, raw=False):
     vals = {"name": T[l]["site_name"], "root": root_of(l), "updated": date_in(l), "url": cfg["url"], "source": SOURCE, "host": cfg["host"],
-            "guidesroot": local_root(l, "guides"), "publisher.name": cfg["publisher"]["name"], "publisher.email": cfg["publisher"]["email"]}
+            "guidesroot": local_root(l, "guides"), "whatsroot": local_root(l, "whats-new"), "publisher.name": cfg["publisher"]["name"], "publisher.email": cfg["publisher"]["email"]}
     return re.sub(r"\{\{([a-z.]+)\}\}", lambda m: vals[m.group(1)] if raw else html.escape(vals[m.group(1)]), text if raw else blocks(text))
 
-PAGE_TYPE = {"about": "AboutPage", "contact": "ContactPage", "guides": "CollectionPage", "privacy": "WebPage", "cookies": "WebPage", "terms": "WebPage", "legal": "WebPage"}
+PAGE_TYPE = {"about": "AboutPage", "contact": "ContactPage", "guides": "CollectionPage", "whats-new": "WebPage", "privacy": "WebPage", "cookies": "WebPage", "terms": "WebPage", "legal": "WebPage"}
 ld = lambda x: '<script type="application/ld+json">' + json.dumps(x, ensure_ascii=False).replace("</", "<\\/") + "</script>\n"
 
 def jsonld(l, slug, meta, path, body=""):
@@ -204,7 +204,7 @@ LAYOUT = """<!doctype html>
 {body}
 <footer class="site-footer"><div class="wrap">
   <nav aria-label="{t_footer_legal}">
-    <a href="/app/">{t_nav_editor}</a><a href="{root}about">{t_footer_about}</a><a href="{root}contact">{t_footer_contact}</a><a href="{guidesroot}guides">{t_footer_guides}</a><a href="{root}privacy">{t_footer_privacy}</a><a href="{root}cookies">{t_footer_cookies}</a><a href="{root}terms">{t_footer_terms}</a><a href="{root}legal">{t_footer_legal}</a>{source_link}
+    <a href="/app/">{t_nav_editor}</a><a href="{root}about">{t_footer_about}</a><a href="{root}contact">{t_footer_contact}</a><a href="{guidesroot}guides">{t_footer_guides}</a><a href="{whatsroot}whats-new">{t_footer_whatsnew}</a><a href="{root}privacy">{t_footer_privacy}</a><a href="{root}cookies">{t_footer_cookies}</a><a href="{root}terms">{t_footer_terms}</a><a href="{root}legal">{t_footer_legal}</a>{source_link}
   </nav>
   <span class="copy">© <span id="year"></span> {publisher} · {t_footer_free}</span>
 </div></footer>
@@ -247,7 +247,7 @@ for l in LANGS:
                              github=f'<a class="gh-link" href="{html.escape(SOURCE)}" target="_blank" rel="noopener" title="{words["t_github"]}" aria-label="{words["t_github"]}">{GH}</a>' if SOURCE else "",
                              source_link=f'<a href="{html.escape(SOURCE)}">{words["t_footer_source"]}</a>' if SOURCE else f'<a href="/app/LICENSE.txt">{words["t_footer_source"]}</a>',
                              jsonld=jsonld(l, slug, meta, path, filled), ogtype="article" if meta.get("type") == "article" else "website",
-                             guidesroot=local_root(l, "guides"), **words)
+                             guidesroot=local_root(l, "guides"), whatsroot=local_root(l, "whats-new"), **words)
         page = re.sub(r'(<nav class="site-nav"[^>]*>.*?</nav>)', lambda mm: mm.group(1).replace(f'<a href="{path}">', f'<a href="{path}" aria-current="page">'), page, count=1, flags=re.S)
         page = re.sub(r'(src|poster)="(/assets/[^"?]+\.(?:webp|png|jpg|gif|mp4|vtt|svg))"', lambda mm: f'{mm.group(1)}="{mm.group(2)}?v={ver}"', page)
         (out / f"{slug}.html").write_text(page)

@@ -1,0 +1,46 @@
+<!--
+title: What's new – {{name}}
+description: The latest improvements to {{name}}, the free video editor that runs in your browser: new tools, fixes and languages, newest first.
+langs: en, fr
+published: 2026-11-27
+modified: 2026-11-29
+-->
+<main id="main" class="prose wrap narrow changes">
+  <h1>What's new</h1>
+  <p class="lead">{{name}} is improved often. The newest changes come first.<!-- source:on --> The complete history is on <a href="{{source}}/commits/main">GitHub</a>.<!-- /source:on --></p>
+
+  <h2>Security review <time datetime="2026-11-29">29 November 2026</time></h2>
+  <ul>
+    <li>A paid AI generation now asks you first, showing the prompt, the model and the price. The assistant can start at most four per reply, and one Undo takes back everything it did in a reply.</li>
+    <li>A project file you import or export (HyperFrames, ZIP) is cleaned, so only safe values end up in the page that is made. A ZIP is refused when it holds too many files or would unpack to far more than its size.</li>
+    <li>AI keys stay in the tab unless you choose to keep them on the device, and a key is only ever sent to its own service. The editor can connect only to the AI services it offers.</li>
+  </ul>
+
+  <h2>Works offline <time datetime="2026-11-29">29 November 2026</time></h2>
+  <ul>
+    <li>After your first visit, the site and the video editor are kept in your browser: open a clip and export a WebM or an MP4 with no connection at all. When a new version is ready, the editor offers it with a Reload button, and never mixes two versions.</li>
+  </ul>
+
+  <h2>AI studio, with your own accounts <time datetime="2026-11-27">27 November 2026</time></h2>
+  <ul>
+    <li>An AI panel to <b>create</b> shots, pictures and voice-overs from a prompt, to write a <b>storyboard</b> (one line per shot, joined on the timeline, with continuity from one shot to the next) and to ask an <b>assistant</b> to edit the video with the editor's own timeline tools, as one Undo step.</li>
+    <li>Change a clip with a prompt, continue it with the next shot, or make a shot that leads from one clip to another. A placeholder clip with a spinner stays on the timeline until its result is ready, and jobs survive a reload.</li>
+    <li>It uses your own accounts: Amazon Bedrock (with an AWS access key or a Bedrock API key and a region), Google, OpenAI, Anthropic, Runway, Luma, fal.ai or Replicate, each with a single Connect button that checks the key. Nothing to install: requests are signed in the browser, and only what you choose is sent.</li>
+  </ul>
+
+  <h2>Smoother editing <time datetime="2026-11-27">27 November 2026</time></h2>
+  <ul>
+    <li><b>Scrubbing:</b> drag the playhead (it can be grabbed over the tracks too) and the picture and the sound follow it.</li>
+    <li><b>Film strips</b> of long recordings appear quickly, filled in coarse to fine, and are kept in your browser so a reload shows them at once.</li>
+    <li>Clips show a spinner while their file, film strip, waveform or font loads, and a warning when their file is missing; the preview says “Loading…” when its picture takes more than a moment.</li>
+    <li>On a phone the editor now fits the screen, with the language and the size in the Project menu and a Done button on the properties sheet.</li>
+    <li>Fixes: percentage sliders such as volume were stuck near 2 %; a title added at the playhead was invisible while paused. New texts get the most readable colour for the frame behind them, with an Auto button next to the colour.</li>
+  </ul>
+
+  <h2>{{name}} is online <time datetime="2026-11-27">27 November 2026</time></h2>
+  <ul>
+    <li>A video editor in your browser: a timeline with clips on as many tracks as you need, titles and captions (SRT and VTT import, word-by-word karaoke), transitions and effects, keyframes, music and voice-over, and an export to MP4, WebM, MOV, animated GIF or just the sound, drawn on the GPU.</li>
+    <li>It opens and saves HyperFrames projects (HTML compositions), and the project can be handed to an AI coding agent and opened again.</li>
+    <li>Your videos never leave your device. The editor and the whole site are available in 12 languages: English, French, Spanish, Portuguese, German, Dutch, Italian, Polish, Arabic, Hebrew, Chinese and Japanese.</li>
+  </ul>
+</main>

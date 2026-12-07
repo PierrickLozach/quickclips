@@ -1,0 +1,46 @@
+<!--
+title: Nouveautés – {{name}}
+description: Les dernières améliorations de {{name}}, l'éditeur vidéo gratuit qui fonctionne dans votre navigateur : nouveaux outils, corrections et langues, des plus récentes aux plus anciennes.
+langs: en, fr
+published: 2026-11-27
+modified: 2026-11-29
+-->
+<main id="main" class="prose wrap narrow changes">
+  <h1>Nouveautés</h1>
+  <p class="lead">{{name}} s'améliore souvent. Les changements les plus récents viennent en premier.<!-- source:on --> L'historique complet est sur <a href="{{source}}/commits/main">GitHub</a>.<!-- /source:on --></p>
+
+  <h2>Revue de sécurité <time datetime="2026-11-29">29 novembre 2026</time></h2>
+  <ul>
+    <li>Une génération d'IA payante vous demande désormais votre accord, en indiquant la consigne, le modèle et le prix. L'assistant peut en lancer au plus quatre par réponse, et un seul Annuler reprend tout ce qu'il a fait dans une réponse.</li>
+    <li>Un fichier de projet que vous importez ou exportez (HyperFrames, ZIP) est nettoyé, pour que seules des valeurs sûres se retrouvent dans la page produite. Un ZIP est refusé s'il contient trop de fichiers ou s'il se décompresserait en bien plus que sa taille.</li>
+    <li>Les clés d'IA restent dans l'onglet, sauf si vous choisissez de les garder sur l'appareil, et une clé n'est jamais envoyée qu'à son propre service. L'éditeur ne peut se connecter qu'aux services d'IA qu'il propose.</li>
+  </ul>
+
+  <h2>Fonctionne hors connexion <time datetime="2026-11-29">29 novembre 2026</time></h2>
+  <ul>
+    <li>Après votre première visite, le site et l'éditeur vidéo sont conservés dans votre navigateur : ouvrez un clip et exportez un WebM ou un MP4 sans aucune connexion. Quand une nouvelle version est prête, l'éditeur la propose avec un bouton Recharger, sans jamais mélanger deux versions.</li>
+  </ul>
+
+  <h2>Studio d'IA, avec vos propres comptes <time datetime="2026-11-27">27 novembre 2026</time></h2>
+  <ul>
+    <li>Un panneau d'IA pour <b>créer</b> des plans, des images et des voix off à partir d'une consigne, écrire un <b>storyboard</b> (une ligne par plan, mis bout à bout sur la timeline, avec une continuité d'un plan à l'autre) et demander à un <b>assistant</b> de monter la vidéo avec les outils de la timeline, en une seule étape d'annulation.</li>
+    <li>Modifiez un clip avec une consigne, prolongez-le par le plan suivant, ou créez un plan qui relie un clip à un autre. Un clip provisoire avec un indicateur d'attente reste sur la timeline jusqu'à ce que le résultat soit prêt, et les tâches survivent à un rechargement.</li>
+    <li>Cela utilise vos propres comptes : Amazon Bedrock (avec une clé d'accès AWS ou une clé d'API Bedrock et une région), Google, OpenAI, Anthropic, Runway, Luma, fal.ai ou Replicate, chacun avec un seul bouton Se connecter qui vérifie la clé. Rien à installer : les requêtes sont signées dans le navigateur, et seul ce que vous choisissez est envoyé.</li>
+  </ul>
+
+  <h2>Un montage plus fluide <time datetime="2026-11-27">27 novembre 2026</time></h2>
+  <ul>
+    <li><b>Défilement à la souris :</b> faites glisser la tête de lecture (on peut aussi la saisir sur les pistes) et l'image et le son la suivent.</li>
+    <li>Les <b>bandes d'images</b> des longs enregistrements apparaissent vite, remplies du grossier au fin, et sont gardées dans votre navigateur : un rechargement les affiche aussitôt.</li>
+    <li>Les clips affichent un indicateur d'attente pendant le chargement de leur fichier, de leur bande d'images, de leur forme d'onde ou de leur police, et un avertissement quand leur fichier est introuvable ; l'aperçu indique « Chargement… » quand son image tarde.</li>
+    <li>Sur téléphone, l'éditeur tient désormais dans l'écran, avec la langue et le format dans le menu Projet et un bouton OK sur la fiche des propriétés.</li>
+    <li>Corrections : les curseurs en pourcentage, comme le volume, restaient bloqués vers 2 % ; un titre ajouté à la position de lecture était invisible en pause. Les nouveaux textes prennent la couleur la plus lisible sur l'image derrière eux, avec un bouton Auto à côté de la couleur.</li>
+  </ul>
+
+  <h2>{{name}} est en ligne <time datetime="2026-11-27">27 novembre 2026</time></h2>
+  <ul>
+    <li>Un éditeur vidéo dans votre navigateur : une timeline avec autant de pistes que nécessaire, des titres et des sous-titres (import SRT et VTT, karaoké mot par mot), des transitions et des effets, des images clés, de la musique et de la voix off, et un export en MP4, WebM, MOV, GIF animé ou le son seul, calculé par le processeur graphique.</li>
+    <li>Il ouvre et enregistre des projets HyperFrames (compositions HTML) : le projet peut être confié à un agent de programmation IA, puis rouvert.</li>
+    <li>Vos vidéos ne quittent jamais votre appareil. L'éditeur et tout le site existent en 12 langues : anglais, français, espagnol, portugais, allemand, néerlandais, italien, polonais, arabe, hébreu, chinois et japonais.</li>
+  </ul>
+</main>
