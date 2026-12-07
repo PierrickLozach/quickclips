@@ -3,9 +3,10 @@
 Quickcli.ps is a video editor that runs in the browser: videos stay on the person's device. The only server code
 is the relay `/api/relay` (`site/worker.js`), used for the AI providers whose APIs refuse web pages.
 
-## Reporting
+## Reporting a vulnerability
 
-This is a private project. Report a problem to the owner directly (contact address on the site), not in a public issue.
+Please report it privately through **[GitHub → Security → Report a vulnerability](https://github.com/PierrickLozach/quickclips/security/advisories/new)**
+(also linked from `/.well-known/security.txt` on the site). Do not open a public issue.
 
 ## Review of 29/11/2026
 
